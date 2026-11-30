@@ -28,7 +28,10 @@ import type { ProjectContent } from "../../types";
  * THE DOWNLOAD is Monday's published 0.3.5 package, byte for byte the file in
  * E:\monday\releases (its signed manifest checked), served from
  * public/downloads; replace the file on a new version. Phones never see the
- * button (ProjectHero.vue). Only the desktop app is MIT-licensed
+ * button (ProjectHero.vue). THE PHONE APP (2026-11-30) is the companion's
+ * release-signed APK, byte for byte E:\monday\releases\phone's
+ * monday-companion-0.3.6+6016.apk (certificate SHA-256 in the text below):
+ * the "Download for Android" button, on phones too. Only the desktop app is MIT-licensed
  * (app/LICENSE.md), so the copy never calls the whole repository open source.
  */
 export default {
@@ -37,6 +40,7 @@ export default {
   tags: ["python", "qt", "fastapi", "sqlite"],
   videoBorder: false,
   msi: "/downloads/Monday-0.3.5.msi",
+  apk: "/downloads/monday-companion-0.3.6.apk",
   source: "https://github.com/bhavye-thakkar/monday",
   note: "Version 0.3.5, 78 MB, for 64-bit Windows (built and tested on Windows 11). Needs Python 3.14 (64-bit) from python.org. The installer is not code-signed yet, so Windows SmartScreen warns before it runs.",
   description:
@@ -151,7 +155,7 @@ export default {
       type: "text",
       props: {
         title: "Download and run",
-        text: "The download is Monday 0.3.5, a 78 MB installer for one Windows user (Monday-0.3.5.msi). It installs into %LOCALAPPDATA%\\Programs\\Monday without administrator rights, adds Start menu and desktop shortcuts, upgrades an older version in place and refuses to downgrade. It needs Python 3.14 (64-bit) from python.org, and says so if Python is missing.<br/><br/>The package carries no keys, history or personal data, so the AI features need at least one provider on the PC: Ollama for models, or a key in Monday's settings file. Playwright, the voice tools, Hermes Agent and the coding agents are installed separately. The installer is not code-signed yet, so SmartScreen warns about an unknown publisher. For this version I checked the signed release file, the installer's tables and its contents; it has not yet been installed on a second PC.<br/><br/>The source code is public on GitHub: the desktop app under the MIT licence, and the phone companion.",
+        text: "The download is Monday 0.3.5, a 78 MB installer for one Windows user (Monday-0.3.5.msi). It installs into %LOCALAPPDATA%\\Programs\\Monday without administrator rights, adds Start menu and desktop shortcuts, upgrades an older version in place and refuses to downgrade. It needs Python 3.14 (64-bit) from python.org, and says so if Python is missing.<br/><br/>The package carries no keys, history or personal data, so the AI features need at least one provider on the PC: Ollama for models, or a key in Monday's settings file. Playwright, the voice tools, Hermes Agent and the coding agents are installed separately. The installer is not code-signed yet, so SmartScreen warns about an unknown publisher. For this version I checked the signed release file, the installer's tables and its contents; it has not yet been installed on a second PC.<br/><br/>The source code is public on GitHub: the desktop app under the MIT licence, and the phone companion.<br/><br/>The phone app is Monday Companion 0.3.6 for Android 10 or newer, a 17 MB APK (monday-companion-0.3.6.apk). It is a remote for Monday on your PC, not an assistant of its own: install it (Android asks you to allow installs from your browser), then pair it with the 12-digit code Monday shows in Settings → Phone. From the phone you can send Monday tasks, watch and use the PC's screen, write on it with the phone's keyboard, and download the PC's files. Its later versions come from your own PC: Settings → Files and updates → Check the PC. It is signed with Monday's release key, certificate SHA-256 36:C3:D3:54:98:C7:A2:06:FA:0A:31:7C:44:E9:F4:24:17:F7:E4:6D:E2:86:BD:FA:05:58:82:27:07:11:9B:13.",
       },
     },
   ],
