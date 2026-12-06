@@ -146,7 +146,8 @@ const body = (route: Route, shelfMates: Book[]) => {
         `<h1>${escape(entry.title)}</h1>`,
         `<p>${escape(entry.subtitle)}</p>`,
         `<p>${escape(entry.eyebrow)}.</p>`,
-        `<h2>Why ${escape(entry.title)} is here</h2>`,
+        // The page's own label (i18n "why-this-is-here"), not the title again.
+        `<h2>Why this is here</h2>`,
         `<p><strong>${escape(entry.statement)}</strong></p>`,
         paragraphs(entry.body),
         `<dl>${entry.facts.map((fact) => `<dt>${escape(fact.label)}</dt><dd>${escape(fact.value)}</dd>`).join("")}<dt>Source</dt><dd><a href="${escape(entry.source.url)}">${escape(entry.source.label)}</a></dd></dl>`,
@@ -173,7 +174,7 @@ const body = (route: Route, shelfMates: Book[]) => {
         `<p>About ${book.pages} pages.${shelf ? ` Group: ${escape(shelf.title)}, in <a href="/library">the library</a>.` : ""}</p>`,
         source && `<p>Source: <a href="${escape(source.url)}">${escape(source.label)}</a></p>`,
         book.personalNote ? `<p>${escape(book.personalNote)}</p>` : undefined,
-        `<h2>On the shelf beside ${escape(book.title.split(":")[0]!)}</h2>`,
+        `<h2>On the same shelf</h2>`,
         `<ul>${shelfMates.map(bookLine).join("")}</ul>`,
       );
     }

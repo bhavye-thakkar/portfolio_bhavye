@@ -162,7 +162,6 @@ const bookNode = (slug: string) => {
   return node;
 };
 
-const short = (title: string) => title.split(":")[0]!;
 const surnames = (author: string) => author.split(" and ").map((name) => name.split(" ").pop()).join(" and ");
 /** Title shapes in order of preference; `fit` takes the first that is 50 to 60 characters. */
 const bookTitles = (book: NonNullable<ReturnType<typeof bookBySlug>>) => [
@@ -171,10 +170,10 @@ const bookTitles = (book: NonNullable<ReturnType<typeof bookBySlug>>) => [
   `${book.title}, ${book.author}, ${book.year} | Library | ${SUFFIX}`,
   `${book.title} | Library | ${SUFFIX}`,
   `${book.title} | ${SUFFIX}`,
-  `${short(book.title)}, ${book.author} | Library | ${SUFFIX}`,
-  `${short(book.title)}, ${book.author} | ${SUFFIX}`,
-  `${short(book.title)}, ${surnames(book.author)} | ${SUFFIX}`,
-  `${short(book.title)} | Library | ${SUFFIX}`,
+  `${book.title}, ${surnames(book.author)} | ${SUFFIX}`,
+  // The whole title always leads, subtitle included: it is the page's h1, and a
+  // title that drops it no longer names the same page (Ikigai's is 52 alone).
+  book.title,
 ];
 /**
  * The book's own sentence, filled to 150 to 160 characters with what the page

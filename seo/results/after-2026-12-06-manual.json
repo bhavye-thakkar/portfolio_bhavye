@@ -1,0 +1,23 @@
+{
+  "label": "after-2026-12-06 (tests run by hand: browser pane, phone, accounts)",
+  "T1": {
+    "tool": "pagespeed.web.dev, Lighthouse 13.6.0, browser pane, 2026-12-06 15:08-15:10 IST, after a762e0e went live",
+    "runs": [
+      { "url": "/library/white-nights", "id": "ga21bhcy6qx4pdrx2rqly4", "mobile": { "FCP_s": 3.0, "LCP_s": 9.3, "TBT_ms": 350, "CLS": 0.129 }, "note": "first run minutes after deploy; every asset had a new file name, so the edge cache was cold" },
+      { "url": "/library/white-nights?psi=2", "id": "6g3wzxe6f58tlqg7v6skjm", "mobile": { "FCP_s": 0.9, "LCP_s": 8.1, "TBT_ms": 410, "CLS": 0 } }
+    ],
+    "not_rerun": "/ and /experience/unispace were not re-measured after the change (both were green in the lab before)",
+    "finding": "LCP request discovery now passes (cover preloaded, fetchpriority high), but LCP is still ~8 s: element render delay 1.9 s while the app mounts; CLS from ul.library-track varies 0 to 0.129 between runs",
+    "field": "No Data",
+    "result": "FAIL (white-nights mobile LCP 8.1 s, TBT 410 ms); field part BLOCKED"
+  },
+  "T2": {
+    "device": "Infinix X671 (owner's phone, USB), one new Chrome tab opened and left open",
+    "pages": [
+      { "path": "/", "overflow": false, "lcp_ms": 7680, "lcp_element": "H1.hero-title", "cls": 0.0001, "text_under_12px": 0 },
+      { "path": "/experience/unispace", "overflow": false, "lcp_ms": null, "cls": 0, "text_under_12px": 0, "note": "no LCP entry: the owner switched to another app (Lightroom was in front afterwards), Chrome does not report LCP for a background page" },
+      { "path": "/library/white-nights", "overflow": false, "lcp_ms": null, "cls": 0, "text_under_12px": 60, "smallest": "library spine authors 9 px, titles 11 px" }
+    ],
+    "result": "FAIL (home LCP 7.7 s > 2.5 s; 60 text elements under 12 px); LCP of pages 2 and 3 unmeasured"
+  }
+}

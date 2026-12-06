@@ -213,8 +213,9 @@ onBeforeUnmount(() => {
         <!-- One heading, "<role> at <company>", the same words as the page's
              title and its first sentence; the role sits small above the name. -->
         <h1 class="story-masthead-heading">
-          <span class="story-masthead-role">{{ entry.role }} at</span>
-          <span class="story-masthead-company">{{ entry.company }}</span>
+          <span class="story-masthead-role">{{ entry.role }} at</span>{{ " " }}<span class="story-masthead-company">{{
+            entry.company
+          }}</span>
         </h1>
 
         <dl v-if="!entry.placeholder" class="story-masthead-meta">
