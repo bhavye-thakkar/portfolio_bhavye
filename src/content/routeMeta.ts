@@ -92,7 +92,9 @@ export const objectMeta = (slug: string): Meta | null => {
   if (!entry) return null;
 
   return {
-    title: `${entry.title}, ${entry.eyebrow} | ${SUFFIX}`,
+    // What a search for it types comes first: "The Blue Orchid, Phalaenopsis",
+    // "The Starry Night, Vincent van Gogh" (the subtitle up to its first comma).
+    title: fit(TITLE, `${entry.title}, ${entry.subtitle.split(",")[0]} | ${SUFFIX}`, `${entry.title} | ${SUFFIX}`),
     description: entry.description,
     url: `${site}/object/${slug}`,
     breadcrumb: [

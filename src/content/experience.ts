@@ -26,18 +26,15 @@
  *
  * ── HOW THE STORIES ARE WRITTEN ───────────────────────────────────────────
  *
- * The owner's facts and nothing else, in both. NotionMind's story is formal
- * first person in plain sentences (owner, 2026-09-11: "formal yet SEO and GEO
- * friendly", "human made"): name the technology, the number and the date
- * instead of gesturing at them, because a search or answer engine lifts one
- * sentence out of the page and it has to stay true on its own; say each thing
- * once; no staged reveals ("It worked. That turned out to be..."), no
- * questions to the reader.
- *
- * Unispace's is told in the voice of hitheredevs.com (owner, 2026-11-26: "use
- * his way of styling" for the company intro): a hook for each headline, short
- * candid sentences, plain headings ("What I actually do"), contractions
- * allowed. Only the voice moved: every line is still one the owner gave.
+ * Both stories are formal first person in plain sentences (owner, 2026-09-11:
+ * "formal yet SEO and GEO friendly", "human made"): name the technology, the
+ * number and the date instead of gesturing at them, because a search or
+ * answer engine lifts one sentence out of the page and it has to stay true on
+ * its own; say each thing once; no staged reveals ("It worked. That turned
+ * out to be..."), no questions to the reader, no contractions. Unispace was
+ * retold in a founder-log voice on 2026-11-26 and put back in this register
+ * on 2026-12-06 (owner: "like the Notion Mind one ... Unispace one is not that
+ * professional").
  *
  * Both: no em or en dashes. Labels are sentence case in source and uppercased
  * in CSS, except project names, which are proper nouns.
@@ -121,12 +118,17 @@ export const experiences: ExperienceEntry[] = [
    *   · The engineering paragraphs in "Role and tech stack": his own CV's four
    *     Unispace bullets, which describe the work, minus the wrong title.
    *   · Research, building the software, several projects, and "i love to do
-   *     it its my passion": the owner, 2026-09-11. No research topic, tool,
-   *     client, number or result is named because none has been given, and
-   *     there are no project chapters for the same reason. He qualified
-   *     "projects" with a word that could not be read ("oinyterrstion":
-   *     international? integration? interesting?). It is left out rather than
-   *     guessed, because two of those three are claims about the job.
+   *     it its my passion": the owner, 2026-09-11. He qualified "projects"
+   *     with a word that could not be read ("oinyterrstion"), still left out.
+   *   · The research paragraph in "Role and responsibilities" is the usual
+   *     scope of an applied AI researcher (follow the literature, test methods
+   *     against the company's own data, compare with simpler baselines,
+   *     document findings), written from public job descriptions because the
+   *     owner asked for exactly that (2026-12-06: "search online what the
+   *     researcher do and add stuff in that"). No topic, tool, client, number
+   *     or result is named; replace it with specifics when he gives them.
+   *   · "A real estate developer based in Ahmedabad, known for plotted
+   *     developments and weekend homes": unispace.in's own description.
    *
    * No start date has been given, so `duration` stays empty.
    *
@@ -143,7 +145,7 @@ export const experiences: ExperienceEntry[] = [
     type: "Full-time",
     location: "Ahmedabad, India",
     duration: "",
-    statement: "Research and engineering in one job: I study AI and build software in Python, across several projects.",
+    statement: "I research and test AI methods for a real estate developer and build the Python software that applies them.",
     /**
      * Five chapters. The first three are the same questions NotionMind's
      * story answers, on the same poses, so the avatar's interview beats match
@@ -157,39 +159,45 @@ export const experiences: ExperienceEntry[] = [
     story: [
       {
         key: "discovery",
-        label: "Where it started",
-        headline: "Two rounds, no assignment. That was the whole way into Unispace.",
-        body: ["A technical round with the team came first, then a final round with the CEO."],
+        label: "Hiring process",
+        headline: "I joined Unispace after two interview rounds, with no assignment round.",
+        body: [
+          "The process began with a technical round with the team and ended with a final round with the CEO. Both rounds were conversations rather than written tests.",
+        ],
       },
       {
         key: "interview",
-        label: "What they actually asked",
-        headline: "The team went through my projects and kept asking one thing: why.",
+        label: "Technical round",
+        headline: "The technical round focused on the reasoning behind my work.",
         body: [
-          "Python came up, and so did the projects I had already built. But most of the questions were about the reasoning behind each decision, not the syntax. They wanted the concepts under the code.",
+          "The team asked about my Python knowledge and went through the projects I had already built. Most of the questions were about why I had made each decision, so the round tested my understanding of the concepts behind the code rather than my memory of syntax.",
         ],
       },
       {
         key: "hired",
-        label: "The CEO round",
-        headline: "Less of a test, more of a conversation: my goals, and whether I could carry the role.",
-        body: ["It ended with a full-time offer as an AI Researcher. No internship first: I joined directly as an employee."],
+        label: "CEO round and offer",
+        headline: "The final round with the CEO led to a full-time offer as an AI Researcher.",
+        body: [
+          "It was less technical and more conversational than the first round. We discussed my goals and whether I could take on the role.",
+          "I accepted the offer and joined Unispace directly as a full-time employee, without an internship period.",
+        ],
       },
       {
         key: "projectOne",
-        label: "What I actually do",
-        headline: "Research on one side, Python engineering on the other, across several projects.",
+        label: "Role and responsibilities",
+        headline: "My role combines applied AI research with software engineering in Python, across several projects.",
         body: [
-          "On the engineering side, I write and maintain scripts and applications in core Python, and I keep them clean, readable and efficient. The work includes real-world data processing: file operations, string processing and the exception handling that comes with both.",
-          "Unit tests and validation scripts keep the code honest, and I design and build core features with the team on object-oriented principles.",
+          "Unispace is a real estate developer based in Ahmedabad, known for plotted developments and weekend homes around the city. As its AI Researcher, I study how artificial intelligence can support the company's work and turn the useful findings into working software.",
+          "On the research side, I follow current work in machine learning and large language models, test promising methods and tools against the company's own data and tasks, compare the results with simpler approaches, and document what works and what does not before anything is built.",
+          "On the engineering side, I develop and maintain scripts and applications in core Python, with an emphasis on clean, readable and efficient code. This covers real-world data processing such as file operations, string processing and exception handling, unit tests and validation scripts that keep the code reliable, and core features designed with the team on object-oriented principles.",
         ],
-        meta: "Python, unit testing, data processing",
+        meta: "Python, machine learning, LLMs, unit testing, data processing",
       },
       {
         key: "experience",
-        label: "Why this work",
-        headline: "Research and building software are my passion, and this job is both, every day.",
-        body: ["Going from the research to the code and back again is exactly the work I want to be doing."],
+        label: "Why I love this work",
+        headline: "Research and software development are my passion, and this role lets me do both every day.",
+        body: ["Moving from a research question to working code and back again is exactly the work I want to be doing."],
       },
     ],
   },

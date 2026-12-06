@@ -62,8 +62,8 @@ export const roomObjects: RoomObject[] = [
   {
     slug: "orchid",
     eyebrow: "On the shelf",
-    title: "The Orchid",
-    subtitle: "Phalaenopsis, a blue orchid, grown in code",
+    title: "The Blue Orchid",
+    subtitle: "Phalaenopsis, the moth orchid, grown in code",
     statement: "Nothing else in this room ever needed tending. That was the point of it.",
     body: [
       "Blue is the colour orchids almost never consent to. A Phalaenopsis will give you white, violet, a spill of deep pink, but a true blue orchid is rare enough that people have always treated it as something between a flower and a wish. This one keeps that impossibility quietly, on a shelf at desk height, where the morning light reaches first.",

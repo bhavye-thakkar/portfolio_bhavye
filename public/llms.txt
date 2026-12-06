@@ -44,9 +44,14 @@ The skills panel on the site, in its own order:
 The site's Experience section, two roles, most recent first:
 
 - 01, Unispace, AI Researcher, full-time, Ahmedabad, India. The current role
-  and the startup experience, joined directly as a full-time employee: AI
-  research and software development across different projects. The
-  engineering side is core Python: scripts and applications, unit tests and
+  and the startup experience, joined directly as a full-time employee.
+  Unispace is a real estate developer based in Ahmedabad (plotted
+  developments and weekend homes). The role combines applied AI research
+  (following current work in machine learning and large language models,
+  testing methods and tools against the company's own data and tasks,
+  comparing them with simpler approaches, documenting findings) with
+  software development across several projects. The engineering side is
+  core Python: scripts and applications, unit tests and
   validation scripts, file and string processing for real-world data, and
   object-oriented features built with the team. Hired after two interview
   rounds (a technical round with the team on Python and past projects, then a
@@ -89,7 +94,7 @@ The portfolio is a 3D workspace. Two objects in it are clickable and open a
 short page explaining why they were chosen, design notes, not claims about
 the author.
 
-- [The Orchid](https://bhavye.vercel.app/object/orchid): a blue orchid (Phalaenopsis) grown petal by petal in Three.js; on rarity, patience, and what quietly stays
+- [The Blue Orchid](https://bhavye.vercel.app/object/orchid): a blue orchid (Phalaenopsis) grown petal by petal in Three.js; on rarity, patience, and what quietly stays
 - [The Starry Night](https://bhavye.vercel.app/object/starry-night): Vincent van Gogh, 1889, public-domain reproduction; on night, motion, and imagination made visible
 
 ## Library
