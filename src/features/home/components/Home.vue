@@ -281,7 +281,7 @@ watch(isTransitioning, (active) => {
               <source media="(orientation: portrait)" :srcset="posterPortrait" />
               <!-- High: on a slow visit it is what the page shows, and it was
                    queueing behind the room's own files for seconds. -->
-              <img :src="posterLandscape" alt="" decoding="async" fetchpriority="high" />
+              <img :src="posterLandscape" alt="" aria-hidden="true" decoding="async" fetchpriority="high" />
             </picture>
           </div>
           <div :class="{ 'intro-about-hidden': !isStickyVisible }">

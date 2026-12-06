@@ -44,7 +44,7 @@ export default {
   source: "https://github.com/bhavye-thakkar/monday",
   note: "Version 0.3.5, 78 MB, for 64-bit Windows (built and tested on Windows 11). Needs Python 3.14 (64-bit) from python.org. The installer is not code-signed yet, so Windows SmartScreen warns before it runs.",
   description:
-    "A local-first AI assistant for Windows that works the computer it runs on.<br/><br/>Monday opens apps, drives its own browser, runs commands and watches the coding agents on the PC, all from a notch at the top of the screen. Plain code decides what may run, risky steps wait for your Approve, and the screen only ever shows what really happened.",
+    "Monday is a local-first AI assistant for Windows that works the computer it runs on.<br/><br/>Monday opens apps, drives its own browser, runs commands and watches the coding agents on the PC, all from a notch at the top of the screen. Plain code decides what may run, risky steps wait for your Approve, and the screen only ever shows what really happened.",
   components: [
     {
       type: "media",

@@ -82,6 +82,8 @@ export interface ExperienceEntry {
   type: string;
   location: string;
   duration: string;
+  /** The company's own site: the source for what the story says the company does. */
+  website?: string;
   /**
    * One sentence for the section card. The story page's meta description
    * reuses it (see `forExperience` in composables/useHead.ts), so it is also
@@ -145,7 +147,11 @@ export const experiences: ExperienceEntry[] = [
     type: "Full-time",
     location: "Ahmedabad, India",
     duration: "",
-    statement: "I research and test AI methods for a real estate developer and build the Python software that applies them.",
+    website: "https://unispace.in/",
+    // Leads with the page's h1 ("AI Researcher at Unispace"): the sentence a
+    // search result or an answer engine lifts is the answer to the title.
+    statement:
+      "As AI Researcher at Unispace, an Ahmedabad real estate developer, I research and test AI methods for its work and build the Python software that applies them.",
     /**
      * Five chapters. The first three are the same questions NotionMind's
      * story answers, on the same poses, so the avatar's interview beats match
@@ -211,8 +217,9 @@ export const experiences: ExperienceEntry[] = [
     // "to", not a comma: "Oct 2025, Mar 2026" read as two separate dates to a
     // parser, and a dash is the one punctuation mark this file avoids.
     duration: "Oct 2025 to Mar 2026",
+    website: "https://notionmind.com/",
     statement:
-      "I started in data analysis and went on to build two internal products from scratch with React, Flask and PostgreSQL.",
+      "As Software Developer Intern at NotionMind, I started in data analysis and went on to build two internal products from scratch with React, Flask and PostgreSQL.",
     /**
      * ── EIGHT CHAPTERS ─────────────────────────────────────────────────────
      *

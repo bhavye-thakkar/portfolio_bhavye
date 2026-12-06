@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import Breadcrumbs from "../../../components/Breadcrumbs.vue";
 import ArrowRight from "../../../components/icons/ArrowRight.vue";
 import { t } from "../../../i18n/utils/translate";
-import { bookBySlug, shelfOf, coverSrc, coverSrcset } from "../../../content/library";
+import { bookBySlug, shelfOf, coverSrc, coverSrcset, bookLede, bookSources } from "../../../content/library";
 import { bookId, recentBookId } from "../../../composables/useRouteObserver";
 import { useRouter } from "../../../composables/useRouter";
 import { useFirstRoute } from "../../../composables/useFirstRoute";
@@ -155,6 +155,7 @@ onBeforeUnmount(() => {
                 :height="entry.cover.height"
                 :alt="`Cover of ${entry.title} by ${entry.author}`"
                 decoding="async"
+                fetchpriority="high"
               />
               <span class="book-board-inside" aria-hidden="true"></span>
             </span>
@@ -166,6 +167,7 @@ onBeforeUnmount(() => {
             <p v-if="shelf" class="book-eyebrow">{{ shelf.title }}</p>
             <h1 :id="`book-title-${entry.slug}`" class="book-title">{{ entry.title }}</h1>
             <p class="book-author">{{ entry.author }}</p>
+            <p class="book-lede">{{ bookLede(entry) }}</p>
           </header>
 
           <dl class="book-facts">
@@ -187,6 +189,12 @@ onBeforeUnmount(() => {
             <div v-if="shelf" class="book-facts-item">
               <dt>{{ t("group") }}</dt>
               <dd>{{ shelf.title }}</dd>
+            </div>
+            <div v-if="bookSources[entry.slug]" class="book-facts-item">
+              <dt>{{ t("source") }}</dt>
+              <dd>
+                <a :href="bookSources[entry.slug]?.url" target="_blank" rel="noopener" class="book-source">{{ bookSources[entry.slug]?.label }}</a>
+              </dd>
             </div>
           </dl>
 
@@ -528,6 +536,19 @@ onBeforeUnmount(() => {
       font-size: var(--font-size-md);
     }
   }
+}
+
+.book-lede {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-copy);
+  opacity: 0.8;
+  text-wrap: pretty;
+}
+
+.book-source {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .book-description {

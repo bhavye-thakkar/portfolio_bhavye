@@ -56,6 +56,12 @@ export interface RoomObject {
    * the room's transform cannot leave a hard-coded camera behind.
    */
   framing: { distance: number; height: number };
+  /** The browser title's lead (routeMeta adds " | Bhavye Thakkar"); 50 to 60 characters in all. */
+  searchTitle: string;
+  /** Where the facts can be checked; shown as the last fact, and linked. */
+  source: { label: string; url: string };
+  /** What the page is about, as schema.org (the page itself is an Article). */
+  about: Record<string, unknown>;
 }
 
 export const roomObjects: RoomObject[] = [
@@ -63,7 +69,7 @@ export const roomObjects: RoomObject[] = [
     slug: "orchid",
     eyebrow: "On the shelf",
     title: "The Blue Orchid",
-    subtitle: "Phalaenopsis, the moth orchid, grown in code",
+    subtitle: "A Phalaenopsis, the blue orchid of this room, grown petal by petal in code.",
     statement: "Nothing else in this room ever needed tending. That was the point of it.",
     body: [
       "Blue is the colour orchids almost never consent to. A Phalaenopsis will give you white, violet, a spill of deep pink, but a true blue orchid is rare enough that people have always treated it as something between a flower and a wish. This one keeps that impossibility quietly, on a shelf at desk height, where the morning light reaches first.",
@@ -78,14 +84,17 @@ export const roomObjects: RoomObject[] = [
     ],
     hotspotLabel: "View why Bhavye chose the orchid",
     description:
-      "A blue orchid on the shelf of Bhavye Thakkar's 3D portfolio, grown petal by petal in Three.js: on rarity, patience, and what quietly stays.",
+      "A blue orchid, a Phalaenopsis, on the shelf of Bhavye Thakkar's 3D portfolio, grown petal by petal in Three.js: on rarity, patience, and what quietly stays.",
     framing: { distance: 2.5, height: 0.15 },
+    searchTitle: "The Blue Orchid, a Phalaenopsis in Three.js",
+    source: { label: "Phalaenopsis, Wikipedia", url: "https://en.wikipedia.org/wiki/Phalaenopsis" },
+    about: { "@type": "Thing", name: "Phalaenopsis (moth orchid)", sameAs: "https://en.wikipedia.org/wiki/Phalaenopsis" },
   },
   {
     slug: "starry-night",
     eyebrow: "On the wall",
     title: "The Starry Night",
-    subtitle: "Vincent van Gogh, 1889, public domain",
+    subtitle: "Vincent van Gogh painted The Starry Night in June 1889; this is a public-domain reproduction.",
     statement: "I have never managed to see it as a finished painting. The night in it is still moving.",
     body: [
       "Van Gogh painted the sky over Saint-Rémy mostly from memory, and put into it something no telescope has ever found: currents. Wind made visible. Stars that do not sit in the dark but burn wakes through it, the way lights do when you look at them through water. It is not the night sky as it is, it is the night as it feels to someone who cannot stop looking at it.",
@@ -100,8 +109,18 @@ export const roomObjects: RoomObject[] = [
     ],
     hotspotLabel: "View why Bhavye chose The Starry Night",
     description:
-      "Why Van Gogh's The Starry Night hangs in the 3D room of Bhavye Thakkar's portfolio: night, motion, and imagination made visible.",
+      "Why Vincent van Gogh's The Starry Night (June 1889, MoMA) hangs in the 3D room of Bhavye Thakkar's portfolio: night, motion, and imagination made visible.",
     framing: { distance: 3.1, height: 0.05 },
+    searchTitle: "The Starry Night by Vincent van Gogh",
+    // MoMA's own record (checked 2026-12-06: "The Starry Night. Saint Rémy, June 1889").
+    source: { label: "The Museum of Modern Art", url: "https://www.moma.org/collection/works/79802" },
+    about: {
+      "@type": "Painting",
+      name: "The Starry Night",
+      creator: { "@type": "Person", name: "Vincent van Gogh" },
+      dateCreated: "1889",
+      url: "https://www.moma.org/collection/works/79802",
+    },
   },
   // The Timex used to be the third object here, lying on the hero desk with
   // its own page. On the owner's instruction (2026-09-09) it is off the desk;

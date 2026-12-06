@@ -58,6 +58,55 @@ export interface Book {
   spine: string;
 }
 
+/**
+ * Where each book's facts (title, author, first publication) can be checked:
+ * its Open Library work record, matched by title and author against the
+ * record itself on 2026-12-06, or the publisher's page where Open Library has
+ * no record (The Hidden Hindu 3). Shown on the book page as its source.
+ */
+export const bookSources: Record<string, { label: string; url: string }> = Object.fromEntries([
+  ...Object.entries({
+    meditations: "OL1317211W", "how-to-get-rich": "OL5756579W", "the-subtle-art-of-not-giving-a-fck": "OL17590212W",
+    "how-to-win-friends-and-influence-people": "OL1063267W", "rich-dad-poor-dad": "OL2010879W", ikigai: "OL19714233W",
+    "the-alchemist": "OL24793569W", "war-of-lanka": "OL28966510W", "raavan-enemy-of-aryavarta": "OL20907221W",
+    "sita-warrior-of-mithila": "OL17752993W", "the-psychology-of-money": "OL21640039W", "atomic-habits": "OL17930368W",
+    "the-monk-who-sold-his-ferrari": "OL276492W", "do-epic-shit": "OL27040669W", "the-immortals-of-meluha": "OL15914981W",
+    "the-secret": "OL15839737W", "cant-hurt-me": "OL18108064W", "the-hidden-hindu": "OL35603160W", "the-hidden-hindu-2": "OL38056656W",
+    "the-daily-stoic": "OL20934912W", "think-and-grow-rich": "OL527464W", "shoe-dog": "OL17825802W", "white-nights": "OL45342403W",
+    "the-secret-of-the-nagas": "OL16091708W", "the-oath-of-the-vayuputras": "OL16802902W", "the-power-of-habit": "OL16015154W",
+    "ram-scion-of-ikshvaku": "OL17721384W", "eat-that-frog": "OL2392324W", "i-dont-love-you-anymore": "OL38382569W",
+  }).map(([slug, work]) => [slug, { label: "Open Library", url: `https://openlibrary.org/works/${work}` }]),
+  ["the-hidden-hindu-3", { label: "Penguin Random House India", url: "https://www.penguin.co.in/book/the-hidden-hindu-3" }],
+]);
+
+/**
+ * The book page's first sentence, under the title (BookDetail.vue and the
+ * static page): names the book, its author and year, and whose shelf it is on,
+ * so the answer to "what is <title>" is the first thing a reader or crawler gets.
+ */
+export const bookLede = (book: Book) =>
+  `${book.title} by ${book.author} (${book.year}) is one of the ${books.length} books in Bhavye Thakkar's library.`;
+
+/**
+ * A search result's description for the six books whose own sentence cannot
+ * be brought to 150 to 160 characters by adding the author, year or shelf
+ * (routeMeta.ts tries those first). The same facts as `description`, reworded.
+ */
+export const bookSearchDescriptions: Record<string, string> = {
+  meditations:
+    "The private notebooks of Roman emperor Marcus Aurelius, written in Greek between campaigns and never meant for readers; the most-read text of Stoic practice.",
+  "how-to-win-friends-and-influence-people":
+    "Dale Carnegie's handbook of dealing with people, built from the courses he taught in the 1930s; still in print and still the reference most others cite.",
+  "war-of-lanka":
+    "The fourth book of Amish Tripathi's Ram Chandra Series, where the separate tracks of Ram, Sita and Raavan from the three earlier books meet in the war at Lanka.",
+  "the-hidden-hindu":
+    "A thriller: Prithvi, twenty-one, searches for Om Shastri, an aghori who claims to have lived through all four yugas. Book one of Akshat Gupta's trilogy.",
+  "the-hidden-hindu-2":
+    "The second book of Akshat Gupta's trilogy: the book of Mritsanjeevani is in Nagendra's hands and the search turns to a hidden verse, with Om no longer alone.",
+  "think-and-grow-rich":
+    "Napoleon Hill's thirteen principles of success, which he presented as drawn from interviews with wealthy Americans of his day, Andrew Carnegie among them.",
+};
+
 export interface Shelf {
   slug: string;
   title: string;

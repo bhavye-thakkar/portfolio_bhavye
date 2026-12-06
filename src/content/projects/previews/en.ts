@@ -21,17 +21,17 @@ export default [
     // Every claim is on the case study page: the APK, the product copy, and
     // the three tags.
     summary:
-      "Garba Circle, an Android app for Navratri: discover garba grounds, build your team and compete. Built with Flutter, Node.js and PostgreSQL.",
+      "Garba Circle, an Android app for Navratri: discover garba grounds, build your team and compete. Built with Flutter, Node.js and PostgreSQL by Bhavye Thakkar.",
   },
   {
     title: "Monday",
     slug: "monday",
     thumbnail: mondayArtwork,
-    description: "AI assistant for Windows",
+    description: "AI assistant for Windows PCs",
     share: "/meta/monday.jpg",
     // The case study's first paragraph and its tags, nothing beyond them.
     summary:
-      "Monday, a local-first AI assistant for Windows that works the PC from a notch at the top of the screen. Built with Python, Qt, FastAPI and SQLite.",
+      "Monday, a local-first AI assistant for Windows that works the PC from a notch at the top of the screen. Built with Python, Qt, FastAPI and SQLite. MIT-licensed.",
   },
   // placeholderPreview(3),
   // placeholderPreview(4),

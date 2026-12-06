@@ -70,7 +70,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         inlineDynamicImports: false,
-        assetFileNames: "assets/[hash].[ext]",
+        // The source name first: an image's file name is a (small) search signal.
+        assetFileNames: "assets/[name]-[hash].[ext]",
         entryFileNames: "chunks/[name]-[hash].js",
         chunkFileNames: "chunks/[hash].js",
       },

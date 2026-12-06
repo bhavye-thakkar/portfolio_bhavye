@@ -210,8 +210,12 @@ onBeforeUnmount(() => {
         <p v-if="entry.placeholder" class="story-masthead-slot">
           {{ t("to-be-added") }}
         </p>
-        <h1 class="story-masthead-company">{{ entry.company }}</h1>
-        <p class="story-masthead-role">{{ entry.role }}</p>
+        <!-- One heading, "<role> at <company>", the same words as the page's
+             title and its first sentence; the role sits small above the name. -->
+        <h1 class="story-masthead-heading">
+          <span class="story-masthead-role">{{ entry.role }} at</span>
+          <span class="story-masthead-company">{{ entry.company }}</span>
+        </h1>
 
         <dl v-if="!entry.placeholder" class="story-masthead-meta">
           <div class="story-masthead-meta-item">
@@ -226,9 +230,18 @@ onBeforeUnmount(() => {
             <dt>{{ t("type") }}</dt>
             <dd>{{ entry.type }}</dd>
           </div>
+          <div v-if="entry.website" class="story-masthead-meta-item">
+            <dt>{{ t("website") }}</dt>
+            <dd>
+              <a :href="entry.website" target="_blank" rel="noopener" class="story-masthead-link" data-cursor="arrow-external">{{
+                entry.website.replace(/^https?:\/\/|\/$/g, "")
+              }}</a>
+            </dd>
+          </div>
         </dl>
 
         <p v-if="entry.statement" class="story-masthead-statement">{{ entry.statement }}</p>
+        <p class="story-masthead-byline">{{ t("byline") }}</p>
       </header>
 
       <div class="story-body">
@@ -409,6 +422,23 @@ onBeforeUnmount(() => {
     border: var(--stroke-sm) dashed rgba(129, 189, 216, 0.5);
     border-radius: var(--radius-sm);
     padding: 2px var(--space-xs);
+  }
+
+  &-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+  }
+
+  &-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  &-byline {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-cyan-400);
   }
 
   &-company {

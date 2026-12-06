@@ -1,0 +1,976 @@
+{
+  "label": "baseline-2026-12-06",
+  "date": "2026-12-06T09:16:09.882Z",
+  "origin": "https://bhavye.vercel.app",
+  "pages": 38,
+  "tests": {
+    "T3": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) every sitemap URL is https",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) http:// answers one 301/308 hop to https:// (canonical + 4 copies)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) Strict-Transport-Security max-age >= 31536000",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) no http:// subresource or link in static HTML or live CSS",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(e) no Mixed Content console message on the rendered sample",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T4": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) sitemap.xml 200 and well-formed XML",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) every <loc>: canonical host, 200 without redirect, self-canonical, indexable",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) every <lastmod> a valid date, not after the test date",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) every indexable HTML page reachable from home is in the sitemap",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(e) robots.txt names the sitemap",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T5": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) robots.txt 200 text/plain on all five hosts",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) 50 sitemap URLs and home-page assets allowed for 7 crawlers",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) only User-agent/Allow/Disallow/Sitemap lines",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T6": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) one absolute https self-canonical on every page",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) trailing-slash variant: one 301/308 hop to the clean URL",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) .html variant: one 301/308 hop to the clean URL",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) ?utm_source variant: 200 with canonical to the clean URL",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(e) /LIBRARY does not answer 200 with a self-canonical",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(f) every Netlify copy: 200 with canonical to bhavye.vercel.app",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T7": {
+      "result": "BLOCKED",
+      "parts": [
+        {
+          "name": "(a) 40 internal link targets answer 200 directly",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) 10 external links answer < 400 within one hop",
+          "status": "BLOCKED",
+          "detail": [
+            "https://www.linkedin.com/in/bhavyethakkar -> 999 (refuses bots, unverifiable)"
+          ]
+        },
+        {
+          "name": "(c) a made-up URL answers 404 with noindex",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) every vercel.json redirect: one 301/308 hop to a 200",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T8": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "every sitemap path short, lower case, hyphenated, ≤3 segments, ≤60 chars",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T9": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) every JSON-LD block parses",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) every @type exists in schema.org",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) every property defined for its type (schema.org domainIncludes)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) every bare @id reference resolves on the same page",
+          "status": "FAIL",
+          "detail": [
+            "/experience/notionmind @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/experience/unispace @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/object/orchid @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/object/starry-night @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/project/garbacircle @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/project/monday @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/meditations @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/how-to-get-rich @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-subtle-art-of-not-giving-a-fck @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/how-to-win-friends-and-influence-people @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/rich-dad-poor-dad @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/ikigai @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-alchemist @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/war-of-lanka @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/raavan-enemy-of-aryavarta @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/sita-warrior-of-mithila @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-psychology-of-money @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/atomic-habits @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-monk-who-sold-his-ferrari @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/do-epic-shit @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-immortals-of-meluha @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-secret @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/cant-hurt-me @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-hidden-hindu @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-daily-stoic @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/think-and-grow-rich @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/shoe-dog @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/white-nights @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-secret-of-the-nagas @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-oath-of-the-vayuputras @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-power-of-habit @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-hidden-hindu-2 @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/the-hidden-hindu-3 @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/ram-scion-of-ikshvaku @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/eat-that-frog @id https://bhavye.vercel.app/#webpage not defined on the page",
+            "/library/i-dont-love-you-anymore @id https://bhavye.vercel.app/#webpage not defined on the page"
+          ]
+        },
+        {
+          "name": "(e) a primary entity for the page's main content",
+          "status": "FAIL",
+          "detail": [
+            "/experience/notionmind (experience): has Person, Organization, PostalAddress, CollegeOrUniversity, EducationalOccupationalCredential, WebPage, WebSite, BreadcrumbList, ListItem, wants one of Article/OrganizationRole/EmployeeRole/Role/Occupation",
+            "/experience/unispace (experience): has Person, Organization, PostalAddress, CollegeOrUniversity, EducationalOccupationalCredential, WebPage, WebSite, BreadcrumbList, ListItem, wants one of Article/OrganizationRole/EmployeeRole/Role/Occupation",
+            "/object/orchid (object): has Person, Organization, PostalAddress, CollegeOrUniversity, EducationalOccupationalCredential, WebPage, WebSite, BreadcrumbList, ListItem, wants one of Article/VisualArtwork/Painting/CreativeWork",
+            "/object/starry-night (object): has Person, Organization, PostalAddress, CollegeOrUniversity, EducationalOccupationalCredential, WebPage, WebSite, BreadcrumbList, ListItem, wants one of Article/VisualArtwork/Painting/CreativeWork"
+          ]
+        },
+        {
+          "name": "(f) BreadcrumbList on every non-home page, last item = canonical",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(g) FAQPage/Review/Product/LocalBusiness only with visible matching content",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T10": {
+      "result": "N/A",
+      "parts": [
+        {
+          "name": "single language: every page lang=en, only en strings shipped, no other-language pages",
+          "status": "N/A",
+          "detail": [
+            "English only: hreflang not needed (checklist: only if more than one language)"
+          ]
+        }
+      ]
+    },
+    "T11": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(b) static HTML has the rendered title, h1 and every visible h2 (sample)",
+          "status": "FAIL",
+          "detail": [
+            "/: rendered h2 \"Let's work together!\" not in static HTML",
+            "/object/starry-night: rendered h2 \"Projects\" not in static HTML",
+            "/object/starry-night: rendered h2 \"Let's work together!\" not in static HTML"
+          ]
+        },
+        {
+          "name": "(a) Search Console URL Inspection of /, /experience/unispace, /library/white-nights",
+          "status": "BLOCKED",
+          "detail": [
+            "owner's Search Console"
+          ]
+        }
+      ]
+    },
+    "P1": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "title lead phrase matches the h1; lead phrases unique",
+          "status": "FAIL",
+          "detail": [
+            "/experience/notionmind: title lead \"Software Developer Intern at NotionMind\" vs h1 \"NotionMind: Software Developer Intern\"",
+            "/experience/unispace: title lead \"AI Researcher at Unispace\" vs h1 \"Unispace: AI Researcher\""
+          ]
+        }
+      ]
+    },
+    "P2": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "every title unique and 50-60 characters (static)",
+          "status": "FAIL",
+          "detail": [
+            "/: 40 chars \"Bhavye Thakkar - AI Researcher Portfolio\"",
+            "/experience/unispace: 42 chars \"AI Researcher at Unispace | Bhavye Thakkar\"",
+            "/object/orchid: 46 chars \"The Blue Orchid, Phalaenopsis | Bhavye Thakkar\"",
+            "/project/monday: 49 chars \"Monday, AI assistant for Windows | Bhavye Thakkar\"",
+            "/library/ikigai: 33 chars \"Ikigai | Library | Bhavye Thakkar\"",
+            "/library/the-daily-stoic: 42 chars \"The Daily Stoic | Library | Bhavye Thakkar\"",
+            "/library/shoe-dog: 48 chars \"Shoe Dog, Phil Knight | Library | Bhavye Thakkar\""
+          ]
+        },
+        {
+          "name": "rendered sample: document.title equals the static title",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "P3": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "every description unique, 150-160 characters, not cut off (static)",
+          "status": "FAIL",
+          "detail": [
+            "/: 148 chars",
+            "/experience/notionmind: 146 chars, cut off",
+            "/object/orchid: 139 chars",
+            "/object/starry-night: 128 chars",
+            "/project/garbacircle: 139 chars",
+            "/project/monday: 146 chars",
+            "/library: 132 chars",
+            "/library/meditations: 143 chars",
+            "/library/how-to-get-rich: 148 chars",
+            "/library/the-subtle-art-of-not-giving-a-fck: 132 chars",
+            "/library/how-to-win-friends-and-influence-people: 147 chars",
+            "/library/rich-dad-poor-dad: 149 chars",
+            "/library/ikigai: 150 chars, cut off",
+            "/library/the-alchemist: 152 chars, cut off",
+            "/library/war-of-lanka: 144 chars",
+            "/library/sita-warrior-of-mithila: 135 chars",
+            "/library/the-psychology-of-money: 136 chars",
+            "/library/atomic-habits: 151 chars, cut off",
+            "/library/the-monk-who-sold-his-ferrari: 151 chars, cut off",
+            "/library/do-epic-shit: 148 chars",
+            "/library/the-immortals-of-meluha: 139 chars",
+            "/library/the-secret: 135 chars",
+            "/library/cant-hurt-me: 140 chars",
+            "/library/the-hidden-hindu: 150 chars, cut off",
+            "/library/think-and-grow-rich: 149 chars, cut off",
+            "/library/shoe-dog: 133 chars",
+            "/library/white-nights: 139 chars",
+            "/library/the-secret-of-the-nagas: 144 chars",
+            "/library/the-power-of-habit: 145 chars, cut off",
+            "/library/the-hidden-hindu-2: 146 chars",
+            "/library/the-hidden-hindu-3: 140 chars",
+            "/library/ram-scion-of-ikshvaku: 139 chars",
+            "/library/eat-that-frog: 139 chars"
+          ]
+        },
+        {
+          "name": "rendered sample: description equals the static one",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "P4": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "one h1, h1 first in <main>, no skipped heading level (static)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "rendered sample: one h1, h1 first in <main>, no skipped level",
+          "status": "FAIL",
+          "detail": [
+            "/: rendered first heading in <main> is not h1",
+            "/experience/unispace: rendered DOM has 2 h1",
+            "/experience/unispace: rendered first heading in <main> is not h1",
+            "/object/starry-night: rendered DOM has 2 h1",
+            "/object/starry-night: rendered first heading in <main> is not h1",
+            "/project/garbacircle: rendered DOM has 2 h1",
+            "/project/garbacircle: rendered first heading in <main> is not h1",
+            "/library: rendered DOM has 2 h1",
+            "/library: rendered first heading in <main> is not h1",
+            "/library/white-nights: rendered DOM has 3 h1",
+            "/library/white-nights: rendered first heading in <main> is not h1"
+          ]
+        }
+      ]
+    },
+    "P5": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "keyword in title and first paragraph, density ≤ 3%",
+          "status": "FAIL",
+          "detail": [
+            "/experience/notionmind \"NotionMind: Software Developer Intern\": title, first <p>",
+            "/experience/unispace \"Unispace: AI Researcher\": title, first <p>",
+            "/object/orchid \"Blue Orchid\": first <p>",
+            "/object/starry-night \"Starry Night\": first <p>",
+            "/project/garbacircle \"Garba Circle\": first <p>",
+            "/project/monday \"Monday\": first <p>",
+            "/library \"Library\": first <p>",
+            "/library/meditations \"Meditations\": first <p>",
+            "/library/how-to-get-rich \"How to Get Rich\": first <p>, density 8.9%",
+            "/library/the-subtle-art-of-not-giving-a-fck \"Subtle Art of Not Giving a F*ck\": first <p>, density 13.1%",
+            "/library/how-to-win-friends-and-influence-people \"How to Win Friends and Influence People\": first <p>, density 14.6%",
+            "/library/rich-dad-poor-dad \"Rich Dad Poor Dad\": first <p>, density 9.0%",
+            "/library/ikigai \"Ikigai: The Japanese Secret to a Long and Happy Life\": title, first <p>, density 8.3%",
+            "/library/the-alchemist \"Alchemist\": first <p>",
+            "/library/war-of-lanka \"War of Lanka\": first <p>, density 3.3%",
+            "/library/raavan-enemy-of-aryavarta \"Raavan: Enemy of Aryavarta\": first <p>",
+            "/library/sita-warrior-of-mithila \"Sita: Warrior of Mithila\": first <p>",
+            "/library/the-psychology-of-money \"Psychology of Money\": first <p>, density 6.7%",
+            "/library/atomic-habits \"Atomic Habits\": first <p>, density 3.3%",
+            "/library/the-monk-who-sold-his-ferrari \"Monk Who Sold His Ferrari\": first <p>, density 8.1%",
+            "/library/do-epic-shit \"Do Epic Shit\": first <p>, density 7.1%",
+            "/library/the-immortals-of-meluha \"Immortals of Meluha\": first <p>, density 3.3%",
+            "/library/the-secret \"Secret\": first <p>",
+            "/library/cant-hurt-me \"Can't Hurt Me\": first <p>, density 7.0%",
+            "/library/the-hidden-hindu \"Hidden Hindu\": density 7.6%",
+            "/library/the-daily-stoic \"Daily Stoic\": first <p>, density 3.3%",
+            "/library/think-and-grow-rich \"Think and Grow Rich\": first <p>, density 8.6%",
+            "/library/shoe-dog \"Shoe Dog\": first <p>, density 4.4%",
+            "/library/white-nights \"White Nights\": first <p>",
+            "/library/the-secret-of-the-nagas \"Secret of the Nagas\": first <p>, density 4.5%",
+            "/library/the-oath-of-the-vayuputras \"Oath of the Vayuputras\": first <p>, density 4.4%",
+            "/library/the-power-of-habit \"Power of Habit\": first <p>, density 4.9%",
+            "/library/the-hidden-hindu-2 \"Hidden Hindu 2\": first <p>, density 3.3%",
+            "/library/the-hidden-hindu-3 \"Hidden Hindu 3\": first <p>, density 3.3%",
+            "/library/ram-scion-of-ikshvaku \"Ram: Scion of Ikshvaku\": first <p>",
+            "/library/eat-that-frog \"Eat That Frog!\": first <p>, density 5.1%",
+            "/library/i-dont-love-you-anymore \"I Don't Love You Anymore\": first <p>, density 10.1%"
+          ]
+        }
+      ]
+    },
+    "P6": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) WebP/AVIF/SVG (37 images)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) each image ≤ 200 KB",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) descriptive file names, not hashes or camera names",
+          "status": "FAIL",
+          "detail": [
+            "Ba4Grv3J.webp (on / (rendered), /experience/unispace (rendered))",
+            "D2aa2lCr.webp (on /project/garbacircle (rendered))",
+            "CTiakb8B.webp (on / (rendered), /experience/unispace (rendered))",
+            "gZorrxr6.webp (on /project/garbacircle (rendered))",
+            "BIuGRfdZ.webp (on /, /experience/notionmind)"
+          ]
+        }
+      ]
+    },
+    "P7": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "every img has a describing alt; alt=\"\" only when hidden (static + rendered)",
+          "status": "FAIL",
+          "detail": [
+            "/ (rendered): <img > alt=\"\" without aria-hidden/role=presentation",
+            "/experience/unispace (rendered): <img > alt=\"\" without aria-hidden/role=presentation",
+            "/object/starry-night (rendered): <img > alt=\"\" without aria-hidden/role=presentation",
+            "/project/garbacircle (rendered): <img CTiakb8B.webp> alt=\"\" without aria-hidden/role=presentation",
+            "/library (rendered): <img > alt=\"\" without aria-hidden/role=presentation",
+            "/library/white-nights (rendered): <img > alt=\"\" without aria-hidden/role=presentation"
+          ]
+        }
+      ]
+    },
+    "P8": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "internal anchors named, not generic; every page linked from ≥ 2 others",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "P9": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "Open Graph complete, og:url = canonical, own title/description, og:image ≥1200x630, ≤300 KB",
+          "status": "FAIL",
+          "detail": [
+            "https://bhavye.vercel.app/meta/og-image.jpg -> 0 "
+          ]
+        }
+      ]
+    },
+    "C2": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "name, link to /, 'AI Researcher' bio on every non-home page; author on article nodes",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "rendered sample shows the name on screen",
+          "status": "FAIL",
+          "detail": [
+            "/experience/unispace: name not visible",
+            "/library: name not visible",
+            "/library/white-nights: name not visible"
+          ]
+        }
+      ]
+    },
+    "C3": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "object, book and experience pages link to a source",
+          "status": "FAIL",
+          "detail": [
+            "/experience/notionmind: no outbound source link",
+            "/experience/unispace: no outbound source link",
+            "/object/orchid: no outbound source link",
+            "/object/starry-night: no outbound source link",
+            "/library/meditations: no outbound source link",
+            "/library/how-to-get-rich: no outbound source link",
+            "/library/the-subtle-art-of-not-giving-a-fck: no outbound source link",
+            "/library/how-to-win-friends-and-influence-people: no outbound source link",
+            "/library/rich-dad-poor-dad: no outbound source link",
+            "/library/ikigai: no outbound source link",
+            "/library/the-alchemist: no outbound source link",
+            "/library/war-of-lanka: no outbound source link",
+            "/library/raavan-enemy-of-aryavarta: no outbound source link",
+            "/library/sita-warrior-of-mithila: no outbound source link",
+            "/library/the-psychology-of-money: no outbound source link",
+            "/library/atomic-habits: no outbound source link",
+            "/library/the-monk-who-sold-his-ferrari: no outbound source link",
+            "/library/do-epic-shit: no outbound source link",
+            "/library/the-immortals-of-meluha: no outbound source link",
+            "/library/the-secret: no outbound source link",
+            "/library/cant-hurt-me: no outbound source link",
+            "/library/the-hidden-hindu: no outbound source link",
+            "/library/the-daily-stoic: no outbound source link",
+            "/library/think-and-grow-rich: no outbound source link",
+            "/library/shoe-dog: no outbound source link",
+            "/library/white-nights: no outbound source link",
+            "/library/the-secret-of-the-nagas: no outbound source link",
+            "/library/the-oath-of-the-vayuputras: no outbound source link",
+            "/library/the-power-of-habit: no outbound source link",
+            "/library/the-hidden-hindu-2: no outbound source link",
+            "/library/the-hidden-hindu-3: no outbound source link",
+            "/library/ram-scion-of-ikshvaku: no outbound source link",
+            "/library/eat-that-frog: no outbound source link",
+            "/library/i-dont-love-you-anymore: no outbound source link"
+          ]
+        }
+      ]
+    },
+    "C4": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "≥ 200 words of main content on every indexable page",
+          "status": "FAIL",
+          "detail": [
+            "/library/meditations: 113 words",
+            "/library/how-to-get-rich: 90 words",
+            "/library/the-subtle-art-of-not-giving-a-fck: 120 words",
+            "/library/how-to-win-friends-and-influence-people: 95 words",
+            "/library/rich-dad-poor-dad: 89 words",
+            "/library/ikigai: 117 words",
+            "/library/the-alchemist: 179 words",
+            "/library/war-of-lanka: 179 words",
+            "/library/raavan-enemy-of-aryavarta: 179 words",
+            "/library/sita-warrior-of-mithila: 178 words",
+            "/library/the-psychology-of-money: 90 words",
+            "/library/atomic-habits: 116 words",
+            "/library/the-monk-who-sold-his-ferrari: 122 words",
+            "/library/do-epic-shit: 84 words",
+            "/library/the-immortals-of-meluha: 182 words",
+            "/library/the-secret: 92 words",
+            "/library/cant-hurt-me: 111 words",
+            "/library/the-hidden-hindu: 182 words",
+            "/library/the-daily-stoic: 118 words",
+            "/library/think-and-grow-rich: 92 words",
+            "/library/shoe-dog: 87 words",
+            "/library/white-nights: 178 words",
+            "/library/the-secret-of-the-nagas: 177 words",
+            "/library/the-oath-of-the-vayuputras: 181 words",
+            "/library/the-power-of-habit: 120 words",
+            "/library/the-hidden-hindu-2: 182 words",
+            "/library/the-hidden-hindu-3: 179 words",
+            "/library/ram-scion-of-ikshvaku: 177 words",
+            "/library/eat-that-frog: 114 words",
+            "/library/i-dont-love-you-anymore: 116 words"
+          ]
+        }
+      ]
+    },
+    "C5": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "library hub <-> books, home <-> experience/project/object",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "C6": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "first paragraph after the h1: 12-60 words, a full sentence, has the keyword",
+          "status": "FAIL",
+          "detail": [
+            "/experience/notionmind: 10 words, no full stop at the end, no \"NotionMind: Software Developer Intern\" | \"Internship experience, Internship, Ahmedabad, India, Oct 2025 to Mar 2…\"",
+            "/experience/unispace: 5 words, no full stop at the end, no \"Unispace: AI Researcher\" | \"Startup experience, Full-time, Ahmedabad, India…\"",
+            "/object/orchid: 10 words, no full stop at the end, no \"Blue Orchid\" | \"On the shelf. Phalaenopsis, the moth orchid, grown in code…\"",
+            "/object/starry-night: 9 words, no full stop at the end, no \"Starry Night\" | \"On the wall. Vincent van Gogh, 1889, public domain…\"",
+            "/project/garbacircle: 3 words, no full stop at the end, no \"Garba Circle\" | \"Navratri & Garba app…\"",
+            "/project/monday: 4 words, no full stop at the end, no \"Monday\" | \"AI assistant for Windows…\"",
+            "/library: no \"Library\" | \"A personal reading archive: 30 books on one shelf, in 3 groups, each w…\"",
+            "/library/meditations: 4 words, no full stop at the end, no \"Meditations\" | \"Marcus Aurelius, c. 180…\"",
+            "/library/how-to-get-rich: 3 words, no full stop at the end, no \"How to Get Rich\" | \"Felix Dennis, 2006…\"",
+            "/library/the-subtle-art-of-not-giving-a-fck: 3 words, no full stop at the end, no \"Subtle Art of Not Giving a F*ck\" | \"Mark Manson, 2016…\"",
+            "/library/how-to-win-friends-and-influence-people: 3 words, no full stop at the end, no \"How to Win Friends and Influence People\" | \"Dale Carnegie, 1936…\"",
+            "/library/rich-dad-poor-dad: 4 words, no full stop at the end, no \"Rich Dad Poor Dad\" | \"Robert T. Kiyosaki, 1997…\"",
+            "/library/ikigai: 6 words, no full stop at the end, no \"Ikigai: The Japanese Secret to a Long and Happy Life\" | \"Héctor García and Francesc Miralles, 2016…\"",
+            "/library/the-alchemist: 3 words, no full stop at the end, no \"Alchemist\" | \"Paulo Coelho, 1988…\"",
+            "/library/war-of-lanka: 8 words, no full stop at the end, no \"War of Lanka\" | \"Amish Tripathi, 2022. Ram Chandra Series, book 4…\"",
+            "/library/raavan-enemy-of-aryavarta: 8 words, no full stop at the end, no \"Raavan: Enemy of Aryavarta\" | \"Amish Tripathi, 2019. Ram Chandra Series, book 3…\"",
+            "/library/sita-warrior-of-mithila: 8 words, no full stop at the end, no \"Sita: Warrior of Mithila\" | \"Amish Tripathi, 2017. Ram Chandra Series, book 2…\"",
+            "/library/the-psychology-of-money: 3 words, no full stop at the end, no \"Psychology of Money\" | \"Morgan Housel, 2020…\"",
+            "/library/atomic-habits: 3 words, no full stop at the end, no \"Atomic Habits\" | \"James Clear, 2018…\"",
+            "/library/the-monk-who-sold-his-ferrari: 3 words, no full stop at the end, no \"Monk Who Sold His Ferrari\" | \"Robin Sharma, 1997…\"",
+            "/library/do-epic-shit: 3 words, no full stop at the end, no \"Do Epic Shit\" | \"Ankur Warikoo, 2021…\"",
+            "/library/the-immortals-of-meluha: 9 words, no full stop at the end, no \"Immortals of Meluha\" | \"Amish Tripathi, 2010. Shiva Trilogy, book 1 of 3…\"",
+            "/library/the-secret: 3 words, no full stop at the end, no \"Secret\" | \"Rhonda Byrne, 2006…\"",
+            "/library/cant-hurt-me: 3 words, no full stop at the end, no \"Can't Hurt Me\" | \"David Goggins, 2018…\"",
+            "/library/the-hidden-hindu: 10 words, no full stop at the end | \"Akshat Gupta, 2021. The Hidden Hindu, book 1 of 3…\"",
+            "/library/the-daily-stoic: 6 words, no full stop at the end, no \"Daily Stoic\" | \"Ryan Holiday and Stephen Hanselman, 2016…\"",
+            "/library/think-and-grow-rich: 3 words, no full stop at the end, no \"Think and Grow Rich\" | \"Napoleon Hill, 1937…\"",
+            "/library/shoe-dog: 3 words, no full stop at the end, no \"Shoe Dog\" | \"Phil Knight, 2016…\"",
+            "/library/white-nights: 3 words, no full stop at the end, no \"White Nights\" | \"Fyodor Dostoevsky, 1848…\"",
+            "/library/the-secret-of-the-nagas: 9 words, no full stop at the end, no \"Secret of the Nagas\" | \"Amish Tripathi, 2011. Shiva Trilogy, book 2 of 3…\"",
+            "/library/the-oath-of-the-vayuputras: 9 words, no full stop at the end, no \"Oath of the Vayuputras\" | \"Amish Tripathi, 2013. Shiva Trilogy, book 3 of 3…\"",
+            "/library/the-power-of-habit: 3 words, no full stop at the end, no \"Power of Habit\" | \"Charles Duhigg, 2012…\"",
+            "/library/the-hidden-hindu-2: 10 words, no full stop at the end, no \"Hidden Hindu 2\" | \"Akshat Gupta, 2022. The Hidden Hindu, book 2 of 3…\"",
+            "/library/the-hidden-hindu-3: 10 words, no full stop at the end, no \"Hidden Hindu 3\" | \"Akshat Gupta, 2023. The Hidden Hindu, book 3 of 3…\"",
+            "/library/ram-scion-of-ikshvaku: 8 words, no full stop at the end, no \"Ram: Scion of Ikshvaku\" | \"Amish Tripathi, 2015. Ram Chandra Series, book 1…\"",
+            "/library/eat-that-frog: 3 words, no full stop at the end, no \"Eat That Frog!\" | \"Brian Tracy, 2001…\"",
+            "/library/i-dont-love-you-anymore: 3 words, no full stop at the end, no \"I Don't Love You Anymore\" | \"Rithvik Singh, 2024…\""
+          ]
+        }
+      ]
+    },
+    "C7": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "at least 3 of: ≥800-word article, visible FAQ, comparison, video",
+          "status": "FAIL",
+          "detail": [
+            "has 2: article (1368 words), video (longest page 1368 words)"
+          ]
+        }
+      ]
+    },
+    "O2": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) GitHub profile website field and profile README link to the site",
+          "status": "FAIL",
+          "detail": [
+            "profile README (HTTP 200) has no link to bhavye.vercel.app"
+          ]
+        },
+        {
+          "name": "(b) public GitHub activity in the last 30 days",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) static home page and Person.sameAs link GitHub, LinkedIn, X",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) LinkedIn and X link back to the site",
+          "status": "BLOCKED",
+          "detail": [
+            "needs a login to read; owner to confirm"
+          ]
+        }
+      ]
+    },
+    "L": {
+      "result": "N/A",
+      "parts": [
+        {
+          "name": "site offers no service to a specific area (no LocalBusiness/service markup, no business phone)",
+          "status": "N/A",
+          "detail": [
+            "a personal portfolio, no local service offered: the checklist says skip local"
+          ]
+        }
+      ]
+    },
+    "U1": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) every sitemap URL ≤ 3 clicks from / in static HTML",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) rendered home header ≤ 7 top-level links",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) BreadcrumbList item URLs answer 200 (38 URLs)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) visible breadcrumb on deeper rendered pages",
+          "status": "FAIL",
+          "detail": [
+            "/project/garbacircle: no visible breadcrumb"
+          ]
+        }
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) no dialog/modal/cookie/newsletter visible in the 5 s after load",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) 2 s after load nothing but the header covers ≥ 30% of the viewport",
+          "status": "FAIL",
+          "detail": [
+            "/: div#.preloader 100%",
+            "/: div#.intro-sticky 100%",
+            "/experience/unispace: div#.preloader 100%",
+            "/experience/unispace: div#experience-stage.experience-stage 100%",
+            "/experience/unispace: div#.story-page-scrim 100%",
+            "/object/starry-night: div#.preloader 100%",
+            "/object/starry-night: div#.intro-sticky 100%",
+            "/object/starry-night: div#.object-wrapper 100%",
+            "/project/garbacircle: div#.preloader 100%",
+            "/library: div#.preloader 100%",
+            "/library/white-nights: div#.preloader 100%",
+            "/library/white-nights: div#.book-wrapper 100%"
+          ]
+        }
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) every visible text ≥ 12 px at 390 px",
+          "status": "FAIL",
+          "detail": [
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library: span.library-book-spine-author \"Paulo Coelho\" 10.128px",
+            "/library: span.library-book-spine-author \"Fyodor Dostoevsky\" 10.128px",
+            "/library: span.library-book-spine-author \"Marcus Aurelius\" 10.128px",
+            "/library: span.library-book-spine-author \"Ryan Holiday and Stephen Hanselman\" 10.128px",
+            "/library: span.library-book-spine-author \"James Clear\" 10.128px",
+            "/library: span.library-book-spine-author \"Charles Duhigg\" 10.128px",
+            "/library: span.library-book-spine-author \"Brian Tracy\" 10.128px",
+            "/library: span.library-book-spine-author \"Mark Manson\" 10.128px",
+            "/library: span.library-book-spine-author \"Héctor García and Francesc Miralles\" 10.128px",
+            "/library: span.library-book-spine-author \"Robin Sharma\" 10.128px",
+            "/library: span.library-book-spine-author \"David Goggins\" 10.128px",
+            "/library: span.library-book-spine-author \"Rithvik Singh\" 10.128px",
+            "/library: span.library-book-spine-author \"Robert T. Kiyosaki\" 10.128px",
+            "/library: span.library-book-spine-author \"Morgan Housel\" 10.128px",
+            "/library: span.library-book-spine-author \"Napoleon Hill\" 10.128px",
+            "/library: span.library-book-spine-author \"Felix Dennis\" 10.128px",
+            "/library: span.library-book-spine-author \"Phil Knight\" 10.128px",
+            "/library: span.library-book-spine-author \"Ankur Warikoo\" 10.128px",
+            "/library: span.library-book-spine-author \"Dale Carnegie\" 10.128px",
+            "/library: span.library-book-spine-author \"Rhonda Byrne\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Paulo Coelho\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Fyodor Dostoevsky\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Marcus Aurelius\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Ryan Holiday and Stephen Hanselman\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"James Clear\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Charles Duhigg\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Brian Tracy\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Mark Manson\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Héctor García and Francesc Miralles\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Robin Sharma\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"David Goggins\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Rithvik Singh\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Robert T. Kiyosaki\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Morgan Housel\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Napoleon Hill\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Felix Dennis\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Phil Knight\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Ankur Warikoo\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Dale Carnegie\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Rhonda Byrne\" 10.128px"
+          ]
+        },
+        {
+          "name": "(b) WCAG AA contrast where the background is computable",
+          "status": "FAIL",
+          "detail": [
+            "/: p.appearing-text-value \"Selected\" 1.14:1",
+            "/experience/unispace: p.chapter-headline \"I joined Unispace after two interview ro\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"The process began with a technical round\" 1.80:1",
+            "/experience/unispace: p.chapter-number \"02\" 1.80:1",
+            "/experience/unispace: h2.chapter-label \"Technical round\" 1.02:1",
+            "/experience/unispace: p.chapter-headline \"The technical round focused on the reaso\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"The team asked about my Python knowledge\" 1.80:1",
+            "/experience/unispace: p.chapter-number \"03\" 1.80:1",
+            "/experience/unispace: h2.chapter-label \"CEO round and offer\" 1.02:1",
+            "/experience/unispace: p.chapter-headline \"The final round with the CEO led to a fu\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"It was less technical and more conversat\" 1.80:1",
+            "/experience/unispace: p.chapter-paragraph \"I accepted the offer and joined Unispace\" 1.80:1",
+            "/experience/unispace: p.chapter-number \"04\" 1.80:1",
+            "/experience/unispace: h2.chapter-label \"Role and responsibilities\" 1.02:1",
+            "/experience/unispace: p.chapter-headline \"My role combines applied AI research wit\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"Unispace is a real estate developer base\" 1.80:1",
+            "/experience/unispace: p.chapter-paragraph \"On the research side, I follow current w\" 1.80:1",
+            "/experience/unispace: p.chapter-paragraph \"On the engineering side, I develop and m\" 1.80:1",
+            "/experience/unispace: p.chapter-meta \"Python, machine learning, LLMs, unit tes\" 1.80:1",
+            "/experience/unispace: p.chapter-number \"05\" 1.80:1",
+            "/experience/unispace: h2.chapter-label \"Why I love this work\" 1.02:1",
+            "/experience/unispace: p.chapter-headline \"Research and software development are my\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"Moving from a research question to worki\" 1.80:1",
+            "/experience/unispace: span.story-end-next-label \"Next chapter\" 1.80:1",
+            "/experience/unispace: span.story-end-next-company \"NotionMind\" 1.02:1",
+            "/experience/unispace: span \"Back to experience\" 1.80:1",
+            "/object/starry-night: p.appearing-text-value \"Selected\" 1.14:1",
+            "/object/starry-night: p.object-paragraph \"It hangs here as a public-domain reprodu\" 1.76:1",
+            "/object/starry-night: p.object-facts-label \"Details\" 1.42:1",
+            "/object/starry-night: dt \"Artist\" 1.76:1",
+            "/object/starry-night: dd \"Vincent van Gogh (1853–1890)\" 1.02:1",
+            "/object/starry-night: dt \"Painted\" 1.76:1",
+            "/object/starry-night: dd \"June 1889, Saint-Rémy-de-Provence\" 1.02:1",
+            "/object/starry-night: dt \"Held by\" 1.76:1",
+            "/object/starry-night: dd \"The Museum of Modern Art, New York\" 1.02:1",
+            "/object/starry-night: dt \"Rights\" 1.76:1",
+            "/object/starry-night: dd \"Public domain, reproduction, not an imit\" 1.02:1",
+            "/object/starry-night: span \"Back to the room\" 1.76:1",
+            "/project/garbacircle: div.button-wrapper \"Live View\" 2.46:1"
+          ]
+        },
+        {
+          "name": "(c) 25 Tab presses on / reach on-screen elements with a visible focus style",
+          "status": "FAIL",
+          "detail": [
+            "Tab 1: a \"View why Bhavye chose the orch\" no focus style",
+            "Tab 2: a \"View why Bhavye chose The Star\" no focus style",
+            "Tab 3: a \"Open the library\" no focus style",
+            "Tab 4: a \"Switch to project Garba Circle\" off screen",
+            "Tab 5: a \"Switch to project Monday\" off screen",
+            "Tab 6: a \"Start a new project\" off screen",
+            "Tab 13: body (no focus target)",
+            "Tab 15: a \"View why Bhavye chose the orch\" off screen no focus style",
+            "Tab 16: a \"View why Bhavye chose The Star\" off screen no focus style",
+            "Tab 17: a \"Open the library\" off screen no focus style",
+            "Tab 18: a \"Switch to project Garba Circle\" off screen",
+            "Tab 19: a \"Switch to project Monday\" off screen",
+            "Tab 20: a \"Start a new project\" off screen"
+          ]
+        }
+      ]
+    },
+    "K1": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) Search Console ownership proven on the live site",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) GA4 tag on every page, allowed by the CSP",
+          "status": "FAIL",
+          "detail": [
+            "no GA4/GTM tag on 38 of 38 pages",
+            "CSP does not allow googletagmanager.com"
+          ]
+        },
+        {
+          "name": "(c) GA4 linked to Search Console",
+          "status": "BLOCKED",
+          "detail": [
+            "owner's accounts"
+          ]
+        }
+      ]
+    },
+    "K4": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "a dated SEO change log in the repository",
+          "status": "FAIL",
+          "detail": [
+            "no dated SEO change log file"
+          ]
+        }
+      ]
+    }
+  },
+  "keyboardTrace": [
+    "a \"View why Bhavye chose the orch\"",
+    "a \"View why Bhavye chose The Star\"",
+    "a \"Open the library\"",
+    "a \"Switch to project Garba Circle\"",
+    "a \"Switch to project Monday\"",
+    "a \"Start a new project\"",
+    "a \"Send an email (opens your mail\"",
+    "a \"Go to Github\"",
+    "a \"Go to Linkedin\"",
+    "a \"Go to X\"",
+    "a \"Open the library\"",
+    "div \"Back to top\"",
+    "body (no focus target)",
+    "button \"Back to top\"",
+    "a \"View why Bhavye chose the orch\"",
+    "a \"View why Bhavye chose The Star\"",
+    "a \"Open the library\"",
+    "a \"Switch to project Garba Circle\"",
+    "a \"Switch to project Monday\"",
+    "a \"Start a new project\"",
+    "a \"Send an email (opens your mail\"",
+    "a \"Go to Github\"",
+    "a \"Go to Linkedin\"",
+    "a \"Go to X\"",
+    "a \"Open the library\""
+  ]
+}

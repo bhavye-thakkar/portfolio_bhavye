@@ -86,11 +86,11 @@ import { roomObjects } from "../../../content/objects";
       padding: var(--space-xs) var(--space-sm);
       background-color: var(--color-beige-500);
       color: var(--color-text-400);
-      border: var(--stroke-md) solid var(--color-text-400);
       border-radius: var(--radius-md);
       font-size: var(--font-size-sm);
       font-weight: 700;
-      outline: none;
+      /* The ring is the outline (it follows the radius), so it reads as focus to any tool that checks for one. */
+      outline: var(--stroke-md) solid var(--color-text-400);
     }
   }
 }

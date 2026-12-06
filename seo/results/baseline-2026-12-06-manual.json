@@ -1,0 +1,37 @@
+{
+  "label": "baseline-2026-12-06 (tests run by hand: browser pane, phone, accounts)",
+  "T1": {
+    "tool": "pagespeed.web.dev, Lighthouse 13.6.0, run in the Claude desktop browser pane on 2026-12-06 14:42-14:45 IST",
+    "runs": [
+      { "url": "/", "id": "81qv195asur9pwmzwmy1i8", "mobile": { "LCP_s": 0.9, "TBT_ms": 40, "CLS": 0.005 }, "desktop": { "LCP_s": 0.2, "TBT_ms": 60, "CLS": 0.001 } },
+      { "url": "/experience/unispace", "id": "jbmd0prbcx54mxgclcxyvk", "mobile": { "LCP_s": 0.9, "TBT_ms": 60, "CLS": 0.028 }, "desktop": { "LCP_s": 0.2, "TBT_ms": 50, "CLS": 0.03 } },
+      { "url": "/library/white-nights", "id": "dvz5g6y3ws7e4j5t46k9qe", "mobile": { "LCP_s": 8.0, "TBT_ms": 390, "CLS": 0.111 }, "desktop": { "LCP_s": 1.3, "TBT_ms": 10, "CLS": 0.062 } }
+    ],
+    "field": "No Data for every URL (no Chrome UX Report data for the URL or the origin)",
+    "white_nights_mobile_causes": "LCP element is the cover img (not discoverable in the initial HTML, no fetchpriority=high, 510 ms resource load delay); CLS 0.111 all from ul.library-track; JS execution 1.6 s, main-thread work 3.0 s, 8 long tasks, 4,293 KiB payload",
+    "result": "FAIL (white-nights mobile LCP 8.0 s > 2.5, TBT 390 ms > 200, CLS 0.111 > 0.1); field part BLOCKED (no data)"
+  },
+  "T2": {
+    "device": "Infinix X671 (owner's phone, USB, Chrome), one new tab opened and left open, nothing else touched",
+    "method": "adb-forwarded DevTools; PerformanceObserver installed before each page's scripts; measured 8 s after the load event; pages 2 and 3 loaded in the same tab after page 1 (warm HTTP cache)",
+    "pages": [
+      { "path": "/", "overflow": false, "lcp_ms": 12224, "lcp_element": "P", "cls": 0.007, "text_under_12px": 0 },
+      { "path": "/experience/unispace", "overflow": false, "lcp_ms": 576, "lcp_element": "P.story-masthead-statement", "cls": 0, "text_under_12px": 0 },
+      { "path": "/library/white-nights", "overflow": false, "lcp_ms": 1296, "lcp_element": "IMG.book-cover", "cls": 0, "text_under_12px": 63, "smallest": "book-leaf-year 6.0 px, spine authors 9 px, spine titles 11 px" }
+    ],
+    "result": "FAIL (home LCP 12.2 s > 2.5 s; 63 text elements under 12 px on /library/white-nights)"
+  },
+  "T4f": "BLOCKED: Search Console sitemap submission not verifiable without the owner's account",
+  "T4g": "BLOCKED: Bing Webmaster Tools sitemap submission not verifiable without the owner's account",
+  "T11a": "BLOCKED: URL Inspection needs the owner's Search Console",
+  "O1": "BLOCKED: no backlink index available (Ahrefs connector not authorised, no Moz/Search Console access)",
+  "O3": "BLOCKED: same as O1",
+  "K2": "run separately: Screaming Frog crawl of the live site",
+  "K3": {
+    "google": "2026-12-06: 'bhavye thakkar' checked (LinkedIn #1, old bhavyethakkar.netlify.app #2 with the old snippet, bhavye.vercel.app absent); Google answered 429 (robot check) on the next query, so 'bhavya thakkar', 'bhavye', 'bhavya' were not checked in Google",
+    "bing": "2026-12-06: bhavye thakkar #2, bhavya thakkar #10, bhavya thakkar portfolio #2, starry night bhavye thakkar #1, white nights dostoevsky bhavye #2, bhavye none, unispace ai researcher none, notionmind ahmedabad none, blue orchid three.js none",
+    "ctr_and_index_errors": "BLOCKED: Search Console",
+    "result": "BLOCKED (Google ranks incomplete: robot check; CTR/indexing need Search Console)"
+  },
+  "C1": "JUDGED, see the report"
+}

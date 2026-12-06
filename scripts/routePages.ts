@@ -55,12 +55,20 @@ type Route =
   | {
       kind: "experience";
       meta: Meta;
-      entry: { company: string; role: string; type: string; location: string; duration: string; chapter: string; statement: string; story: Chapter[] };
+      entry: { company: string; role: string; type: string; location: string; duration: string; chapter: string; statement: string; website?: string; story: Chapter[] };
     }
   | {
       kind: "object";
       meta: Meta;
-      entry: { eyebrow: string; title: string; subtitle: string; statement: string; body: string[]; facts: { label: string; value: string }[] };
+      entry: {
+        eyebrow: string;
+        title: string;
+        subtitle: string;
+        statement: string;
+        body: string[];
+        facts: { label: string; value: string }[];
+        source: { label: string; url: string };
+      };
     }
   | {
       kind: "project";
@@ -70,7 +78,7 @@ type Route =
       tags: string[];
     }
   | { kind: "library"; meta: Meta; shelves: { title: string; books: string[] }[]; books: Book[] }
-  | { kind: "book"; meta: Meta; book: Book; shelf?: { title: string } };
+  | { kind: "book"; meta: Meta; book: Book; shelf?: { title: string }; lede: string; source?: { label: string; url: string } };
 
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const escape = (value: string) => value.replace(/[&<>"]/g, (char) => ENTITIES[char]!);
@@ -117,9 +125,11 @@ const body = (route: Route, shelfMates: Book[]) => {
     case "experience": {
       const { entry } = route;
       return lines(
-        `<h1>${escape(entry.company)}: ${escape(entry.role)}</h1>`,
-        `<p>${escape([entry.chapter, entry.type, entry.location, entry.duration].filter(Boolean).join(", "))}</p>`,
+        // The h1 and its first sentence say the same thing as the title, as on the page.
+        `<h1>${escape(entry.role)} at ${escape(entry.company)}</h1>`,
         entry.statement && `<p>${escape(entry.statement)}</p>`,
+        `<p>${escape([entry.chapter, entry.type, entry.location, entry.duration].filter(Boolean).join(", "))}</p>`,
+        entry.website && `<p>Company website: <a href="${escape(entry.website)}">${escape(new URL(entry.website).hostname)}</a></p>`,
         ...entry.story.map((chapter) =>
           lines(
             `<h2>${escape(chapter.label)}</h2>`,
@@ -134,30 +144,34 @@ const body = (route: Route, shelfMates: Book[]) => {
       const { entry } = route;
       return lines(
         `<h1>${escape(entry.title)}</h1>`,
-        `<p>${escape(entry.eyebrow)}. ${escape(entry.subtitle)}</p>`,
+        `<p>${escape(entry.subtitle)}</p>`,
+        `<p>${escape(entry.eyebrow)}.</p>`,
         `<h2>Why ${escape(entry.title)} is here</h2>`,
         `<p><strong>${escape(entry.statement)}</strong></p>`,
         paragraphs(entry.body),
-        `<dl>${entry.facts.map((fact) => `<dt>${escape(fact.label)}</dt><dd>${escape(fact.value)}</dd>`).join("")}</dl>`,
+        `<dl>${entry.facts.map((fact) => `<dt>${escape(fact.label)}</dt><dd>${escape(fact.value)}</dd>`).join("")}<dt>Source</dt><dd><a href="${escape(entry.source.url)}">${escape(entry.source.label)}</a></dd></dl>`,
       );
     }
     case "library": {
       const bySlug = new Map(route.books.map((book) => [book.slug, book]));
       return lines(
         `<h1>Library</h1>`,
-        `<p>A personal reading archive: ${route.books.length} books on one shelf, in ${route.shelves.length} groups, each with a page of its own.</p>`,
+        // The same sentence as the page's intro (i18n "library-intro").
+        `<p>The library is a personal reading archive: ${route.books.length} books on one shelf, in three groups, kept as the objects they are rather than as a list.</p>`,
         ...route.shelves.map((shelf) =>
           lines(`<h2>${escape(shelf.title)}</h2>`, `<ul>${shelf.books.map((slug) => bySlug.get(slug)).filter((book): book is Book => !!book).map(bookLine).join("")}</ul>`),
         ),
       );
     }
     case "book": {
-      const { book, shelf } = route;
+      const { book, shelf, lede, source } = route;
       return lines(
         `<h1>${escape(book.title)}</h1>`,
+        `<p>${escape(lede)}</p>`,
         `<p>${escape(book.author)}, ${escape(book.year)}${book.series ? `. ${escape(book.series.name)}, book ${book.series.volume}${book.series.of ? ` of ${book.series.of}` : ""}` : ""}</p>`,
         `<p>${escape(book.description)}</p>`,
         `<p>About ${book.pages} pages.${shelf ? ` Group: ${escape(shelf.title)}, in <a href="/library">the library</a>.` : ""}</p>`,
+        source && `<p>Source: <a href="${escape(source.url)}">${escape(source.label)}</a></p>`,
         book.personalNote ? `<p>${escape(book.personalNote)}</p>` : undefined,
         `<h2>On the shelf beside ${escape(book.title.split(":")[0]!)}</h2>`,
         `<ul>${shelfMates.map(bookLine).join("")}</ul>`,
@@ -167,8 +181,9 @@ const body = (route: Route, shelfMates: Book[]) => {
       const { content, preview, tags } = route;
       return lines(
         `<h1>${escape(content?.title ?? preview.title)}</h1>`,
+        // The hero's paragraphs first, as on the page; its <br/><br/> breaks become paragraphs.
+        content?.description && lines(...content.description.split(/(?:<br\s*\/?>\s*){2}/).map((part) => `<p>${part}</p>`)),
         `<p>${escape(preview.description)}</p>`,
-        content?.description && `<p>${content.description}</p>`,
         tags.length > 0 && `<p>Built with ${escape(tags.join(", "))}</p>`,
         content?.live && `<p><a href="${escape(content.live)}">${escape(content.live)}</a></p>`,
         content?.app && `<p><a href="${escape(content.app)}">${escape(content.app)}</a></p>`,
@@ -248,8 +263,10 @@ export const routePages = (): Plugin => {
         // page is a WebPage of its own, still about the same Person.
         const pageGraph = {
           ...graph,
-          "@graph": graph["@graph"].map((node: { "@type": string }) =>
-            node["@type"] === "ProfilePage"
+          "@graph": graph["@graph"].map((node: { "@type": string; mainEntityOfPage?: unknown }) =>
+            node["@type"] === "Person"
+              ? (({ mainEntityOfPage: _, ...person }) => person)(node)
+              : node["@type"] === "ProfilePage"
               ? {
                   "@type": "WebPage",
                   "@id": `${url}#webpage`,
@@ -290,6 +307,14 @@ export const routePages = (): Plugin => {
             itemListElement: breadcrumb.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, name: crumb.name, item: crumb.url })),
           };
           html = replace(html, /<\/head>/, `    <script type="application/ld+json" id="route-breadcrumb">${json(crumbs)}</script>\n  </head>`);
+        }
+        if (route.kind === "book") {
+          const cover = `/library/${route.book.slug}`;
+          html = replace(
+            html,
+            /<\/head>/,
+            `    <link rel="preload" as="image" href="${cover}-480.webp" imagesrcset="${cover}-240.webp 240w, ${cover}-480.webp 480w" imagesizes="(orientation: portrait) 46vw, 30vw" fetchpriority="high" />\n  </head>`,
+          );
         }
         if (route.meta.jsonLd) {
           html = replace(html, /<\/head>/, `    <script type="application/ld+json" id="route-jsonld">${json(route.meta.jsonLd)}</script>\n  </head>`);

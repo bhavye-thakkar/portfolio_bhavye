@@ -1,6 +1,6 @@
 import { experienceBySlug } from "./experience";
 import { objectBySlug } from "./objects";
-import { books, shelves, bookBySlug } from "./library";
+import { books, shelves, bookBySlug, bookSearchDescriptions } from "./library";
 import { profile, site } from "./profile";
 
 import type { ProjectPreview } from "./types";
@@ -18,18 +18,24 @@ import type { ProjectPreview } from "./types";
 export const SUFFIX = "Bhavye Thakkar";
 
 /**
- * The first candidate a search result shows whole, else the last one cut at a
- * word. Google cuts at a pixel width (561 and 985), about these many letters;
- * scripts/seo-check.mjs fails the build past them.
+ * The first candidate inside the range, else the first that is not too long,
+ * else the last one cut at a word. The owner's SEO checklist (2026-12-06):
+ * titles 50 to 60 characters, descriptions 150 to 160, which is also about
+ * what Google shows whole (561 and 985 px); scripts/seo-check.mjs fails the
+ * build outside them.
  */
-const fit = (max: number, ...candidates: string[]) => {
+const fit = ([min, max]: readonly [number, number], ...candidates: string[]) => {
+  const inRange = candidates.find((text) => text.length >= min && text.length <= max);
+  if (inRange) return inRange;
   const whole = candidates.find((text) => text.length <= max);
   if (whole) return whole;
   const last = candidates[candidates.length - 1]!;
   return `${last.slice(0, last.lastIndexOf(" ", max - 1)).replace(/[\s,;:.]+$/, "")}…`;
 };
-const TITLE = 59;
-const DESCRIPTION = 155;
+const TITLE = [50, 60] as const;
+const DESCRIPTION = [150, 160] as const;
+/** The Person in index.html's graph, which every route page carries. */
+const PERSON = { "@id": `${site}/#person` };
 
 export type Crumb = { name: string; url: string };
 export type Meta = {
@@ -59,20 +65,39 @@ export const experienceMeta = (slug: string): Meta | null => {
   // The card's own summary sentence, the one line this entry already has for
   // "what was this job", rather than a generic one about chapter counts that
   // every entry shared word for word.
+  // The statement already opens with "<role> at <company>" (the h1), so it
+  // leads; the place, dates and author fill it to length.
   const summary = entry.statement || `How the role came about and what it turned into, in ${entry.story.length} chapters.`;
   const description = entry.placeholder
     ? `A chapter of ${SUFFIX}'s career journal that has not been filled in yet.`
     : fit(
         DESCRIPTION,
+        summary,
+        `${summary} ${entry.duration}.`,
+        `${summary} By ${SUFFIX}.`,
+        `${summary} ${entry.location}.`,
         `${entry.role} at ${entry.company}${place}${entry.duration ? `, ${entry.duration}` : ""}. ${summary}`,
         `${entry.role} at ${entry.company}${place}. ${summary}`,
-        `${entry.role} at ${entry.company}. ${summary}`,
       );
+  const heading = `${entry.role} at ${entry.company}`;
+  const city = entry.location.split(",")[0];
 
   return {
-    title: fit(TITLE, `${entry.role} at ${entry.company} | ${SUFFIX}`, `${entry.company}, Experience | ${SUFFIX}`),
+    title: fit(TITLE, `${heading}, ${city} | ${SUFFIX}`, `${heading} | ${SUFFIX}`, `${entry.company}, Experience | ${SUFFIX}`),
     description,
     url: `${site}/experience/${slug}`,
+    jsonLd: entry.placeholder
+      ? undefined
+      : {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: heading,
+          description: summary,
+          url: `${site}/experience/${slug}`,
+          inLanguage: "en",
+          author: PERSON,
+          about: { "@type": "Organization", name: entry.company, ...(entry.website ? { url: entry.website } : {}), address: entry.location },
+        },
     breadcrumb: [
       { name: SUFFIX, url: `${site}/` },
       { name: "Experience", url: `${site}/#experience` },
@@ -94,13 +119,24 @@ export const objectMeta = (slug: string): Meta | null => {
   return {
     // What a search for it types comes first: "The Blue Orchid, Phalaenopsis",
     // "The Starry Night, Vincent van Gogh" (the subtitle up to its first comma).
-    title: fit(TITLE, `${entry.title}, ${entry.subtitle.split(",")[0]} | ${SUFFIX}`, `${entry.title} | ${SUFFIX}`),
+    title: fit(TITLE, `${entry.searchTitle} | ${SUFFIX}`, `${entry.title} | ${SUFFIX}`),
     description: entry.description,
     url: `${site}/object/${slug}`,
     breadcrumb: [
       { name: SUFFIX, url: `${site}/` },
       { name: entry.title, url: `${site}/object/${slug}` },
     ],
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: `Why ${entry.title} is here`,
+      description: entry.description,
+      url: `${site}/object/${slug}`,
+      inLanguage: "en",
+      author: PERSON,
+      about: entry.about,
+      citation: entry.source.url,
+    },
   };
 };
 
@@ -126,9 +162,47 @@ const bookNode = (slug: string) => {
   return node;
 };
 
+const short = (title: string) => title.split(":")[0]!;
+const surnames = (author: string) => author.split(" and ").map((name) => name.split(" ").pop()).join(" and ");
+/** Title shapes in order of preference; `fit` takes the first that is 50 to 60 characters. */
+const bookTitles = (book: NonNullable<ReturnType<typeof bookBySlug>>) => [
+  `${book.title}, ${book.author} | Library | ${SUFFIX}`,
+  `${book.title}, ${book.author} | ${SUFFIX}`,
+  `${book.title}, ${book.author}, ${book.year} | Library | ${SUFFIX}`,
+  `${book.title} | Library | ${SUFFIX}`,
+  `${book.title} | ${SUFFIX}`,
+  `${short(book.title)}, ${book.author} | Library | ${SUFFIX}`,
+  `${short(book.title)}, ${book.author} | ${SUFFIX}`,
+  `${short(book.title)}, ${surnames(book.author)} | ${SUFFIX}`,
+  `${short(book.title)} | Library | ${SUFFIX}`,
+];
+/**
+ * The book's own sentence, filled to 150 to 160 characters with what the page
+ * also states (author, year, whose shelf it is on); six books whose sentence
+ * cannot be filled that way have their own (library.ts).
+ */
+const bookDescriptions = (book: NonNullable<ReturnType<typeof bookBySlug>>) => {
+  const d = book.description;
+  const first = d.match(/^[^.!?]*[.!?]/)?.[0] ?? d;
+  const shelf = ["", ` In ${SUFFIX}'s personal library.`, ` In ${SUFFIX}'s library.`, ` On ${SUFFIX}'s shelf.`, ` ${SUFFIX}'s library.`];
+  const byline = [` By ${book.author}, ${book.year}.`, ` By ${book.author}.`, ` First published ${book.year}.`, ` By ${book.author}, in ${SUFFIX}'s library.`, ` By ${book.author}, ${book.year}, in ${SUFFIX}'s library.`];
+  return [
+    ...(bookSearchDescriptions[book.slug] ? [bookSearchDescriptions[book.slug]!] : []),
+    ...[...shelf, ...byline].map((end) => d + end),
+    ...[`${book.title} by ${book.author}, ${book.year}. ${d}`, `${book.title} by ${book.author}. ${d}`].flatMap((base) => shelf.map((end) => base + end)),
+    ...[...shelf, ...byline].map((end) => first + end),
+    ...[`${book.title} by ${book.author}, ${book.year}. ${first}`, `${book.title} by ${book.author}. ${first}`].flatMap((base) => shelf.map((end) => base + end)),
+  ];
+};
+
 export const libraryMeta = (): Meta => ({
   title: `Library, a personal reading archive | ${SUFFIX}`,
-  description: `${SUFFIX}'s personal library: ${books.length} books on one shelf in ${shelves.length} groups, from the Shiva Trilogy to Meditations, each with its own page.`,
+  description: fit(
+    DESCRIPTION,
+    `${SUFFIX}'s personal library: ${books.length} books on one shelf in ${shelves.length} groups, from the Shiva Trilogy and White Nights to Meditations, each with a page of its own.`,
+    `${SUFFIX}'s personal library: ${books.length} books on one shelf in ${shelves.length} groups, from the Shiva Trilogy and White Nights to Meditations, each with its own page.`,
+    `${SUFFIX}'s personal library: ${books.length} books on one shelf in ${shelves.length} groups, from the Shiva Trilogy to Meditations, each with its own page.`,
+  ),
   url: `${site}/library`,
   breadcrumb: [
     { name: SUFFIX, url: `${site}/` },
@@ -153,20 +227,8 @@ export const bookMeta = (slug: string): Meta | null => {
   // Whose shelf it is closes the description only where the book's own sentence
   // leaves room for it (the group is on the page).
   return {
-    title: fit(
-      TITLE,
-      `${book.title}, ${book.author} | Library | ${SUFFIX}`,
-      `${book.title}, ${book.author} | ${SUFFIX}`,
-      `${book.title} | Library | ${SUFFIX}`,
-      `${book.title} | ${SUFFIX}`,
-      `${book.title.split(":")[0]} | Library | ${SUFFIX}`,
-    ),
-    description: fit(
-      DESCRIPTION,
-      `${book.description} In ${SUFFIX}'s personal library.`,
-      `${book.description} ${SUFFIX}'s library.`,
-      book.description,
-    ),
+    title: fit(TITLE, ...bookTitles(book)),
+    description: fit(DESCRIPTION, ...bookDescriptions(book)),
     url: `${site}/library/${slug}`,
     breadcrumb: [
       { name: SUFFIX, url: `${site}/` },

@@ -45,7 +45,7 @@ export default {
   live: "https://www.garbacircle.in/",
   apk: "/downloads/garba-circle.apk",
   description:
-    "The search ends. The ultimate garba app.<br/><br/>From your city to the garba floor. Discover major garba grounds, build your team, compete, and earn your place as a Garba champion, all from one beautiful app.",
+    "The search ends: Garba Circle is the ultimate garba app for Navratri.<br/><br/>From your city to the garba floor. Discover major garba grounds, build your team, compete, and earn your place as a Garba champion, all from one beautiful app.",
   components: [
     {
       type: "media",

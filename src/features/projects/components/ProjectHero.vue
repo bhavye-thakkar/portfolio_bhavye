@@ -3,6 +3,7 @@ import Tag from "../../../components/Tag.vue";
 import Button from "../../../components/Button.vue";
 import { t } from "../../../i18n/utils/translate";
 import Link from "../../../components/Link.vue";
+import Breadcrumbs from "../../../components/Breadcrumbs.vue";
 import Download from "../../../components/icons/Download.vue";
 import { projectId } from "../../../composables/useRouteObserver";
 import { ref, watch } from "vue";
@@ -30,6 +31,14 @@ watch(projectId, () => {
 <template>
   <div class="project-hero grid">
     <div class="project-hero-top">
+      <!-- The page's place in the site, as on the experience, object and book
+           pages; inside the top column, so the grid rows do not move. -->
+      <Breadcrumbs
+        class="project-hero-breadcrumbs"
+        variant="light"
+        :trail="[{ label: t('home'), to: '/' }, { label: t('projects'), to: '/#projects' }]"
+        :current="content.title"
+      />
       <div class="project-hero-title-wrapper">
         <h1 class="project-hero-title" :key="animationKey">
           {{ content.title }}

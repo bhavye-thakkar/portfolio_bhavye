@@ -172,6 +172,12 @@ onBeforeUnmount(releaseInput);
             <dt>{{ fact.label }}</dt>
             <dd>{{ fact.value }}</dd>
           </div>
+          <div class="object-facts-item">
+            <dt>{{ t("source") }}</dt>
+            <dd>
+              <a :href="entry.source.url" target="_blank" rel="noopener" class="object-source" data-cursor="arrow-external">{{ entry.source.label }}</a>
+            </dd>
+          </div>
         </dl>
       </section>
 
@@ -578,5 +584,11 @@ html[data-software-gl] .object-panel-starry-night .object-panel-air {
   .object-panel-starry-night .object-panel-air {
     animation: none;
   }
+}
+
+.object-source {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 </style>

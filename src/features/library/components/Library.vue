@@ -316,6 +316,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="library-masthead-copy">
         <p class="library-intro">{{ t("library-intro", { count }) }}</p>
+        <p class="library-byline">{{ t("byline") }}</p>
         <p class="library-hint library-hint-top">{{ isTouch ? t("library-hint-touch") : t("library-hint-pointer") }}</p>
       </div>
     </header>
@@ -526,6 +527,12 @@ onBeforeUnmount(() => {
   @include mixins.mq("xl") {
     font-size: var(--font-size-title-xl);
   }
+}
+
+.library-byline {
+  font-size: var(--font-size-sm);
+  color: var(--shelf-ink);
+  opacity: 0.75;
 }
 
 .library-intro {

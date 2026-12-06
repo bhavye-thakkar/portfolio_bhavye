@@ -297,7 +297,7 @@ watch(preloaderVisible, (visible) => {
     :class="['project-background', typeof recentProjectId === 'string' && `project-${recentProjectId}`]"
     aria-hidden="true"
   ></div>
-  <img ref="art" class="project-background-art" alt="" />
+  <img ref="art" class="project-background-art" alt="" aria-hidden="true" />
 </template>
 
 <style scoped lang="scss">

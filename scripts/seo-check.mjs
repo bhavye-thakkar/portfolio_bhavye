@@ -16,8 +16,9 @@ import path from "node:path";
 
 const live = process.argv[2]?.replace(/\/+$/, "");
 const DIST = path.resolve(import.meta.dirname, "../dist");
-const TITLE_MAX = 60;
-const DESCRIPTION = [50, 155];
+/** The owner's SEO checklist (2026-12-06): titles 50 to 60 characters, descriptions 150 to 160. */
+const TITLE = [50, 60];
+const DESCRIPTION = [150, 160];
 /** words inside #app; the shortest real page (a book) has about 60 */
 const WORDS_MIN = 50;
 const HEADERS = ["content-security-policy", "x-content-type-options", "x-frame-options", "referrer-policy", "strict-transport-security"];
@@ -79,7 +80,8 @@ for (const loc of locs) {
   const canonical = one("canonical", all(html, /<link\s+rel="canonical"\s+href="([^"]*)"/g));
   const metaRobots = one("meta robots", all(html, /<meta\s+name="robots"\s+content="([^"]*)"/g));
 
-  if (title.length > TITLE_MAX) fail(pathname, `title is ${title.length} characters: ${title}`);
+  if (title.length < TITLE[0] || title.length > TITLE[1]) fail(pathname, `title is ${title.length} characters: ${title}`);
+  if (/(…|\.\.\.)$/.test(description)) fail(pathname, "description is cut off");
   if (description.length < DESCRIPTION[0] || description.length > DESCRIPTION[1]) fail(pathname, `description is ${description.length} characters`);
   if (canonical !== loc) fail(pathname, `canonical is ${canonical}, the sitemap says ${loc}`);
   if (/noindex/.test(metaRobots)) fail(pathname, "noindex");
