@@ -146,6 +146,14 @@ const updateCursor = () => {
 };
 
 onMounted(() => {
+  // Start from where the intro really is, not from `false`: the observer's first
+  // report waits for a rendered frame, and if the projects finish loading
+  // before it (a starved main thread), isStickyVisible flips false for a
+  // moment and the full-screen canvas jumps to its contact position. The
+  // likely cause of PageSpeed's CLS 1.0 on the canvas (2026-12-06, run 2);
+  // not reproduced in 4 throttled local loads.
+  const intro = (introRef.value as HTMLElement).getBoundingClientRect();
+  scrolledPastIntro.value = intro.bottom >= 0 && intro.top <= window.innerHeight;
   stickyObserver.value = new IntersectionObserver(handleIntersection);
   stickyObserver.value.observe(introRef.value as HTMLElement);
 

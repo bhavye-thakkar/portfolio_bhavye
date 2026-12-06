@@ -43,10 +43,13 @@ const classes = computed(() => [
     aspect-ratio: 1;
   }
 
+  /* Dark ink on the default orange, not white: white on #ff8400 is 2.5:1 and
+     PageSpeed's accessibility audit failed the "Get in touch" button on it;
+     the site's ink is 5.8:1. Projects that set their own accent keep their text. */
   &-accent {
     background-color: var(--color-accent-400, var(--color-orange-400));
-    color: var(--color-accent-text-400, var(--color-white-400));
-    --icon-color: var(--color-accent-text-400, var(--color-white-400));
+    color: var(--color-accent-text-400, var(--color-black-400));
+    --icon-color: var(--color-accent-text-400, var(--color-black-400));
 
     @include mixins.hover {
       &:hover {

@@ -1,0 +1,25 @@
+{
+  "url": "https://bhavye.vercel.app/",
+  "tool": "pagespeed.web.dev, Lighthouse 13.6.0, read with node_modules/.cache/claude-qa/psi-extract.js logic in the browser pane",
+  "runs": [
+    { "id": "mq5gjkw7apeezacbp5u790", "report": "2026-12-06 15:32:50 IST",
+      "mobile":  { "perf": 59, "a11y": 100, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.9 s pass", "LCP": "2.1 s pass", "TBT": "6,970 ms fail", "CLS": "0.005 pass", "SI": "14.2 s fail" },
+      "desktop": { "perf": 60, "a11y": 96, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.2 s pass", "LCP": "0.2 s pass", "TBT": "4,880 ms fail", "CLS": "0.001 pass", "SI": "10.3 s fail" } },
+    { "id": "8s373eqkxk5v4sb9fjlr1h", "report": "2026-12-06 15:35:32 IST",
+      "mobile":  { "perf": 7, "a11y": 100, "bp": 100, "seo": 100, "agentic": "2/3 (CLS)", "FCP": "3.0 s average", "LCP": "14.4 s fail", "TBT": "5,060 ms fail", "CLS": "1 fail (canvas.three-canvas, 1.000)", "SI": "10.1 s fail" },
+      "desktop": { "perf": 93, "a11y": 96, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.2 s pass", "LCP": "0.2 s pass", "TBT": "180 ms average", "CLS": "0.001 pass", "SI": "1.7 s average" } },
+    { "id": "9odijg1ingbdxzeova2ptf", "report": "2026-12-06 15:37:42 IST",
+      "mobile":  { "perf": 36, "a11y": 100, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.9 s pass", "LCP": "15.5 s fail (h1.hero-title)", "TBT": "4,310 ms fail", "CLS": "0.005 pass", "SI": "9.5 s fail" },
+      "desktop": { "perf": 60, "a11y": 96, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.2 s pass", "LCP": "0.2 s pass", "TBT": "17,920 ms fail", "CLS": "0.001 pass", "SI": "10.9 s fail" } }
+  ],
+  "every_report": {
+    "field_data": "No Data (URL and origin)",
+    "accessibility_fail_desktop": "color-contrast: the GET IN TOUCH button (a.button-wrapper-accent)",
+    "trust_and_safety_listed": ["csp-xss", "origin-isolation", "trusted-types-xss"],
+    "best_practices_general": ["valid-source-maps fail (unscored)", "baseline (informative)"],
+    "console_errors_or_issues": "not listed",
+    "open_items": ["render-blocking-insight (CSS, 70-300 ms)", "image-delivery-insight (walk.webp sprite 3456x1920, 181 KiB, 34-59 KiB)", "forced-reflow-insight", "network-dependency-tree-insight", "mainthread-work-breakdown (7.8-32.4 s, mostly 'Other' = GPU waits under software GL)", "bootup-time (1.7-3.1 s, the main chunk)", "unused-css-rules (12-20 KiB)", "unused-javascript (~121 KiB)", "total-byte-weight (3,168 KiB)", "long-tasks (4-20)", "cls-culprits / lcp-breakdown (informative or failing)"]
+  },
+  "note": "The 14:42 run the same day (81qv195asur9pwmzwmy1i8: 98, TBT 40 ms) ended before the 3D room was built: its filmstrip stops on the name. These three runs captured the room's build on PageSpeed's software-GL phone/desktop.",
+  "result": { "PS1": "FAIL", "PS2": "FAIL", "PS3": "BLOCKED", "PS4": "FAIL", "PS5": "FAIL (a PASS, b FAIL)", "PS6": "PASS", "PS7": "FAIL", "PS8": "FAIL", "PS9": "PASS" }
+}
