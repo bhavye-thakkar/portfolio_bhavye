@@ -1,0 +1,18 @@
+{
+  "url": "https://bhavye.vercel.app/",
+  "code": "2b9f4f1 (contrast, canvas guard, COOP from 03cfdbd; media loading from 2b9f4f1), live, CI and Live site green",
+  "runs": [
+    { "id": "f8x7ywhsmnzswdxnnczlur", "report": "2026-12-07 11:41:28 IST",
+      "mobile":  { "perf": 30, "a11y": 100, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "2.9 s average", "LCP": "15.5 s fail", "TBT": "12,830 ms fail", "CLS": "0.005 pass", "SI": "19.0 s fail" },
+      "desktop": { "perf": 83, "a11y": 100, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.2 s pass", "LCP": "0.2 s pass", "TBT": "310 ms average", "CLS": "0.001 pass", "SI": "2.0 s average" } },
+    { "id": "il1y6mpnrsz77k0xnv34x3", "report": "2026-12-07 11:43:13 IST",
+      "mobile":  { "perf": 98, "a11y": 100, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.9 s pass", "LCP": "0.9 s pass", "TBT": "50 ms pass", "CLS": "0.005 pass", "SI": "4.1 s average" },
+      "desktop": { "perf": 98, "a11y": 100, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.2 s pass", "LCP": "0.2 s pass", "TBT": "70 ms pass", "CLS": "0.001 pass", "SI": "1.5 s average" } },
+    { "id": "vrq5ej4r1ksha1mzk1a2gt", "report": "2026-12-07 11:43:54 IST",
+      "mobile":  { "perf": 98, "a11y": 100, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.9 s pass", "LCP": "0.9 s pass", "TBT": "50 ms pass", "CLS": "0.005 pass", "SI": "4.1 s average" },
+      "desktop": { "perf": 98, "a11y": 100, "bp": 100, "seo": 100, "agentic": "3/3", "FCP": "0.2 s pass", "LCP": "0.2 s pass", "TBT": "70 ms pass", "CLS": "0.001 pass", "SI": "1.5 s average" } }
+  ],
+  "every_report": { "field_data": "No Data", "trust_and_safety_listed": ["csp-xss", "trusted-types-xss"], "origin_isolation": "no longer listed (COOP)", "accessibility_fails": "none", "open_items": "9-12 per report", "console_errors": "not listed" },
+  "note": "Runs 2 and 3 end before the 3D room is built (the same short trace as the 2026-12-06 14:42 run); run 1 captures the build on software GL. The CLS 1.0 of the baseline did not recur; that does not prove the guard fixed it.",
+  "result": { "PS1": "FAIL (30, 83)", "PS2": "FAIL (Speed Index orange in all 6; run 1 mobile red)", "PS3": "BLOCKED", "PS4": "PASS", "PS5": "FAIL (a PASS, b FAIL: 2 items)", "PS6": "PASS", "PS7": "PASS", "PS8": "FAIL", "PS9": "PASS" }
+}
