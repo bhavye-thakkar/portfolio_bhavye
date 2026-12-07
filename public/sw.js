@@ -181,6 +181,12 @@ self.addEventListener("fetch", (event) => {
   // Someone else's origin, someone else's caching policy.
   if (url.origin !== self.location.origin) return;
 
+  // Video goes straight to the network and the HTTP cache (which keeps /assets
+  // for a year). The player asks for byte ranges, a 206 cannot be stored in the
+  // Cache API (every put threw), so the worker in the middle cached nothing and
+  // only added a hop to every chunk of the stream (2026-12-07).
+  if (request.headers.has("range") || request.destination === "video" || /\.(mp4|webm)$/.test(url.pathname)) return;
+
   if (request.mode === "navigate") {
     event.respondWith(
       networkFirst(request, "/").catch(

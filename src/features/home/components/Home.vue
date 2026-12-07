@@ -15,7 +15,8 @@ import ScrollIcon from "../../../components/ScrollIcon.vue";
 import { raycast } from "../../../three/utils/raycast";
 import gsap from "gsap";
 import { useAgent } from "../../../composables/useAgent";
-import { experienceId, libraryVisible, objectVisible, overlayId, projectVisible } from "../../../composables/useRouteObserver";
+import { experienceId, libraryActive, libraryVisible, objectVisible, overlayId, projectId, projectVisible } from "../../../composables/useRouteObserver";
+import { resources } from "../../../utils/resources";
 import { isTransitioning } from "../../../composables/useProjectTransition";
 import { renderer, webglAvailable } from "../../../three/core/renderer";
 import { sceneFailed, sceneLive } from "../../../three/core/webgl";
@@ -144,6 +145,30 @@ const updateCursor = () => {
     document.documentElement.style.cursor = shouldBePointer ? "pointer" : "";
   }
 };
+
+/**
+ * ── WHEN THE ROOM'S FILES DOWNLOAD ────────────────────────────────────────
+ *
+ * Its models and textures are about 1 MB. A cold link to a project page or the
+ * library never draws the room (the renderer is off there) and nothing waits
+ * for it (usePreloader, needsRoom), yet the files used to start with the code
+ * and took the line from the page's own pictures and videos: on slow 4G the
+ * first Garba Circle video played at 29 s and a 96 KB picture took 22 s
+ * (2026-12-07). There they start when the visitor heads for a page that shows
+ * the room, or 8 s after the page has loaded, whichever comes first; on every
+ * other route, at once, as before.
+ */
+if (projectId.value === null && !libraryActive.value) resources.startLoading();
+else {
+  const stopWatching = watch([projectId, libraryActive], ([project, library]) => {
+    if (project !== null || library) return;
+    stopWatching();
+    resources.startLoading();
+  });
+  const later = () => setTimeout(() => resources.startLoading(), 8000);
+  if (document.readyState === "complete") later();
+  else addEventListener("load", later, { once: true });
+}
 
 onMounted(() => {
   // Start from where the intro really is, not from `false`: the observer's first

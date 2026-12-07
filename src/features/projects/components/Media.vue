@@ -42,6 +42,7 @@ const src = tall ? props.mobileSrc! : props.src;
 const poster = tall ? (props.mobilePoster ?? props.poster) : props.poster;
 
 let observer: IntersectionObserver | null = null;
+let warm: IntersectionObserver | null = null;
 
 /**
  * ── VIDEO PLAYS ONLY WHILE IT CAN BE SEEN ──────────────────────────────────
@@ -62,9 +63,28 @@ onMounted(() => {
     { threshold: 0.2 },
   );
   observer.observe(video);
+
+  // And one screen AHEAD of that, the download starts: waiting for the clip to
+  // be on screen meant reading its poster while 1-2 MB came down (slow 4G:
+  // 9 s from in view to playing, 2026-12-07). It still only plays in view.
+  warm = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return;
+      warm?.disconnect();
+      if (video.readyState === 0 && video.paused) {
+        video.preload = "auto";
+        video.load();
+      }
+    },
+    { rootMargin: "100% 0px 100% 0px" },
+  );
+  warm.observe(video);
 });
 
-onBeforeUnmount(() => observer?.disconnect());
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  warm?.disconnect();
+});
 
 /**
  * ── THE FRAME OPENS, THEN THE PICTURE SETTLES ──────────────────────────────

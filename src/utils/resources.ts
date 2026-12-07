@@ -44,8 +44,12 @@ class Resources extends EventEmitter<{
    * pre-rendered frames in index.html now, and the room needs every file
    * before it boots, so nothing gains from waiting on anything else.
    */
+  private started = false;
+
+  /** Starts the room's downloads once; Home.vue decides when (see there). */
   startLoading() {
-    if (this.isReady) return;
+    if (this.started || this.isReady) return;
+    this.started = true;
     sources.forEach((source) => this.loadSource(source));
   }
 
@@ -103,4 +107,3 @@ class Resources extends EventEmitter<{
 }
 
 export const resources = new Resources();
-resources.startLoading();
