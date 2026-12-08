@@ -75,6 +75,7 @@ src/three/
 - `src/composables/useHead.ts` — per-route title, description and canonical.
 - `public/llms.txt` — machine-readable summary for AI assistants.
 - `public/sitemap.xml`, `public/robots.txt`, `public/_redirects`.
+- `public/googlea8ff5eaceb3de6bd.html`, `public/BingSiteAuth.xml` — Google Search Console and Bing Webmaster Tools ownership files.
 - `public/a5f401fab57d5ec353669aa8835382ac.txt` — the IndexNow key. `.github/workflows/deploy.yml` tells Bing (and so Microsoft Copilot), Yandex, Seznam and Naver after each production deploy; Google does not use IndexNow, it reads the sitemap.
 - `vercel.json` — one URL per page (see below), the security headers (a new external script, font, image or API host has to be added to the Content-Security-Policy here), and a year of `immutable` caching for `/assets` and `/chunks`, whose file names are content hashes.
 - `scripts/swManifest.ts` — writes the build's file list into `dist/sw.js`, so each deploy installs a new service worker that clears out the files it replaced.
