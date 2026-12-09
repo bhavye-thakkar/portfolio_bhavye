@@ -92,7 +92,7 @@ const paragraphs = (texts: string[]) => lines(...texts.map((text) => `<p>${escap
  * and "portfolio", for a search result to quote whichever name is looked for
  * (owner, 2026-11-26: "visible on all pages"). Keep the two in step.
  */
-const CREDIT = "Bhavye Thakkar · also spelled Bhavya Thakkar · the portfolio of an AI Researcher in Ahmedabad, India · BE, SSIT Gandhinagar";
+const CREDIT = "Bhavye Thakkar · also spelled Bhavya Thakkar · the portfolio of an AI Researcher in Ahmedabad, India · BE Computer Engineering, SSIT Gandhinagar (GTU)";
 
 // `text`, `items` and project `description` are authored HTML (<br/>, <strong>)
 // and go in as written; every other field is plain text and is escaped.

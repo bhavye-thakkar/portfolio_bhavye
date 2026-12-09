@@ -211,7 +211,10 @@ export const experiences: ExperienceEntry[] = [
     slug: "notionmind",
     chapter: "Internship experience",
     company: "NotionMind",
-    role: "Software Developer Intern",
+    // "Data Analyst": the owner's own title for this job (2026-12-09, "notion
+    // mind which I have worked as a data analyst"). Was "Software Developer
+    // Intern"; the story still tells the two products he went on to build.
+    role: "Data Analyst",
     type: "Internship",
     location: "Ahmedabad, India",
     // "to", not a comma: "Oct 2025, Mar 2026" read as two separate dates to a
@@ -219,7 +222,7 @@ export const experiences: ExperienceEntry[] = [
     duration: "Oct 2025 to Mar 2026",
     website: "https://notionmind.com/",
     statement:
-      "As Software Developer Intern at NotionMind, I started in data analysis and went on to build two internal products from scratch with React, Flask and PostgreSQL.",
+      "As Data Analyst at NotionMind, I worked on analysis and reporting in Jupyter Notebook, then built two internal products with React, Flask and PostgreSQL.",
     /**
      * ── EIGHT CHAPTERS ─────────────────────────────────────────────────────
      *

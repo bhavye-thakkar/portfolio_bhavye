@@ -114,9 +114,9 @@ for (const loc of locs) {
   // the names the site is looked for by, in the text of every page (owner, 2026-11-26: "visible on all pages")
   if (!html.includes("Bhavye Thakkar")) fail(pathname, 'does not say "Bhavye Thakkar"');
   if (!body.includes("Bhavya Thakkar") || !/portfolio/i.test(body)) fail(pathname, 'its text does not say "Bhavya Thakkar" and "portfolio"');
-  // the organisations he is looked for by (owner, 2026-11-26), named on home; and one he asked never to be named
-  for (const name of ["Unispace", "NotionMind", "Shree Swaminarayan Institute of Technology", "SSIT"]) if (pathname === "/" && !body.includes(name)) fail(pathname, `its text does not name ${name}`);
-  if (/brainy\s*beam/i.test(html)) fail(pathname, "mentions Brainy Beam, which the owner asked to keep off the site");
+  // the organisations he is looked for by (owner, 2026-11-26; GTU 2026-12-09), named on home; and two he asked never to be named
+  for (const name of ["Unispace", "NotionMind", "Shree Swaminarayan Institute of Technology", "SSIT", "Gujarat Technological University"]) if (pathname === "/" && !body.includes(name)) fail(pathname, `its text does not name ${name}`);
+  if (/brainy\s*beam|create\s*solutions/i.test(html)) fail(pathname, "mentions Brainy Beam or Create Solutions, which the owner asked to keep off the site");
 }
 
 if (!live && !/noindex/.test((await read("/404.html")) ?? "")) fail("/404.html", "missing, or not noindex");

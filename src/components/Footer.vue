@@ -54,7 +54,7 @@ const { withSocial = true } = defineProps<Props>();
         <div class="footer-left">
           <p class="footer-credits">
             © {{ new Date().getFullYear() }} Bhavye Thakkar
-            <span class="footer-credits-alt">· also spelled Bhavya Thakkar · the portfolio of an AI Researcher in Ahmedabad, India · BE, SSIT Gandhinagar</span>
+            <span class="footer-credits-alt">· also spelled Bhavya Thakkar · the portfolio of an AI Researcher in Ahmedabad, India · BE Computer Engineering, SSIT Gandhinagar (GTU)</span>
           </p>
           <!-- The library's second door, for anyone who did not find the books
                on the shelf in the room: a line in the footer, not a pill in the

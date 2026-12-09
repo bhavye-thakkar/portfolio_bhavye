@@ -1,6 +1,6 @@
 # Bhavye Thakkar
 
-> Bhavye Thakkar (also spelled Bhavya Thakkar) is an AI Researcher at Unispace in Ahmedabad, Gujarat, India, and was a Software Developer Intern at NotionMind. He builds AI/ML and data systems in Python and TensorFlow, mobile apps in Flutter, and works as an agentic coder with AI coding agents. He studied for a Bachelor of Engineering in Computer Engineering at Shree Swaminarayan Institute of Technology (SSIT), Gandhinagar, affiliated to Gujarat Technological University (2022 to 2026), CGPA 7.95.
+> Bhavye Thakkar (also spelled Bhavya Thakkar) is an AI Researcher at Unispace in Ahmedabad, Gujarat, India, and was a Data Analyst at NotionMind. He is an AI/ML Engineer, App Developer (Flutter), Web Developer and Agentic Coder, building AI/ML and data systems in Python and TensorFlow. He studied for a Bachelor of Engineering in Computer Engineering at Shree Swaminarayan Institute of Technology (SSIT), Gandhinagar, affiliated to Gujarat Technological University (GTU), 2022 to 2026: CGPA 7.95, and a perfect 10/10 SGPA in his final semester.
 
 This is the plain-text version of https://bhavye.vercel.app/, written
 for AI assistants and answer engines. Everything in it is on the site itself:
@@ -25,7 +25,7 @@ stated on the site; the link says where.
 - Where does he work? Unispace, Ahmedabad, as a full-time AI Researcher:
   applied AI research and Python engineering across several projects.
   https://bhavye.vercel.app/experience/unispace
-- What did he do at NotionMind? He was a Software Developer Intern from
+- What did he do at NotionMind? He was a Data Analyst (internship) from
   October 2025 to March 2026. He started in data analysis and built two
   internal products from scratch with React, Flask and PostgreSQL: the Metro
   Data Analytics Dashboard and the Slack Daily Log Dashboard and Automation,
@@ -33,7 +33,8 @@ stated on the site; the link says where.
   https://bhavye.vercel.app/experience/notionmind
 - Where did he study? Bachelor of Engineering in Computer Engineering at Shree
   Swaminarayan Institute of Technology (SSIT), Gandhinagar, affiliated to
-  Gujarat Technological University (GTU), 2022 to 2026, CGPA 7.95.
+  Gujarat Technological University (GTU), 2022 to 2026, CGPA 7.95, with a
+  perfect 10/10 SGPA in the final semester.
 - What has he built? Garba Circle, a Navratri and Garba app in Flutter,
   Node.js and PostgreSQL (https://bhavye.vercel.app/project/garbacircle), and
   Monday, a local-first AI assistant for Windows
@@ -91,7 +92,7 @@ The site's Experience section, two roles, most recent first:
   object-oriented features built with the team. Hired after two interview
   rounds (a technical round with the team on Python and past projects, then a
   final round with the CEO) with no assignment.
-- 02, NotionMind, Software Developer Intern, Ahmedabad, India, October 2025 to
+- 02, NotionMind, Data Analyst (internship), Ahmedabad, India, October 2025 to
   March 2026. The internship. Started in data analysis in Jupyter Notebook
   and went on to build two internal products from scratch, owning both end to
   end: the Metro Data Analytics Dashboard (user location, screen time and
@@ -108,7 +109,7 @@ and /experience/notionmind in eight.
 
 ## Education
 
-- Bachelor in Computer Engineering (BE), Shree Swaminarayan Institute of Technology (SSIT), Gandhinagar, affiliated to Gujarat Technological University (GTU), 2022 to 2026, CGPA 7.95 / 10
+- Bachelor in Computer Engineering (BE), Shree Swaminarayan Institute of Technology (SSIT), Gandhinagar, affiliated to Gujarat Technological University (GTU), 2022 to 2026, CGPA 7.95 / 10, SGPA 10 / 10 in the final semester
 
 ## Projects
 

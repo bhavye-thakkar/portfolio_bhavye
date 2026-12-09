@@ -19,11 +19,14 @@ import { site } from "./profile";
  *     how the document reads; silently correcting them here would mean the page
  *     and the download no longer say the same thing.
  *
- *     ⚠ TWO DELIBERATE EXCEPTIONS, both on the owner's instruction, both of
- *     them facts the PDF has simply gone stale on. Re-export the PDF and both
- *     go away; until then do NOT "correct" either back to what the file says.
+ *     ⚠ THREE DELIBERATE EXCEPTIONS, all on the owner's instruction, all of
+ *     them facts the PDF has simply gone stale on. Re-export the PDF and they
+ *     go away; until then do NOT "correct" any back to what the file says.
  *
  *       · 2026-09-03, the CGPA below reads 7.95, the PDF still says 7.50.
+ *       · 2026-12-09, the SGPA 10 / 10 in the final semester (owner: "BE in
+ *         computer engineering with the perfect 10 on 10 score in the last
+ *         semester"), not in the PDF at all.
  *       · 2026-09-10, the Unispace entry reads "AI Researcher", the PDF still
  *         says "Data Science and Machine Learning Intern". He was never an
  *         intern there (owner, 2026-09-11): he joined directly as a full-time
@@ -122,7 +125,7 @@ export const cvSections: CvSection[] = [
       {
         title: "GUJARAT Technological university (GTU) | 2022– 2026",
         subtitle: "Bachelor in Computer Engineering (BE)",
-        bullets: ["CGPA: 7.95 / 10"],
+        bullets: ["CGPA: 7.95 / 10", "SGPA: 10 / 10 in the final semester"],
       },
     ],
   },
