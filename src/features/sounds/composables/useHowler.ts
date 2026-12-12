@@ -93,11 +93,18 @@ export const useHowler = () => {
   };
 
   // The first gesture, not boot (see definitions/sounds): nothing can play before one anyway.
+  // And not IN the gesture: opening the audio device is ~85 ms of main thread
+  // (measured, Chrome on Windows), and the first gesture is usually a click that
+  // starts an animation, a book or a project opening, which froze for it. The
+  // page keeps the gesture's activation, so Chrome and Firefox still start the
+  // context; Safari's waits for the next click (Howler's own unlock).
   const start = () => {
     removeEventListener("pointerdown", start, true);
     removeEventListener("keydown", start, true);
-    if (resources.isReady) loadAllSounds();
-    else resources.once("ready", loadAllSounds);
+    setTimeout(() => {
+      if (resources.isReady) loadAllSounds();
+      else resources.once("ready", loadAllSounds);
+    }, 1500);
   };
 
   onMounted(() => {

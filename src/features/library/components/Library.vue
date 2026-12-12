@@ -313,6 +313,10 @@ watch(libraryVisible, (visible) => {
   window.scrollTo(0, 0);
 });
 
+// The flip book's engine (BookFlip.vue), fetched and parsed while the shelf is
+// up, so opening a book does not stall on it halfway through the fade.
+void import("page-flip");
+
 onBeforeUnmount(() => {
   dropCovers.forEach((drop) => drop());
   resizeObserver?.disconnect();

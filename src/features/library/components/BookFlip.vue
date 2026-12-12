@@ -20,6 +20,17 @@ import { coverSrc, coverSrcset, shelfOf, type Book } from "../../../content/libr
  */
 const props = defineProps<{ book: Book; open: boolean }>();
 
+/** One whole turn, corner to corner, whatever the size of the book. */
+const TURN_MS = 850;
+const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
+const easeOut = (p: number) => 1 - (1 - p) ** 3;
+
+/** The parts of page-flip's internals the easing below drives. */
+type Internals = {
+  render: { animation: { startedAt: number; duration: number } | null; render(time: number): void; getRect(): { pageWidth: number } };
+  flip: { getAnimationDuration(points: number): number };
+};
+
 const shelf = shelfOf(props.book.slug);
 const rootRef = ref<HTMLElement | null>(null);
 let flip: PageFlip | null = null;
@@ -28,6 +39,10 @@ let gone = false;
 
 onMounted(async () => {
   const { PageFlip } = await import("page-flip");
+  // Paint one frame first: the page's fade and the spine's lift start on it,
+  // and they run on the compositor through the setup below. (The CSS already
+  // shows the closed cover where page-flip will put it.)
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
   const root = rootRef.value;
   if (gone || !root) return;
 
@@ -42,7 +57,6 @@ onMounted(async () => {
     showCover: true,
     usePortrait: false, // two pages side by side on phones too: each is as big as the closed cover was
     maxShadowOpacity: 0.5,
-    flippingTime: 900,
   });
 
   // ponytail: page-flip's render loop requests the next frame forever, even
@@ -55,8 +69,33 @@ onMounted(async () => {
   } finally {
     window.requestAnimationFrame = raf;
   }
-  const render = book.getRender() as { render(time: number): void };
-  tick = (time) => render.render(time * 1000);
+  const render = book.getRender() as Internals["render"];
+
+  // ponytail: page-flip turns a page at constant speed, for a time that grows
+  // with the page's width in pixels (a phone's turn was 0.3 s, a desktop's
+  // 0.5 s, both starting and stopping dead). Every turn now takes TURN_MS for
+  // a full sweep, and its clock is fed eased time: a turn eases in and out, a
+  // page let go after a drag eases out from the finger's speed. These reach
+  // into page-flip's internals (pinned at 2.0.7): recheck them on an upgrade.
+  (book.getFlipController() as Internals["flip"]).getAnimationDuration = (points) =>
+    Math.max(200, (TURN_MS * points) / (2 * render.getRect().pageWidth));
+  let anim: object | null = null;
+  let animFrom = 0;
+  let ease = easeInOut;
+  let last = 0;
+  let lastState = "read";
+  tick = (time) => {
+    const now = time * 1000;
+    const a = render.animation;
+    if (a !== anim) {
+      anim = a;
+      animFrom = last || now;
+      ease = lastState === "user_fold" ? easeOut : easeInOut;
+    }
+    last = now;
+    lastState = book.getState();
+    render.render(a ? a.startedAt + ease(Math.min(1, (now - animFrom) / a.duration)) * a.duration : now);
+  };
   gsap.ticker.add(tick);
 
   flip = book;
