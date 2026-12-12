@@ -59,7 +59,10 @@ const warmCache = () => {
     const urls = performance
       .getEntriesByType("resource")
       .map((entry) => entry.name)
-      .filter((url) => url.startsWith(location.origin) && !url.includes("/downloads/"));
+      // Not videos: the page fetched them as ranges, so `force-cache` misses and
+      // downloads each whole clip again (1.9 MB for Monday's, 2026-12-12), and
+      // sw.js never answers a video from the cache anyway.
+      .filter((url) => url.startsWith(location.origin) && !url.includes("/downloads/") && !/\.(mp4|webm)(\?|$)/.test(url));
 
     caches
       .open("portfolio-v1")

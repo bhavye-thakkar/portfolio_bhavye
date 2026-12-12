@@ -87,7 +87,7 @@ onUnmounted(() => {
           <img
             :src="props.preview.thumbnail"
             :alt="props.preview.title"
-            loading="lazy"
+            fetchpriority="low"
             class="preview-card-image"
             ref="imageRef"
           />

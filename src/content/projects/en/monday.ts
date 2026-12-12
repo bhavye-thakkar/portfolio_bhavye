@@ -2,6 +2,8 @@ import promoVideo from "../../../assets/projects/monday/promo.mp4";
 import promoPoster from "../../../assets/projects/monday/promo.webp";
 import promoVertical from "../../../assets/projects/monday/promo-vertical.mp4";
 import promoVerticalPoster from "../../../assets/projects/monday/promo-vertical.webp";
+import notchDrop from "../../../assets/projects/monday/notch-drop.mp4";
+import notchDropPoster from "../../../assets/projects/monday/notch-drop.webp";
 import architecture from "../../../assets/projects/monday/architecture.webp";
 import limitsAgent from "../../../assets/projects/monday/limits-agent.webp";
 import workspace from "../../../assets/projects/monday/workspace.webp";
@@ -22,7 +24,11 @@ import type { ProjectContent } from "../../types";
  *
  * Every picture is a real off-screen render of Monday's Qt code; the promo's
  * source lives in E:\qa-shots\monday-promo (comp/promo2.html), and phones get
- * its vertical cut (Media.vue `mobileSrc`). Left out on purpose: the chat
+ * its vertical cut (Media.vue `mobileSrc`). The file-drop reel (2026-12-12) is
+ * E:\monday\brag-output\brag.mp4, silent here (page clips autoplay muted); its
+ * notch frames are Monday's real Qt notch, recorded off screen, and the drop
+ * section's wording is checked against app/core/notch.py (ACTIONS,
+ * KIND_ACTIONS, RUNS). Left out on purpose: the chat
  * screens (the owner's own messages) and the "*_high" AI-limits renders.
  *
  * THE DOWNLOAD is Monday's published 0.3.5 package, byte for byte the file in
@@ -97,6 +103,24 @@ export default {
           "<strong>Coding agents, supervised</strong>The notch follows Claude Code and Codex while they work, with their plan, their changes and their tests, and answers Claude Code's permission questions with Allow or Deny. A coding task handed to Codex was checked end to end, including Monday catching a change Codex did not report.",
           "<strong>Office documents</strong>Builds Word, PowerPoint and Excel files and reads them back to check them. An eight-page report with four credited photos took 36 seconds.",
         ],
+      },
+    },
+    {
+      type: "text",
+      props: {
+        title: "Drop a file on the notch",
+        text: "Drag a file from the desktop up to the notch and it opens into a drop zone, which turns green under the file. Monday copies the file in, with its pet riding the progress bar, then offers what it can do with that kind of file. A PDF, a text file or an Office document gets Summarize, Ask about it, Pull out the facts, Send by email, Open and Continue in chat; code gets Review the code and Explain it; a picture gets What's in it?. The answer comes back inside the notch, so no other window opens.<br/><br/>A dropped file is only ever read. Open hands it to its usual Windows app, and is never offered for a program or a script.",
+      },
+    },
+    {
+      type: "media",
+      props: {
+        type: "video",
+        src: notchDrop,
+        poster: notchDropPoster,
+        portrait: true,
+        alt: "Monday's notch at the top of a Windows desktop says Good morning; a file called project-brief.pdf is dragged up into its drop zone, which turns green, is copied in with the pet riding the progress bar, and Summarize is picked from six actions; the summary appears inside the notch",
+        caption: "Drop a file, get a summary",
       },
     },
     {

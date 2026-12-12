@@ -5,6 +5,18 @@ Search Console change can be traced to a cause (owner's checklist: "note down
 what you changed and when"). Dates are commit dates; the hash is the commit.
 Newest first. Entries before 2026-12-06 were written from the git history.
 
+## 2026-12-12
+
+- /project/monday: a "Drop a file on the notch" section (what Monday offers
+  for each kind of file, checked against its code) and a 20-second portrait
+  reel of it; both reach the crawler HTML (h2 + figcaption). llms.txt gets a
+  matching quick answer ("What does Monday do with a file?") and a sentence
+  in the Monday entry; the sitemap dates /project/monday 2026-12-12.
+- Pictures no longer wait to be scrolled to: project pages, the next-project
+  card and every library cover download with their page; the home project
+  cards load eagerly at low priority, after the room. The offline-cache
+  backfill stopped re-downloading whole videos after load.
+
 ## 2026-12-06
 
 - Ran the owner's SEO checklist as frozen test cases (`seo/checklist-tests.md`,

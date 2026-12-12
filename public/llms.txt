@@ -39,6 +39,13 @@ stated on the site; the link says where.
   Node.js and PostgreSQL (https://bhavye.vercel.app/project/garbacircle), and
   Monday, a local-first AI assistant for Windows
   (https://bhavye.vercel.app/project/monday).
+- What does Monday do with a file? Drag a file up to Monday's notch at the
+  top of the Windows screen and Monday copies it in, then offers what it can
+  do with that kind of file: a document gets Summarize, Ask about it, Pull out
+  the facts, Send by email, Open and Continue in chat; code gets Review the
+  code and Explain it; a picture gets What's in it?. The answer appears inside
+  the notch, and a dropped program or script is only ever read, never run. A
+  20-second reel of it is on the Monday page.
 - Where is he based? Ahmedabad, Gujarat, India.
 - What else is on his website? A 3D room built in Three.js, the story of each
   job, his projects, a library of 30 books (from White Nights by Fyodor
@@ -114,7 +121,7 @@ and /experience/notionmind in eight.
 ## Projects
 
 - [Garba Circle](https://bhavye.vercel.app/project/garbacircle): Navratri & Garba app (discover garba grounds, build a team and compete), built with Flutter, Node.js and PostgreSQL; the case study published on the site. The Android app is on Google Play at https://play.google.com/store/apps/details?id=in.garbacircle.app and as a direct APK download on the project page.
-- [Monday](https://bhavye.vercel.app/project/monday): a local-first AI assistant for Windows that operates the PC it runs on (desktop apps through UI Automation, its own Chrome through Playwright, commands, Office documents) from a notch at the top of the screen, and supervises Claude Code and Codex sessions; every step gets a SAFE, ASK or BLOCK ruling from code and success is reported only with a receipt. Built with Python 3.14, PySide6 (Qt), FastAPI and SQLite, with Ollama models first. Version 0.3.5 is a free per-user Windows installer (78 MB, needs Python 3.14, not code-signed) on the project page; it is in active development, and voice and open-ended screen tasks are partial. Source code: https://github.com/bhavye-thakkar/monday (the desktop app is MIT-licensed; the repository also holds the Flutter phone companion).
+- [Monday](https://bhavye.vercel.app/project/monday): a local-first AI assistant for Windows that operates the PC it runs on (desktop apps through UI Automation, its own Chrome through Playwright, commands, Office documents) from a notch at the top of the screen, and supervises Claude Code and Codex sessions; every step gets a SAFE, ASK or BLOCK ruling from code and success is reported only with a receipt. A file dragged up to the notch is copied in and can be summarized, asked about, mined for facts, emailed or opened, with the answer shown inside the notch. Built with Python 3.14, PySide6 (Qt), FastAPI and SQLite, with Ollama models first. Version 0.3.5 is a free per-user Windows installer (78 MB, needs Python 3.14, not code-signed) on the project page; it is in active development, and voice and open-ended screen tasks are partial. Source code: https://github.com/bhavye-thakkar/monday (the desktop app is MIT-licensed; the repository also holds the Flutter phone companion).
 
 ## Certificates
 

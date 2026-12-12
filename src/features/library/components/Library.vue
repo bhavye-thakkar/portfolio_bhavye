@@ -361,7 +361,7 @@ onBeforeUnmount(() => {
                   :width="item.book.cover.width"
                   :height="item.book.cover.height"
                   :alt="`Cover of ${item.book.title} by ${item.book.author}`"
-                  :loading="item.copy === 0 && item.ordinal <= 6 ? 'eager' : 'lazy'"
+                  :loading="item.copy === 0 ? 'eager' : 'lazy'"
                   :fetchpriority="item.copy === 0 && item.ordinal <= 3 ? 'high' : undefined"
                   decoding="async"
                   draggable="false"

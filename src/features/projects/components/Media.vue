@@ -29,6 +29,8 @@ export interface Props {
    */
   mobileSrc?: string;
   mobilePoster?: string;
+  /** The clip itself is 9:16 (a reel): the tile is tall at every width, not only on phones. */
+  portrait?: boolean;
   index: number;
 }
 
@@ -37,9 +39,9 @@ const props = defineProps<Props>();
 const reducedMotion = prefersReducedMotion();
 
 // Picked once, when the page opens: turning a phone sideways keeps the cut it started with.
-const tall = props.type === "video" && !!props.mobileSrc && matchMedia("(max-width: 839px)").matches;
-const src = tall ? props.mobileSrc! : props.src;
-const poster = tall ? (props.mobilePoster ?? props.poster) : props.poster;
+const tall = props.portrait || (props.type === "video" && !!props.mobileSrc && matchMedia("(max-width: 839px)").matches);
+const src = (tall && props.mobileSrc) || props.src;
+const poster = (tall && props.mobilePoster) || props.poster;
 
 let observer: IntersectionObserver | null = null;
 let warm: IntersectionObserver | null = null;
@@ -153,16 +155,23 @@ useScrollMotion(wrapperRef, (wrapper) => {
 
 <template>
   <div
-    :class="['project-media', props.focus !== undefined && !tall && 'project-media-focus', tall && 'project-media-tall']"
+    :class="[
+      'project-media',
+      props.focus !== undefined && !tall && 'project-media-focus',
+      tall && 'project-media-tall',
+      props.portrait && 'project-media-portrait',
+    ]"
     :style="props.focus !== undefined ? { '--media-focus': `${props.focus}%` } : undefined"
     ref="wrapperRef"
   >
     <div class="project-media-content" ref="mediaContentRef">
+      <!-- Not lazy: a project page is only mounted while it is open, so its few
+           pictures all start downloading with it and are there before they
+           are scrolled to (owner, 2026-12-12: "loaded instantly"). -->
       <img
         v-if="props.type === 'image'"
         :src="props.src"
         :alt="props.alt"
-        loading="lazy"
         class="project-media-image"
         ref="mediaRef"
       />
@@ -284,6 +293,11 @@ useScrollMotion(wrapperRef, (wrapper) => {
       aspect-ratio: 9 / 16;
       width: min(100%, calc(var(--svh, 1vh) * 80 * 9 / 16));
     }
+  }
+
+  &-portrait {
+    aspect-ratio: 9 / 16;
+    width: min(100%, calc(var(--svh, 1vh) * 80 * 9 / 16));
   }
 
   &-content {
