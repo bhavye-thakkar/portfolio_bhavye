@@ -16,6 +16,10 @@ Newest first. Entries before 2026-12-06 were written from the git history.
   card and every library cover download with their page; the home project
   cards load eagerly at low priority, after the room. The offline-cache
   backfill stopped re-downloading whole videos after load.
+- The checklist re-run (`seo/results/after-2026-12-12.json`) found one new
+  failure, C6: the home page's first paragraph had grown to 68 words with the
+  education line (9b61629). Education is now its own paragraph; the lead is
+  35 words.
 
 ## 2026-12-06
 

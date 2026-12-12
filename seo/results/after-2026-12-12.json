@@ -1,0 +1,798 @@
+{
+  "label": "after-2026-12-12",
+  "date": "2026-12-12T08:40:30.632Z",
+  "origin": "https://bhavye.vercel.app",
+  "pages": 38,
+  "tests": {
+    "T3": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) every sitemap URL is https",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) http:// answers one 301/308 hop to https:// (canonical + 4 copies)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) Strict-Transport-Security max-age >= 31536000",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) no http:// subresource or link in static HTML or live CSS",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(e) no Mixed Content console message on the rendered sample",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T4": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) sitemap.xml 200 and well-formed XML",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) every <loc>: canonical host, 200 without redirect, self-canonical, indexable",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) every <lastmod> a valid date, not after the test date",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) every indexable HTML page reachable from home is in the sitemap",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(e) robots.txt names the sitemap",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T5": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) robots.txt 200 text/plain on all five hosts",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) 51 sitemap URLs and home-page assets allowed for 7 crawlers",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) only User-agent/Allow/Disallow/Sitemap lines",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T6": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) one absolute https self-canonical on every page",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) trailing-slash variant: one 301/308 hop to the clean URL",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) .html variant: one 301/308 hop to the clean URL",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) ?utm_source variant: 200 with canonical to the clean URL",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(e) /LIBRARY does not answer 200 with a self-canonical",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(f) every Netlify copy: 200 with canonical to bhavye.vercel.app",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T7": {
+      "result": "BLOCKED",
+      "parts": [
+        {
+          "name": "(a) 40 internal link targets answer 200 directly",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) 44 external links answer < 400 within one hop",
+          "status": "BLOCKED",
+          "detail": [
+            "https://en.wikipedia.org/wiki/Phalaenopsis -> 429 (refuses bots, unverifiable)",
+            "https://www.linkedin.com/in/bhavyethakkar -> 999 (refuses bots, unverifiable)",
+            "https://www.moma.org/collection/works/79802 -> 403 (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL2010879W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL1063267W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL17590212W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL20907221W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL21640039W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL17752993W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL17930368W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL276492W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL27040669W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL15914981W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL15839737W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL18108064W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL35603160W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL20934912W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL527464W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL17825802W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL45342403W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL16091708W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL16802902W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL16015154W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL38056656W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL2392324W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL17721384W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)",
+            "https://openlibrary.org/works/OL38382569W -> 0 UND_ERR_CONNECT_TIMEOUT (refuses bots, unverifiable)"
+          ]
+        },
+        {
+          "name": "(c) a made-up URL answers 404 with noindex",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) every vercel.json redirect: one 301/308 hop to a 200",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T8": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "every sitemap path short, lower case, hyphenated, ≤3 segments, ≤60 chars",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T9": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) every JSON-LD block parses",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) every @type exists in schema.org",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) every property defined for its type (schema.org domainIncludes)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) every bare @id reference resolves on the same page",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(e) a primary entity for the page's main content",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(f) BreadcrumbList on every non-home page, last item = canonical",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(g) FAQPage/Review/Product/LocalBusiness only with visible matching content",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "T10": {
+      "result": "N/A",
+      "parts": [
+        {
+          "name": "single language: every page lang=en, only en strings shipped, no other-language pages",
+          "status": "N/A",
+          "detail": [
+            "English only: hreflang not needed (checklist: only if more than one language)"
+          ]
+        }
+      ]
+    },
+    "T11": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(b) static HTML has the rendered title, h1 and every visible h2 (sample)",
+          "status": "FAIL",
+          "detail": [
+            "/object/starry-night: rendered h2 \"Projects\" not in static HTML",
+            "/object/starry-night: rendered h2 \"Let's work together!\" not in static HTML"
+          ]
+        },
+        {
+          "name": "(a) Search Console URL Inspection of /, /experience/unispace, /library/white-nights",
+          "status": "BLOCKED",
+          "detail": [
+            "owner's Search Console"
+          ]
+        }
+      ]
+    },
+    "P1": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "title lead phrase matches the h1; lead phrases unique",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "P2": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "every title unique and 50-60 characters (static)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "rendered sample: document.title equals the static title",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "P3": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "every description unique, 150-160 characters, not cut off (static)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "rendered sample: description equals the static one",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "P4": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "one h1, h1 first in <main>, no skipped heading level (static)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "rendered sample: one h1, h1 first in <main>, no skipped level",
+          "status": "FAIL",
+          "detail": [
+            "/: rendered first heading in <main> is not h1",
+            "/experience/unispace: rendered DOM has 2 h1",
+            "/experience/unispace: rendered first heading in <main> is not h1",
+            "/object/starry-night: rendered DOM has 2 h1",
+            "/object/starry-night: rendered first heading in <main> is not h1",
+            "/project/garbacircle: rendered DOM has 2 h1",
+            "/project/garbacircle: rendered first heading in <main> is not h1",
+            "/library: rendered DOM has 2 h1",
+            "/library: rendered first heading in <main> is not h1",
+            "/library/white-nights: rendered DOM has 3 h1",
+            "/library/white-nights: rendered first heading in <main> is not h1"
+          ]
+        }
+      ]
+    },
+    "P5": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "keyword in title and first paragraph, density ≤ 3%",
+          "status": "FAIL",
+          "detail": [
+            "/library/how-to-get-rich \"How to Get Rich\": density 3.7%",
+            "/library/the-subtle-art-of-not-giving-a-fck \"Subtle Art of Not Giving a F*ck\": density 11.4%",
+            "/library/how-to-win-friends-and-influence-people \"How to Win Friends and Influence People\": density 6.1%",
+            "/library/rich-dad-poor-dad \"Rich Dad Poor Dad\": density 3.7%",
+            "/library/ikigai \"Ikigai: The Japanese Secret to a Long and Happy Life\": density 6.7%",
+            "/library/the-psychology-of-money \"Psychology of Money\": density 5.6%",
+            "/library/the-monk-who-sold-his-ferrari \"Monk Who Sold His Ferrari\": density 7.0%",
+            "/library/cant-hurt-me \"Can't Hurt Me\": density 3.0%",
+            "/library/the-hidden-hindu \"Hidden Hindu\": density 6.9%",
+            "/library/think-and-grow-rich \"Think and Grow Rich\": density 3.6%",
+            "/library/the-secret-of-the-nagas \"Secret of the Nagas\": density 4.1%",
+            "/library/the-oath-of-the-vayuputras \"Oath of the Vayuputras\": density 4.0%",
+            "/library/the-power-of-habit \"Power of Habit\": density 4.3%",
+            "/library/i-dont-love-you-anymore \"I Don't Love You Anymore\": density 4.4%"
+          ]
+        }
+      ]
+    },
+    "P6": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) WebP/AVIF/SVG (37 images)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) each image ≤ 200 KB",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) descriptive file names, not hashes or camera names",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "P7": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "every img has a describing alt; alt=\"\" only when hidden (static + rendered)",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "P8": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "internal anchors named, not generic; every page linked from ≥ 2 others",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "P9": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "Open Graph complete, og:url = canonical, own title/description, og:image ≥1200x630, ≤300 KB",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "C2": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "name, link to /, 'AI Researcher' bio on every non-home page; author on article nodes",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "rendered sample shows the name on screen",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "C3": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "object, book and experience pages link to a source",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "C4": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "≥ 200 words of main content on every indexable page",
+          "status": "FAIL",
+          "detail": [
+            "/library/meditations: 131 words",
+            "/library/how-to-get-rich: 107 words",
+            "/library/the-subtle-art-of-not-giving-a-fck: 137 words",
+            "/library/how-to-win-friends-and-influence-people: 112 words",
+            "/library/rich-dad-poor-dad: 107 words",
+            "/library/ikigai: 146 words",
+            "/library/the-alchemist: 196 words",
+            "/library/war-of-lanka: 196 words",
+            "/library/raavan-enemy-of-aryavarta: 199 words",
+            "/library/sita-warrior-of-mithila: 198 words",
+            "/library/the-psychology-of-money: 107 words",
+            "/library/atomic-habits: 133 words",
+            "/library/the-monk-who-sold-his-ferrari: 139 words",
+            "/library/do-epic-shit: 101 words",
+            "/library/the-immortals-of-meluha: 199 words",
+            "/library/the-secret: 109 words",
+            "/library/cant-hurt-me: 128 words",
+            "/library/the-hidden-hindu: 199 words",
+            "/library/the-daily-stoic: 138 words",
+            "/library/think-and-grow-rich: 109 words",
+            "/library/shoe-dog: 104 words",
+            "/library/white-nights: 195 words",
+            "/library/the-secret-of-the-nagas: 194 words",
+            "/library/the-oath-of-the-vayuputras: 198 words",
+            "/library/the-power-of-habit: 137 words",
+            "/library/the-hidden-hindu-2: 199 words",
+            "/library/the-hidden-hindu-3: 198 words",
+            "/library/ram-scion-of-ikshvaku: 197 words",
+            "/library/eat-that-frog: 131 words",
+            "/library/i-dont-love-you-anymore: 133 words"
+          ]
+        }
+      ]
+    },
+    "C5": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "library hub <-> books, home <-> experience/project/object",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "C6": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "first paragraph after the h1: 12-60 words, a full sentence, has the keyword",
+          "status": "FAIL",
+          "detail": [
+            "/: 68 words | \"Bhavye Thakkar, also spelled Bhavya Thakkar, is an AI Researcher at Un…\""
+          ]
+        }
+      ]
+    },
+    "C7": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "at least 3 of: ≥800-word article, visible FAQ, comparison, video",
+          "status": "FAIL",
+          "detail": [
+            "has 2: article (1555 words), video (longest page 1555 words)"
+          ]
+        }
+      ]
+    },
+    "O2": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) GitHub profile website field and profile README link to the site",
+          "status": "FAIL",
+          "detail": [
+            "profile README (HTTP 200) has no link to bhavye.vercel.app"
+          ]
+        },
+        {
+          "name": "(b) public GitHub activity in the last 30 days",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(c) static home page and Person.sameAs link GitHub, LinkedIn, X",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(d) LinkedIn and X link back to the site",
+          "status": "BLOCKED",
+          "detail": [
+            "needs a login to read; owner to confirm"
+          ]
+        }
+      ]
+    },
+    "L": {
+      "result": "N/A",
+      "parts": [
+        {
+          "name": "site offers no service to a specific area (no LocalBusiness/service markup, no business phone)",
+          "status": "N/A",
+          "detail": [
+            "a personal portfolio, no local service offered: the checklist says skip local"
+          ]
+        }
+      ]
+    },
+    "U1": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) every sitemap URL ≤ 3 clicks from / in static HTML",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) rendered home header ≤ 7 top-level links",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "U2": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "(a) BreadcrumbList item URLs answer 200 (38 URLs)",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) visible breadcrumb on deeper rendered pages",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) no dialog/modal/cookie/newsletter visible in the 5 s after load",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) 2 s after load nothing but the header covers ≥ 30% of the viewport",
+          "status": "FAIL",
+          "detail": [
+            "/: div#.preloader 100%",
+            "/: div#.intro-sticky 100%",
+            "/experience/unispace: div#.preloader 100%",
+            "/experience/unispace: div#experience-stage.experience-stage 100%",
+            "/experience/unispace: div#.story-page-scrim 100%",
+            "/object/starry-night: div#.preloader 100%",
+            "/object/starry-night: div#.intro-sticky 100%",
+            "/object/starry-night: div#.object-wrapper 100%",
+            "/project/garbacircle: div#.preloader 100%",
+            "/library: div#.preloader 100%",
+            "/library/white-nights: div#.preloader 100%",
+            "/library/white-nights: div#.book-wrapper 100%"
+          ]
+        }
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) every visible text ≥ 12 px at 390 px",
+          "status": "FAIL",
+          "detail": [
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library: span.library-book-spine-author \"Paulo Coelho\" 10.128px",
+            "/library: span.library-book-spine-author \"Fyodor Dostoevsky\" 10.128px",
+            "/library: span.library-book-spine-author \"Marcus Aurelius\" 10.128px",
+            "/library: span.library-book-spine-author \"Ryan Holiday and Stephen Hanselman\" 10.128px",
+            "/library: span.library-book-spine-author \"James Clear\" 10.128px",
+            "/library: span.library-book-spine-author \"Charles Duhigg\" 10.128px",
+            "/library: span.library-book-spine-author \"Brian Tracy\" 10.128px",
+            "/library: span.library-book-spine-author \"Mark Manson\" 10.128px",
+            "/library: span.library-book-spine-author \"Héctor García and Francesc Miralles\" 10.128px",
+            "/library: span.library-book-spine-author \"Robin Sharma\" 10.128px",
+            "/library: span.library-book-spine-author \"David Goggins\" 10.128px",
+            "/library: span.library-book-spine-author \"Rithvik Singh\" 10.128px",
+            "/library: span.library-book-spine-author \"Robert T. Kiyosaki\" 10.128px",
+            "/library: span.library-book-spine-author \"Morgan Housel\" 10.128px",
+            "/library: span.library-book-spine-author \"Napoleon Hill\" 10.128px",
+            "/library: span.library-book-spine-author \"Felix Dennis\" 10.128px",
+            "/library: span.library-book-spine-author \"Phil Knight\" 10.128px",
+            "/library: span.library-book-spine-author \"Ankur Warikoo\" 10.128px",
+            "/library: span.library-book-spine-author \"Dale Carnegie\" 10.128px",
+            "/library: span.library-book-spine-author \"Rhonda Byrne\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Amish Tripathi\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Akshat Gupta\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Paulo Coelho\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Fyodor Dostoevsky\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Marcus Aurelius\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Ryan Holiday and Stephen Hanselman\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"James Clear\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Charles Duhigg\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Brian Tracy\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Mark Manson\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Héctor García and Francesc Miralles\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Robin Sharma\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"David Goggins\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Rithvik Singh\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Robert T. Kiyosaki\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Morgan Housel\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Napoleon Hill\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Felix Dennis\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Phil Knight\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Ankur Warikoo\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Dale Carnegie\" 10.128px",
+            "/library/white-nights: span.library-book-spine-author \"Rhonda Byrne\" 10.128px"
+          ]
+        },
+        {
+          "name": "(b) WCAG AA contrast where the background is computable",
+          "status": "FAIL",
+          "detail": [
+            "/: p.appearing-text-value \"Selected\" 1.14:1",
+            "/experience/unispace: p.story-column-title \"Chapters\" 1.83:1",
+            "/experience/unispace: p.chapter-number \"01\" 1.83:1",
+            "/experience/unispace: h2.chapter-label \"Hiring process\" 1.02:1",
+            "/experience/unispace: p.chapter-headline \"I joined Unispace after two interview ro\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"The process began with a technical round\" 1.80:1",
+            "/experience/unispace: p.chapter-number \"02\" 1.80:1",
+            "/experience/unispace: h2.chapter-label \"Technical round\" 1.02:1",
+            "/experience/unispace: p.chapter-headline \"The technical round focused on the reaso\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"The team asked about my Python knowledge\" 1.80:1",
+            "/experience/unispace: p.chapter-number \"03\" 1.80:1",
+            "/experience/unispace: h2.chapter-label \"CEO round and offer\" 1.02:1",
+            "/experience/unispace: p.chapter-headline \"The final round with the CEO led to a fu\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"It was less technical and more conversat\" 1.80:1",
+            "/experience/unispace: p.chapter-paragraph \"I accepted the offer and joined Unispace\" 1.80:1",
+            "/experience/unispace: p.chapter-number \"04\" 1.80:1",
+            "/experience/unispace: h2.chapter-label \"Role and responsibilities\" 1.02:1",
+            "/experience/unispace: p.chapter-headline \"My role combines applied AI research wit\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"Unispace is a real estate developer base\" 1.80:1",
+            "/experience/unispace: p.chapter-paragraph \"On the research side, I follow current w\" 1.80:1",
+            "/experience/unispace: p.chapter-paragraph \"On the engineering side, I develop and m\" 1.80:1",
+            "/experience/unispace: p.chapter-meta \"Python, machine learning, LLMs, unit tes\" 1.80:1",
+            "/experience/unispace: p.chapter-number \"05\" 1.80:1",
+            "/experience/unispace: h2.chapter-label \"Why I love this work\" 1.02:1",
+            "/experience/unispace: p.chapter-headline \"Research and software development are my\" 1.02:1",
+            "/experience/unispace: p.chapter-paragraph \"Moving from a research question to worki\" 1.80:1",
+            "/experience/unispace: span.story-end-next-label \"Next chapter\" 1.80:1",
+            "/experience/unispace: span.story-end-next-company \"NotionMind\" 1.02:1",
+            "/experience/unispace: span \"Back to experience\" 1.80:1",
+            "/object/starry-night: p.appearing-text-value \"Selected\" 1.14:1",
+            "/object/starry-night: p.object-paragraph \"That is what keeps me standing in front \" 1.76:1",
+            "/object/starry-night: p.object-paragraph \"It hangs here as a public-domain reprodu\" 1.76:1",
+            "/object/starry-night: p.object-facts-label \"Details\" 1.42:1",
+            "/object/starry-night: dt \"Artist\" 1.76:1",
+            "/object/starry-night: dd \"Vincent van Gogh (1853–1890)\" 1.02:1",
+            "/object/starry-night: dt \"Painted\" 1.76:1",
+            "/object/starry-night: dd \"June 1889, Saint-Rémy-de-Provence\" 1.02:1",
+            "/object/starry-night: dt \"Held by\" 1.76:1",
+            "/object/starry-night: dd \"The Museum of Modern Art, New York\" 1.02:1",
+            "/object/starry-night: dt \"Rights\" 1.76:1",
+            "/object/starry-night: dd \"Public domain, reproduction, not an imit\" 1.02:1",
+            "/object/starry-night: dt \"Source\" 1.76:1",
+            "/object/starry-night: a.object-source \"The Museum of Modern Art\" 1.02:1",
+            "/object/starry-night: span \"Back to the room\" 1.76:1"
+          ]
+        },
+        {
+          "name": "(c) 25 Tab presses on / reach on-screen elements with a visible focus style",
+          "status": "FAIL",
+          "detail": [
+            "Tab 4: a \"Switch to project Garba Circle\" off screen",
+            "Tab 5: a \"Switch to project Monday\" off screen",
+            "Tab 6: a \"Start a new project\" off screen",
+            "Tab 13: body (no focus target)",
+            "Tab 15: a \"View why Bhavye chose the orch\" off screen",
+            "Tab 16: a \"View why Bhavye chose The Star\" off screen",
+            "Tab 17: a \"Open the library\" off screen",
+            "Tab 18: a \"Switch to project Garba Circle\" off screen",
+            "Tab 19: a \"Switch to project Monday\" off screen",
+            "Tab 20: a \"Start a new project\" off screen"
+          ]
+        }
+      ]
+    },
+    "K1": {
+      "result": "FAIL",
+      "parts": [
+        {
+          "name": "(a) Search Console ownership proven on the live site",
+          "status": "PASS",
+          "detail": []
+        },
+        {
+          "name": "(b) GA4 tag on every page, allowed by the CSP",
+          "status": "FAIL",
+          "detail": [
+            "no GA4/GTM tag on 38 of 38 pages",
+            "CSP does not allow googletagmanager.com"
+          ]
+        },
+        {
+          "name": "(c) GA4 linked to Search Console",
+          "status": "BLOCKED",
+          "detail": [
+            "owner's accounts"
+          ]
+        }
+      ]
+    },
+    "K4": {
+      "result": "PASS",
+      "parts": [
+        {
+          "name": "a dated SEO change log in the repository",
+          "status": "PASS",
+          "detail": []
+        }
+      ]
+    }
+  },
+  "keyboardTrace": [
+    "a \"View why Bhavye chose the orch\"",
+    "a \"View why Bhavye chose The Star\"",
+    "a \"Open the library\"",
+    "a \"Switch to project Garba Circle\"",
+    "a \"Switch to project Monday\"",
+    "a \"Start a new project\"",
+    "a \"Send an email (opens your mail\"",
+    "a \"Go to Github\"",
+    "a \"Go to Linkedin\"",
+    "a \"Go to X\"",
+    "a \"Open the library\"",
+    "div \"Back to top\"",
+    "body (no focus target)",
+    "button \"Back to top\"",
+    "a \"View why Bhavye chose the orch\"",
+    "a \"View why Bhavye chose The Star\"",
+    "a \"Open the library\"",
+    "a \"Switch to project Garba Circle\"",
+    "a \"Switch to project Monday\"",
+    "a \"Start a new project\"",
+    "a \"Send an email (opens your mail\"",
+    "a \"Go to Github\"",
+    "a \"Go to Linkedin\"",
+    "a \"Go to X\"",
+    "a \"Open the library\""
+  ]
+}
