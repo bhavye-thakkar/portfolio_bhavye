@@ -17,6 +17,7 @@ import gsap from "gsap";
 import { useAgent } from "../../../composables/useAgent";
 import { experienceId, libraryActive, libraryVisible, objectVisible, overlayId, projectId, projectVisible } from "../../../composables/useRouteObserver";
 import { resources } from "../../../utils/resources";
+import { mediaIdle } from "../../../composables/useMediaQueue";
 import { isTransitioning } from "../../../composables/useProjectTransition";
 import { renderer, webglAvailable } from "../../../three/core/renderer";
 import { sceneFailed, sceneLive } from "../../../three/core/webgl";
@@ -155,8 +156,10 @@ const updateCursor = () => {
  * and took the line from the page's own pictures and videos: on slow 4G the
  * first Garba Circle video played at 29 s and a 96 KB picture took 22 s
  * (2026-12-07). There they start when the visitor heads for a page that shows
- * the room, or 8 s after the page has loaded, whichever comes first; on every
- * other route, at once, as before.
+ * the room, or once the page's own pictures and clips are in (useMediaQueue),
+ * whichever comes first; on every other route, at once, as before. (A fixed
+ * 8 s after load started them mid-page on slow 4G, and a clip further down
+ * took 21 s sharing the line with them, 2026-12-12.)
  */
 if (projectId.value === null && !libraryActive.value) resources.startLoading();
 else {
@@ -165,7 +168,8 @@ else {
     stopWatching();
     resources.startLoading();
   });
-  const later = () => setTimeout(() => resources.startLoading(), 8000);
+  // ponytail: the 2 s lets the page's content mount and queue its media first; a page slower than that shares the line again.
+  const later = () => setTimeout(() => mediaIdle().then(() => resources.startLoading()), 2000);
   if (document.readyState === "complete") later();
   else addEventListener("load", later, { once: true });
 }

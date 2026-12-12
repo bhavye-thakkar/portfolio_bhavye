@@ -11,6 +11,7 @@ import { useAgent } from "../../../composables/useAgent";
 import { lenis } from "../../../composables/useScroll";
 import { holdHome, releaseHome } from "../../../composables/useHomeHold";
 import { createArchive, metrics } from "../useArchive";
+import { once, queueMedia } from "../../../composables/useMediaQueue";
 
 /**
  * ─── /library ─────────────────────────────────────────────────────────────
@@ -227,10 +228,22 @@ const layout = async () => {
   archive.layout(bookH, gap, width, parseFloat(getComputedStyle(root).getPropertyValue("--space-outer")) || 16);
 };
 
+const dropCovers: (() => void)[] = [];
 let resizeObserver: ResizeObserver | null = null;
 
 onMounted(async () => {
   await nextTick();
+  // The six front covers (eager in the template) get the line first, then the
+  // rest of the shelf, so the ones on screen are not sharing it with 24 others
+  // (useMediaQueue). Copies further along share their files. Queued before
+  // layout(), which waits for frames.
+  const covers = (loading: string) =>
+    [...(rootRef.value?.querySelectorAll<HTMLImageElement>(`img.library-book-cover[loading="${loading}"]`) ?? [])];
+  const loaded = (img: HTMLImageElement) => (img.complete && img.naturalWidth ? undefined : once(img, ["load", "error"]));
+  dropCovers.push(
+    queueMedia(() => Promise.all(covers("eager").map(loaded))),
+    queueMedia(() => Promise.all(covers("lazy").map((img) => ((img.loading = "eager"), loaded(img))))),
+  );
   if (rootRef.value) archive.mount(rootRef.value);
   collectRow();
   await layout();
@@ -301,6 +314,7 @@ watch(libraryVisible, (visible) => {
 });
 
 onBeforeUnmount(() => {
+  dropCovers.forEach((drop) => drop());
   resizeObserver?.disconnect();
   resizeObserver = null;
   archive.destroy();
@@ -361,7 +375,7 @@ onBeforeUnmount(() => {
                   :width="item.book.cover.width"
                   :height="item.book.cover.height"
                   :alt="`Cover of ${item.book.title} by ${item.book.author}`"
-                  :loading="item.copy === 0 ? 'eager' : 'lazy'"
+                  :loading="item.copy === 0 && item.ordinal <= 6 ? 'eager' : 'lazy'"
                   :fetchpriority="item.copy === 0 && item.ordinal <= 3 ? 'high' : undefined"
                   decoding="async"
                   draggable="false"

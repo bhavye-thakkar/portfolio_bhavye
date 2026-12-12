@@ -3,6 +3,7 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import gsap from "gsap";
 import Notch from "../../../components/Notch.vue";
 import { prefersReducedMotion, useScrollMotion } from "../composables/useScrollMotion";
+import { once, queueMedia } from "../../../composables/useMediaQueue";
 
 const wrapperRef = ref<HTMLDivElement | null>(null);
 const mediaRef = ref<HTMLVideoElement | HTMLImageElement | null>(null);
@@ -45,18 +46,45 @@ const poster = (tall && props.mobilePoster) || props.poster;
 
 let observer: IntersectionObserver | null = null;
 let warm: IntersectionObserver | null = null;
+let drop: (() => void) | null = null;
 
 /**
  * ── VIDEO PLAYS ONLY WHILE IT CAN BE SEEN ──────────────────────────────────
  *
  * `autoplay` on every clip meant every clip on the page downloaded and ran from
  * the moment the page opened, most of them off-screen. `preload="none"` plus
- * this observer loads a clip as it approaches and pauses it once it has gone.
- * Reduced motion keeps the poster and the native controls instead.
+ * this observer plays a clip while it is on screen and pauses it once it has
+ * gone. Reduced motion keeps the poster and the native controls instead.
+ *
+ * ── AND EVERYTHING DOWNLOADS IN PAGE ORDER ─────────────────────────────────
+ *
+ * Every picture and clip takes its turn in the page's queue (useMediaQueue)
+ * as soon as the page opens, one at a time from the top, so they are there
+ * before the reader is, without all sharing a slow line at once.
  */
 onMounted(() => {
-  if (props.type !== "video" || reducedMotion || !mediaRef.value || !("IntersectionObserver" in window)) return;
-  const video = mediaRef.value as HTMLVideoElement;
+  const el = mediaRef.value;
+  if (!el) return;
+  if (props.type === "image") {
+    const img = el as HTMLImageElement;
+    drop = queueMedia(() => {
+      img.loading = "eager";
+      return img.complete && img.naturalWidth ? undefined : once(img, ["load", "error"]);
+    });
+    return;
+  }
+  if (reducedMotion || !("IntersectionObserver" in window)) return;
+  const video = el as HTMLVideoElement;
+  // Never twice: load() restarts a download already under way (play() starts one too).
+  const warmUp = () => {
+    if (video.preload === "auto" || video.readyState > 0 || !video.paused) return;
+    video.preload = "auto";
+    video.load();
+  };
+  drop = queueMedia(() => {
+    warmUp();
+    return video.readyState >= 4 ? undefined : once(video, ["canplaythrough", "error"]);
+  });
   observer = new IntersectionObserver(
     ([entry]) => {
       if (entry?.isIntersecting) video.play().catch(() => {});
@@ -66,17 +94,12 @@ onMounted(() => {
   );
   observer.observe(video);
 
-  // And one screen AHEAD of that, the download starts: waiting for the clip to
-  // be on screen meant reading its poster while 1-2 MB came down (slow 4G:
-  // 9 s from in view to playing, 2026-12-07). It still only plays in view.
+  // A clip scrolled to before its turn starts one screen ahead anyway.
   warm = new IntersectionObserver(
     ([entry]) => {
       if (!entry?.isIntersecting) return;
       warm?.disconnect();
-      if (video.readyState === 0 && video.paused) {
-        video.preload = "auto";
-        video.load();
-      }
+      warmUp();
     },
     { rootMargin: "100% 0px 100% 0px" },
   );
@@ -86,6 +109,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   observer?.disconnect();
   warm?.disconnect();
+  drop?.();
 });
 
 /**
@@ -165,13 +189,12 @@ useScrollMotion(wrapperRef, (wrapper) => {
     ref="wrapperRef"
   >
     <div class="project-media-content" ref="mediaContentRef">
-      <!-- Not lazy: a project page is only mounted while it is open, so its few
-           pictures all start downloading with it and are there before they
-           are scrolled to (owner, 2026-12-12: "loaded instantly"). -->
+      <!-- Lazy only until its turn in the page's queue (see the script). -->
       <img
         v-if="props.type === 'image'"
         :src="props.src"
         :alt="props.alt"
+        loading="lazy"
         class="project-media-image"
         ref="mediaRef"
       />
