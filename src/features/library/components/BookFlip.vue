@@ -1,178 +1,206 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import gsap from "gsap";
-import type { PageFlip } from "page-flip";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../../../i18n/utils/translate";
-import { bookBySlug, bookLede, books, bookSources, coverSrc, coverSrcset, shelfOf, shelves, type Book } from "../../../content/library";
+import { coverSrc, coverSrcset, shelfOf, type Book } from "../../../content/library";
+import type { TurnGL } from "../bookTurnGL";
 
 /**
- * The book on /library/:slug as a little magazine you leaf through, laid out
- * like a printed zine: the cover, contents, the title feature, the book in a
- * sentence, the book by the numbers, the note, what is next on its shelf, and
- * a back cover. Click a page or drag a corner to turn it. page-flip is the
- * engine react-pageflip wraps, used here without React. `open` turns the
- * cover once the page has faded in (BookDetail.vue).
+ * The book on /library/:slug as a book you can leaf through: front board,
+ * endpaper, title page, the description, the facts, the note, endpaper, back
+ * board. Click the right half (or press →) to turn forward, the left half
+ * (or ←) to turn back. `open` turns the cover once the book has risen into
+ * place (BookDetail.vue).
  *
- * Every word and number printed here comes from the book's entry in
- * content/library.ts (nothing about the reader is invented, see its rules),
- * and all of it is also in the article under the book, so the pages are
- * aria-hidden and only the cover image has alt text.
+ * The turn is the reference magazine's (the "Team Zine" artifact), rebuilt:
+ *   · four leaves in CSS 3D, each a front and a back face, hinged on the spine;
+ *   · on a wide screen a turning leaf is swapped for a bent, lit paper mesh
+ *     made from snapshots of its faces (bookTurnGL.ts), casting its shadow on
+ *     the book; until the snapshots exist, and on phones, the leaf turns in
+ *     CSS: a rotation with a slight bend, a sheen sweeping across it, and the
+ *     page it uncovers or covers in its shade;
+ *   · the book slides with the turn so the closed cover, an open spread and
+ *     the back cover each sit in the middle; the page edges thin on one side
+ *     and thicken on the other;
+ *   · it rises into place on arrival, and a page corner lifts under the mouse.
+ * Reduced motion: pages change at once, nothing moves.
  *
- * Like a magazine on a table, the closed cover and the back cover sit in the
- * middle and an open spread sits in the middle (`spread` slides the stage).
- *
- * page-flip is its own chunk, fetched on the first open. Until it arrives, and
- * if it never does, the CSS shows the closed cover where page-flip will put it.
+ * Everything printed on the pages is also in the article beside the book, so
+ * the pages are aria-hidden and only the cover image has alt text.
  */
 const props = defineProps<{ book: Book; open: boolean }>();
 
-/** Cover, six inside pages, back cover: the spreads are [0] [1 2] [3 4] [5 6] [7]. */
-const PAGES = 8;
-const LAST_SPREAD = PAGES / 2;
-const spreadOf = (page: number) => Math.ceil(page / 2);
-const spread = ref(0);
-const dotOn = (page: number) => spreadOf(page) === spread.value;
+const LEAVES = 4;
+/** A page's turn, and the boards' (heavier, a little slower). */
+const TURN_MS = 1100;
+const EDGE_MS = 1350;
+const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 
 const shelf = shelfOf(props.book.slug);
-const source = bookSources[props.book.slug];
-const shelfBooks = shelf ? shelf.books.flatMap((slug) => bookBySlug(slug) ?? []) : [];
-const here = shelfBooks.findIndex((book) => book.slug === props.book.slug);
-const nextOnShelf = [1, 2, 3, 4].slice(0, Math.max(0, shelfBooks.length - 1)).flatMap((i) => shelfBooks[(here + i) % shelfBooks.length] ?? []);
-const mostPages = Math.max(...shelfBooks.map((book) => book.pages));
-const onShelf = shelves.flatMap((s) => s.books).indexOf(props.book.slug) + 1;
-const series = props.book.series;
-// computed: the strings arrive after setup on a cold load
-const seriesLine = computed(() =>
-  series ? `${series.name}, ${series.of ? t("book-n-of-m", { n: series.volume, m: series.of }) : t("book-n", { n: series.volume })}` : "",
-);
-const contents = computed(() => [
-  props.book.title,
-  t("zine-in-a-sentence"),
-  t("zine-by-the-numbers"),
-  t("note"),
-  t("zine-next-on-the-shelf"),
-  t("library"),
-]);
+const bookRef = ref<HTMLElement | null>(null);
+/** How many leaves lie turned to the left: 0 closed, LEAVES the back cover. */
+const k = ref(0);
 
-/** One whole turn, corner to corner, whatever the size of the book. */
-const TURN_MS = 850;
-const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
-const easeOut = (p: number) => 1 - (1 - p) ** 3;
-
-/** The parts of page-flip's internals the easing below drives. */
-type Internals = {
-  render: { animation: { startedAt: number; duration: number } | null; render(time: number): void; getRect(): { pageWidth: number } };
-  flip: {
-    getAnimationDuration(points: number): number;
-    /** Direction 0 is forward, 1 is back. */
-    getCalculation(): { getDirection(): number } | null;
-  };
+let leaves: HTMLElement[] = [];
+let gl: TurnGL | null = null;
+let intro: Animation | null = null;
+let gone = false;
+const anims = new Map<HTMLElement, Animation>();
+const timers = new Set<ReturnType<typeof setTimeout>>();
+const later = (run: () => void, ms: number) => {
+  const id = setTimeout(() => {
+    timers.delete(id);
+    run();
+  }, ms);
+  timers.add(id);
 };
 
-const rootRef = ref<HTMLElement | null>(null);
-let flip: PageFlip | null = null;
-let tick: ((time: number) => void) | null = null;
-let gone = false;
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wide = () => window.matchMedia("(min-width: 900px) and (min-height: 560px)").matches;
+/** Turned leaves stack up left to right, unturned ones right to left. */
+const restZ = (i: number, turned: boolean) => String(turned ? i + 1 : 10 - i);
+/** The faces the next turn either way will need, nearest first. */
+const prepare = () => void gl?.prepare([2 * k.value, 2 * k.value + 1, 2 * k.value - 1, 2 * k.value - 2]);
+
+/** The page a turning leaf uncovers sits in its shade, and so does the page it is about to cover. */
+function shade(leaf: HTMLElement | undefined, name: string, dur: number) {
+  if (!leaf) return;
+  leaf.classList.remove("under", "under-b", "cover", "cover-b");
+  void leaf.offsetWidth; // restart the animation
+  leaf.style.setProperty("--dur", `${dur}ms`);
+  leaf.classList.add(name);
+  later(() => leaf.classList.remove(name), dur + 80);
+}
+
+function step(dir: 1 | -1) {
+  const to = k.value + dir;
+  if (to < 0 || to > LEAVES) return;
+  const i = dir > 0 ? k.value : to;
+  const leaf = leaves[i];
+  if (!leaf) return;
+  const turned = dir > 0;
+  const dur = i === 0 || i === LEAVES - 1 ? EDGE_MS : TURN_MS;
+  bookRef.value?.style.setProperty("--shift", `${dur}ms`);
+  k.value = to;
+  // by hand, not a :class binding: Vue would rewrite the class list and drop `moving` and the shades
+  leaf.classList.toggle("flipped", turned);
+
+  anims.get(leaf)?.cancel();
+  leaf.classList.remove("moving");
+  if (reduced()) {
+    leaf.style.zIndex = restZ(i, turned);
+    return;
+  }
+  const settle = () => {
+    leaf.style.zIndex = restZ(i, turned);
+    later(prepare, 260);
+  };
+  if (wide() && gl?.turn(leaf, i, turned, dur, settle)) {
+    leaf.style.zIndex = restZ(i, turned);
+    return;
+  }
+
+  // The CSS turn: 36 eased steps of a rotation that bends (skew) and lifts (tilt) mid-way.
+  const from = turned ? 0 : -180;
+  const span = turned ? -180 : 180;
+  const bend = turned ? -1 : 1;
+  const frames: Keyframe[] = [];
+  for (let q = 0; q <= 36; q++) {
+    const e = ease(q / 36);
+    const w = Math.sin(Math.PI * e);
+    frames.push({ transform: `rotateY(${(from + span * e).toFixed(2)}deg) skewY(${(bend * w * 1.5).toFixed(2)}deg) rotateX(${(w * 0.6).toFixed(2)}deg)` });
+  }
+  leaf.classList.add("moving");
+  leaf.style.setProperty("--dur", `${dur}ms`);
+  leaf.style.zIndex = String(40 + (turned ? 10 - i : i + 1));
+  const anim = leaf.animate(frames, { duration: dur, easing: "linear", fill: "backwards" });
+  anims.set(leaf, anim);
+  // past the vertical it belongs to the other stack
+  later(() => anims.get(leaf) === anim && (leaf.style.zIndex = String(40 + (turned ? i + 1 : 10 - i))), dur / 2);
+  if (turned) {
+    shade(leaves[i + 1], "under", dur);
+    shade(leaves[i - 1], "cover-b", dur);
+  } else {
+    shade(leaves[i - 1], "under-b", dur);
+    shade(leaves[i + 1], "cover", dur);
+  }
+  anim.onfinish = () => {
+    anims.delete(leaf);
+    leaf.classList.remove("moving");
+    settle();
+  };
+}
+
+function onClick(event: MouseEvent) {
+  const rect = bookRef.value?.getBoundingClientRect();
+  if (!rect) return;
+  step(event.clientX < rect.left + rect.width / 2 && k.value > 0 ? -1 : 1);
+}
+
+function onKey(event: KeyboardEvent) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key === "ArrowRight") step(1);
+  else if (event.key === "ArrowLeft") step(-1);
+}
+
+/** The cover turns once the book has risen to the top of its arc (70 % of the rise). */
+const OPEN_AT_MS = 770;
+const openCover = () =>
+  later(() => !gone && props.open && k.value === 0 && step(1), Math.max(0, OPEN_AT_MS - Number(intro?.currentTime ?? OPEN_AT_MS)));
 
 onMounted(async () => {
-  const { PageFlip } = await import("page-flip");
-  // Paint one frame first: the page's fade and the spine's lift start on it,
-  // and they run on the compositor through the setup below. (The CSS already
-  // shows the closed cover where page-flip will put it.)
-  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-  const root = rootRef.value;
-  if (gone || !root) return;
+  const book = bookRef.value;
+  if (!book) return;
+  leaves = Array.from(book.querySelectorAll<HTMLElement>(".flip-leaf"));
+  leaves.forEach((leaf, i) => (leaf.style.zIndex = restZ(i, false)));
+  window.addEventListener("keydown", onKey);
 
-  const book = new PageFlip(root, {
-    width: props.book.cover.width,
-    height: props.book.cover.height,
-    size: "stretch", // the CSS sizes the book (.flip), page-flip fills it
-    minWidth: 60,
-    minHeight: 90,
-    maxWidth: 1000,
-    maxHeight: 1600,
-    showCover: true,
-    usePortrait: false, // two pages side by side on phones too: each is as big as the closed cover was
-    maxShadowOpacity: 0.5,
-  });
-
-  // ponytail: page-flip's render loop requests the next frame forever, even
-  // after destroy(). Swallow the one frame it requests while loading and drive
-  // its render from gsap.ticker instead, so the loop dies with this component.
-  const raf = window.requestAnimationFrame;
-  window.requestAnimationFrame = () => 0;
-  try {
-    book.loadFromHTML(Array.from(root.querySelectorAll<HTMLElement>(".flip-page")));
-  } finally {
-    window.requestAnimationFrame = raf;
+  if (!reduced()) {
+    // It rises into place, tipping up off the table.
+    intro = book.animate(
+      [
+        { translate: "0 70px", rotate: "x 22deg", opacity: 0 },
+        { translate: "0 -6px", rotate: "x -2deg", opacity: 1, offset: 0.7 },
+        { translate: "0 0", rotate: "x 0deg", opacity: 1 },
+      ],
+      { duration: 1100, easing: "cubic-bezier(.2,.8,.25,1)", fill: "backwards" },
+    );
   }
-  const render = book.getRender() as Internals["render"];
+  if (props.open) openCover();
 
-  // ponytail: page-flip turns a page at constant speed, for a time that grows
-  // with the page's width in pixels (a phone's turn was 0.3 s, a desktop's
-  // 0.5 s, both starting and stopping dead). Every turn now takes TURN_MS for
-  // a full sweep, and its clock is fed eased time: a turn eases in and out, a
-  // page let go after a drag eases out from the finger's speed. These reach
-  // into page-flip's internals (pinned at 2.0.7): recheck them on an upgrade.
-  const controller = book.getFlipController() as Internals["flip"];
-  controller.getAnimationDuration = (points) => Math.max(200, (TURN_MS * points) / (2 * render.getRect().pageWidth));
-
-  // The stage slides with the turn, not after it: a click or flipNext() says
-  // its direction as the turn starts. A dragged page let go can still fall
-  // back, so that one (and every settled turn) is read from the page index.
-  const settle = () => (spread.value = spreadOf(book.getCurrentPageIndex()));
-  book.on("flip", settle);
-  book.on("changeState", (e) => e.data === "read" && settle());
-
-  let anim: object | null = null;
-  let animFrom = 0;
-  let ease = easeInOut;
-  let last = 0;
-  let lastState = "read";
-  tick = (time) => {
-    const now = time * 1000;
-    const a = render.animation;
-    if (a !== anim) {
-      anim = a;
-      animFrom = last || now;
-      ease = lastState === "user_fold" ? easeOut : easeInOut;
-      const direction = a && lastState !== "user_fold" ? controller.getCalculation()?.getDirection() : undefined;
-      if (direction !== undefined) {
-        const from = spreadOf(book.getCurrentPageIndex());
-        spread.value = Math.min(LAST_SPREAD, Math.max(0, from + (direction === 0 ? 1 : -1)));
-      }
-    }
-    last = now;
-    lastState = book.getState();
-    render.render(a ? a.startedAt + ease(Math.min(1, (now - animFrom) / a.duration)) * a.duration : now);
-  };
-  gsap.ticker.add(tick);
-
-  flip = book;
-  if (props.open) book.flipNext();
+  if (reduced() || !wide() || !window.WebGLRenderingContext) return;
+  const { createTurnGL } = await import("../bookTurnGL");
+  if (gone) return;
+  try {
+    gl = createTurnGL(book, Array.from(book.querySelectorAll<HTMLElement>(".flip-face")));
+    later(prepare, 300);
+  } catch {
+    gl = null;
+  }
 });
 
 watch(
   () => props.open,
-  (open) => {
-    if (open && flip?.getCurrentPageIndex() === 0) flip.flipNext();
-  },
+  (open) => open && openCover(),
 );
 
 onBeforeUnmount(() => {
   gone = true;
-  if (tick) gsap.ticker.remove(tick);
-  // Takes its window listeners and its own root element with it.
-  flip?.destroy();
+  window.removeEventListener("keydown", onKey);
+  timers.forEach(clearTimeout);
+  anims.forEach((anim) => anim.cancel());
+  intro?.cancel();
+  gl?.dispose();
 });
 </script>
 
 <template>
-  <div class="flip" :style="{ '--ratio': book.cover.width / book.cover.height }">
-    <div class="flip-stage" :style="{ '--shift': spread === 0 ? -1 : spread === LAST_SPREAD ? 1 : 0 }">
-      <div ref="rootRef" class="flip-book">
-        <!-- 1 · cover -->
-        <div class="flip-page flip-cover" data-density="hard">
+  <div class="flip" :style="{ '--ratio': book.cover.width / book.cover.height, '--spine': book.spine }">
+    <div ref="bookRef" class="flip-book" :data-k="k" :class="{ 'flip-book-end': k === LEAVES }" @click="onClick">
+      <span class="flip-stack flip-stack-l" :style="{ width: `${Math.max(0, k - 1) * 3}px` }"></span>
+      <span class="flip-stack flip-stack-r" :style="{ width: `${Math.max(0, LEAVES - 1 - k) * 3}px` }"></span>
+
+      <div class="flip-leaf">
+        <div class="flip-face flip-front flip-cover">
           <img
             class="flip-cover-art"
             :src="coverSrc(book.slug, 480)"
@@ -185,260 +213,151 @@ onBeforeUnmount(() => {
             fetchpriority="high"
             draggable="false"
           />
+          <span class="flip-corner"></span>
         </div>
+        <div class="flip-face flip-back flip-board" aria-hidden="true"><span class="flip-corner"></span></div>
+      </div>
 
-        <!-- 2 · contents -->
-        <div class="flip-page flip-paper" aria-hidden="true">
+      <div class="flip-leaf">
+        <div class="flip-face flip-front flip-paper" aria-hidden="true">
+          <div class="flip-sheet flip-title-page">
+            <span class="flip-title">{{ book.title }}</span>
+            <span class="flip-author">{{ book.author }}</span>
+            <span class="flip-year">{{ book.year }}</span>
+          </div>
+          <span class="flip-corner"></span>
+        </div>
+        <div class="flip-face flip-back flip-paper" aria-hidden="true">
           <div class="flip-sheet">
-            <span class="z-folio">2/{{ PAGES }}</span>
-            <p class="z-head z-contents-head">{{ t("zine-contents") }}</p>
-            <ol class="z-contents">
-              <li v-for="(item, i) in contents" :key="i">
-                <span class="z-contents-n">{{ i + 3 }}</span>
-                <span>{{ item }}</span>
-              </li>
-            </ol>
-            <div class="z-columns z-small">
-              <p><b v-if="shelf">{{ shelf.title }}. </b>{{ bookLede(book) }}</p>
-              <p>{{ t("zine-turn-hint") }}</p>
-            </div>
+            <p class="flip-text">{{ book.description }}</p>
           </div>
-        </div>
-
-        <!-- 3 · the title feature -->
-        <div class="flip-page flip-paper" aria-hidden="true">
-          <div class="flip-sheet">
-            <span class="z-folio">3/{{ PAGES }}</span>
-            <p v-if="shelf" class="z-kicker">{{ shelf.title }}</p>
-            <p class="z-head z-feature-head">{{ book.title }}</p>
-            <p class="z-lede">{{ book.author }}, {{ book.year }}</p>
-            <p class="z-link">{{ t("zine-turn-to", { n: 4 }) }} &rarr;</p>
-            <div class="z-art">
-              <span class="z-art-block"></span>
-              <span class="z-art-circle"></span>
-              <img class="z-art-cover" :src="coverSrc(book.slug, 480)" alt="" decoding="async" draggable="false" />
-            </div>
-          </div>
-        </div>
-
-        <!-- 4 · the book in a sentence -->
-        <div class="flip-page flip-paper" aria-hidden="true">
-          <div class="flip-sheet">
-            <span class="z-folio">4/{{ PAGES }}</span>
-            <p class="z-kicker">{{ t("zine-the-book") }}</p>
-            <p class="z-head">{{ t("zine-in-a-sentence") }}</p>
-            <p class="z-lede z-lede-big">{{ book.description }}</p>
-            <span class="z-sage-circle"></span>
-            <div class="z-card z-push">
-              <div class="z-card-head">
-                <span>{{ book.author }}</span>
-                <span v-if="shelf" class="z-chip">{{ shelf.title }}</span>
-              </div>
-              <dl class="z-facts">
-                <div>
-                  <dt>{{ t("published") }}</dt>
-                  <dd>{{ book.year }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t("length") }}</dt>
-                  <dd>{{ t("about-n-pages", { n: book.pages }) }}</dd>
-                </div>
-                <div v-if="series">
-                  <dt>{{ t("series") }}</dt>
-                  <dd>{{ seriesLine }}</dd>
-                </div>
-                <div v-if="source">
-                  <dt>{{ t("source") }}</dt>
-                  <dd>{{ source.label }}</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-        </div>
-
-        <!-- 5 · by the numbers -->
-        <div class="flip-page flip-paper" aria-hidden="true">
-          <div class="flip-sheet z-numbers">
-            <span class="z-tab">
-              <span>{{ t("zine-next") }}:</span>
-              <b>{{ t("note") }}</b>
-              <span>&rarr;</span>
-            </span>
-            <p class="z-giant">{{ book.pages }}</p>
-            <p class="z-giant-label">{{ t("zine-pages-label") }}</p>
-            <span class="z-vertical">{{ t("zine-by-the-numbers") }}</span>
-            <dl class="z-stats">
-              <div>
-                <dt>{{ book.year }}</dt>
-                <dd>{{ t("zine-first-published") }}</dd>
-              </div>
-              <div>
-                <dt>{{ onShelf }}/{{ books.length }}</dt>
-                <dd>{{ t("zine-on-the-shelf") }}</dd>
-              </div>
-              <div v-if="shelf">
-                <dt>{{ here + 1 }}/{{ shelfBooks.length }}</dt>
-                <dd>{{ t("zine-in-group", { group: shelf.title }) }}</dd>
-              </div>
-              <div v-if="series">
-                <dt>{{ series.volume }}{{ series.of ? `/${series.of}` : "" }}</dt>
-                <dd>{{ series.name }}</dd>
-              </div>
-            </dl>
-            <div class="z-columns z-small">
-              <p>{{ t("zine-numbers-pages", { source: source?.label ?? "Open Library" }) }}</p>
-              <p>{{ t("zine-numbers-shelf", { n: onShelf, total: books.length }) }}</p>
-            </div>
-            <span class="z-folio z-folio-foot">5/{{ PAGES }}</span>
-          </div>
-        </div>
-
-        <!-- 6 · the note -->
-        <div class="flip-page flip-paper" aria-hidden="true">
-          <div class="flip-sheet">
-            <span class="z-folio">6/{{ PAGES }}</span>
-            <p class="z-kicker">{{ t("zine-in-the-margin") }}</p>
-            <p class="z-head z-head-bold">{{ t("note") }}</p>
-            <p class="z-lede z-lede-big" :class="{ 'z-dim': !book.personalNote }">{{ book.personalNote ?? t("note-placeholder") }}</p>
-            <div v-if="shelfBooks.length > 1" class="z-chart z-push">
-              <div class="z-card-head">
-                <span>{{ t("zine-pages-on-shelf") }}</span>
-                <span v-if="shelf" class="z-chip z-chip-on">{{ shelf.title }}</span>
-              </div>
-              <div class="z-bars">
-                <span
-                  v-for="other in shelfBooks"
-                  :key="other.slug"
-                  class="z-bar"
-                  :class="{ 'z-bar-on': other.slug === book.slug }"
-                  :style="{ height: `${(other.pages / mostPages) * 100}%` }"
-                >
-                  <i v-if="other.slug === book.slug">{{ other.pages }}</i>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 7 · next on the shelf -->
-        <div class="flip-page flip-paper" aria-hidden="true">
-          <div class="flip-sheet">
-            <span class="z-folio">7/{{ PAGES }}</span>
-            <p class="z-head z-rule-under">{{ t("zine-next-on-the-shelf") }}</p>
-            <ul class="z-next">
-              <li v-for="other in nextOnShelf" :key="other.slug">
-                <span class="z-next-when">
-                  {{ other.year }}
-                  <small>{{ other.author }}</small>
-                </span>
-                <span class="z-next-what">{{ other.title }}</span>
-              </li>
-            </ul>
-            <div v-if="shelf" class="z-card z-push">
-              <div class="z-card-head z-card-head-big">
-                <span>{{ shelf.title }}</span>
-                <small>{{ here + 1 }} / {{ shelfBooks.length }}</small>
-              </div>
-              <div class="z-spines">
-                <span
-                  v-for="other in shelfBooks"
-                  :key="other.slug"
-                  :class="{ 'z-spine-on': other.slug === book.slug }"
-                  :style="{ background: other.spine }"
-                ></span>
-              </div>
-              <div class="z-chips">
-                <span v-for="s in shelves" :key="s.slug" class="z-chip" :class="{ 'z-chip-on': s.slug === shelf.slug }">{{ s.title }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 8 · back cover -->
-        <div class="flip-page flip-paper flip-back" data-density="hard" aria-hidden="true">
-          <div class="flip-sheet">
-            <span class="z-folio">8/{{ PAGES }}</span>
-            <p class="z-head z-sign-off">{{ t("zine-sign-off") }}</p>
-            <div class="z-card">
-              <p class="z-card-title">{{ t("library") }}</p>
-              <p>{{ t("zine-library-card", { count: books.length, groups: shelves.length }) }}</p>
-            </div>
-            <div class="z-credits z-small">
-              <p><b>{{ t("zine-credits") }}</b></p>
-              <p>{{ t("zine-credits-body", { source: source?.label ?? "Open Library" }) }}</p>
-            </div>
-            <span class="z-back-circle"></span>
-            <p class="z-wordmark z-push">Bhavye Thakkar</p>
-          </div>
+          <span class="flip-corner"></span>
         </div>
       </div>
-    </div>
 
-    <div class="flip-dots" aria-hidden="true">
-      <span v-for="i in PAGES" :key="i" :class="{ 'flip-dot-on': dotOn(i - 1) }"></span>
+      <div class="flip-leaf">
+        <div class="flip-face flip-front flip-paper" aria-hidden="true">
+          <dl class="flip-sheet flip-facts">
+            <dt>{{ t("published") }}</dt>
+            <dd>{{ book.year }}</dd>
+            <dt>{{ t("length") }}</dt>
+            <dd>{{ t("about-n-pages", { n: book.pages }) }}</dd>
+            <template v-if="shelf">
+              <dt>{{ t("group") }}</dt>
+              <dd>{{ shelf.title }}</dd>
+            </template>
+          </dl>
+          <span class="flip-corner"></span>
+        </div>
+        <div class="flip-face flip-back flip-paper" aria-hidden="true">
+          <div class="flip-sheet">
+            <p class="flip-label">{{ t("note") }}</p>
+            <p class="flip-text">{{ book.personalNote ?? t("note-placeholder") }}</p>
+          </div>
+          <span class="flip-corner"></span>
+        </div>
+      </div>
+
+      <div class="flip-leaf">
+        <div class="flip-face flip-front flip-board" aria-hidden="true"><span class="flip-corner"></span></div>
+        <div class="flip-face flip-back flip-board flip-backboard" aria-hidden="true"><span class="flip-corner"></span></div>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-/* Two pages wide. The closed cover sits on the right-hand page and opens to
-   the left, as page-flip lays a book out; the stage slides it to the middle. */
+/* Two pages wide. The leaves hinge on the middle; the book slides so the
+   closed cover (on the right half) and the back cover (on the left half)
+   sit in the middle of it. */
 .flip {
   --page-w: min(44vw, 240px);
-  /* the zine's own print palette, after the reference magazine */
-  --paper: #ebe8e2;
-  --ink: #1d1c1a;
-  --ink-dim: #6d6a64;
-  --rule: rgba(29, 28, 26, 0.22);
-  --accent: #d64b21;
-  --sage: #a8c0b6;
-  --night: #1b1b1a;
+  --paper: #f3ecdf;
 
   width: calc(2 * var(--page-w));
   max-width: 100%;
+  /* for the book's own tip as it rises in */
+  perspective: calc(var(--page-w) * 3.7);
 
   @include mixins.landscape {
     @include mixins.mq("md") {
-      /* as big as the window lets a whole page be seen under the header */
-      --page-w: min(36vw, 420px, (100svh - 170px) * var(--ratio));
+      /* tall enough to read, short enough to stay in a landscape window */
+      --page-w: min(25vw, 300px, (100svh - 260px) * var(--ratio));
     }
   }
-}
-
-.flip-stage {
-  transform: translateX(calc(var(--shift) * 25%));
-  transition: transform 0.85s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .flip-book {
   position: relative;
   aspect-ratio: calc(2 * var(--ratio));
+  /* the same depth the WebGL turn's camera uses (bookTurnGL.ts, DEPTH) */
+  perspective: calc(var(--page-w) * 5.8);
+  transition: transform var(--shift, 1100ms) cubic-bezier(0.65, 0, 0.35, 1);
+
+  &[data-k="0"] {
+    transform: translateX(-25%);
+  }
+
+  &.flip-book-end {
+    transform: translateX(25%);
+  }
 }
 
-/* Before page-flip takes over: the closed cover on the right, the rest hidden.
-   page-flip then writes position, size and display inline on every page. */
-.flip-page {
+/* The page edges: three pixels a leaf, on whichever side the leaves lie. */
+.flip-stack {
+  position: absolute;
+  top: 0.6%;
+  bottom: 0.6%;
+  width: 0;
+  background: repeating-linear-gradient(90deg, #f3eada 0 2px, #c9bba3 2px 3px);
+  transition: width var(--shift, 1100ms) cubic-bezier(0.65, 0, 0.35, 1);
+
+  &-l {
+    right: 100%;
+    border-radius: 3px 0 0 3px;
+  }
+
+  &-r {
+    left: 100%;
+    border-radius: 0 3px 3px 0;
+  }
+}
+
+.flip-leaf {
   position: absolute;
   top: 0;
   left: 50%;
   width: 50%;
   height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+
+  &.flipped {
+    transform: rotateY(-180deg);
+  }
+
+  &.moving {
+    will-change: transform;
+  }
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
+  backface-visibility: hidden;
+  cursor: pointer;
   user-select: none;
 }
 
-.flip-page + .flip-page {
-  display: none;
+.flip-back {
+  transform: rotateY(180deg);
 }
 
 .flip-cover {
   border-radius: 2px 5px 5px 2px;
   background: var(--color-beige-600);
-  /* the pages under the closed cover, at its fore-edge */
-  box-shadow:
-    3px 0 0 -1px #dcd8cf,
-    6px 0 0 -2px #cfcabf,
-    0 18px 22px rgba(45, 42, 36, 0.22);
+  box-shadow: 0 18px 22px rgba(45, 42, 36, 0.22);
 
   /* the spine's shade across the hinge edge of the artwork */
   &::before {
@@ -459,535 +378,279 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-/* alone on the table: no gutter, the page edges show on the spine side */
-.flip-paper.flip-back.--left {
-  border-radius: 5px 2px 2px 5px;
-  box-shadow:
-    -3px 0 0 -1px #dcd8cf,
-    -6px 0 0 -2px #cfcabf,
-    0 18px 22px rgba(45, 42, 36, 0.22);
+/* The boards' insides and the back board, in the colour of the book's spine. */
+.flip-board {
+  background: var(--spine);
+
+  &.flip-front {
+    box-shadow: inset 10px 0 24px -10px rgba(0, 0, 0, 0.45);
+  }
+
+  &.flip-back {
+    box-shadow: inset -10px 0 24px -10px rgba(0, 0, 0, 0.45);
+  }
 }
 
-/* Paper with a little tooth, ink in one size system: everything is em of the
-   page's width, so the layout is the same on a phone and on a desktop. */
+.flip-backboard.flip-back {
+  border-radius: 5px 2px 2px 5px;
+  box-shadow: 0 18px 22px rgba(45, 42, 36, 0.22);
+}
+
 .flip-paper {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    var(--paper);
-  color: var(--ink);
-  font-size: calc(var(--page-w) * 0.04);
-  line-height: 1.35;
+  background: var(--paper);
+  color: var(--page-ink);
+  font-size: calc(var(--page-w) * 0.052);
+  line-height: 1.45;
 
   /* the gutter: each page darkens toward the spine */
-  &.--left {
-    box-shadow: inset -18px 0 30px -14px rgba(40, 36, 30, 0.38);
+  &.flip-front {
+    box-shadow: inset 12px 0 26px -12px rgba(45, 42, 36, 0.4);
   }
 
-  &.--right {
-    box-shadow: inset 18px 0 30px -14px rgba(40, 36, 30, 0.38);
+  &.flip-back {
+    box-shadow: inset -12px 0 26px -12px rgba(45, 42, 36, 0.4);
   }
 }
 
-/* The layout lives on a sheet inside the page: page-flip writes display:block
-   on the page itself. */
 .flip-sheet {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.55em;
+  justify-content: center;
+  gap: 0.8em;
   height: 100%;
-  padding: 7% 8% 8%;
+  padding: 14% 12%;
 }
 
-.z-folio {
-  margin-bottom: 0.9em;
-  font-size: 0.56em;
-  font-weight: 700;
+.flip-title-page {
+  align-items: center;
+  text-align: center;
+}
+
+.flip-title {
+  font-size: 1.2em;
+  font-weight: 900;
+  line-height: 1.2;
   letter-spacing: 0.02em;
-}
-
-.z-folio-foot {
-  margin: 0.8em 0 0;
-}
-
-.z-kicker {
-  font-size: 0.58em;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.z-head {
-  font-size: 2em;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
-.z-head-bold {
-  font-weight: 900;
-  letter-spacing: -0.03em;
+.flip-author,
+.flip-label,
+.flip-facts dt {
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--page-ink-dim);
 }
 
-.z-lede {
-  font-size: 0.78em;
-  line-height: 1.3;
+.flip-year {
+  margin-top: 0.6em;
+  font-size: 0.7em;
+  letter-spacing: 0.1em;
+  color: var(--page-ink-dim);
+}
+
+.flip-text {
   text-wrap: pretty;
 }
 
-.z-small {
-  font-size: 0.5em;
-  line-height: 1.45;
-  color: var(--ink-dim);
+.flip-facts {
+  gap: 0.25em;
 
-  b {
-    color: var(--ink);
+  dd + dt {
+    margin-top: 0.9em;
   }
 }
 
-.z-lede-big {
-  font-size: 1em;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.z-dim {
-  color: var(--ink-dim);
-}
-
-/* page 4: a circle behind the card, as the reference sets one under its contents */
-.z-sage-circle {
+/* A page corner lifts under the mouse: the outer bottom corner. */
+.flip-corner {
   position: absolute;
-  left: -24%;
-  bottom: 14%;
-  width: 78%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--sage);
-  opacity: 0.6;
-}
-
-.z-link {
-  font-size: 0.56em;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.z-push {
-  margin-top: auto;
-}
-
-.z-rule-under {
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--ink);
-}
-
-/* page 2 */
-.z-contents-head {
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--rule);
-}
-
-.z-contents {
-  display: flex;
-  flex-direction: column;
-
-  li {
-    display: flex;
-    align-items: baseline;
-    gap: 1.1em;
-    padding: 0.32em 0;
-    border-bottom: 1px solid var(--rule);
-    font-size: 0.6em;
-  }
-}
-
-.z-contents-n {
-  flex: 0 0 1.2em;
-  font-size: 1.9em;
-  line-height: 1;
-  color: var(--accent);
-}
-
-.z-columns {
-  margin-top: auto;
-  padding-top: 0.8em;
-  border-top: 2px solid var(--ink);
-  width: 82%;
-  columns: 2;
-  column-gap: 1.6em;
-
-  p + p {
-    margin-top: 0.6em;
-  }
-}
-
-/* page 3: the cover laid on a block and a circle, as the reference lays its phone */
-.z-feature-head {
-  font-size: 2.2em;
-}
-
-.z-art {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 54%;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  z-index: 5;
   pointer-events: none;
+  filter: drop-shadow(-1px -1px 2px rgba(40, 20, 40, 0.25));
+  transition:
+    width 0.25s ease,
+    height 0.25s ease;
 }
 
-.z-art-block {
+.flip-front .flip-corner {
+  right: 0;
+  background: linear-gradient(315deg, transparent 50%, #efe4cf 50%, #fbf4e6 72%, #e2d4bb 100%);
+}
+
+.flip-back .flip-corner {
+  left: 0;
+  background: linear-gradient(45deg, transparent 50%, #efe4cf 50%, #fbf4e6 72%, #e2d4bb 100%);
+}
+
+@media (hover: hover) {
+  .flip-face:hover .flip-corner {
+    width: 8%;
+    height: calc(8% * var(--ratio));
+  }
+}
+
+/* The CSS turn: a sheen sweeps across the turning leaf as it curls over... */
+.flip-leaf.moving .flip-face::after {
+  content: "";
   position: absolute;
-  left: 22%;
-  top: 6%;
-  width: 46%;
-  height: 58%;
-  background: var(--sage);
-  opacity: 0.75;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background-size: 240% 100%;
+  animation: flip-curl var(--dur, 1100ms) cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
-.z-art-circle {
+.flip-leaf.moving .flip-front::after {
+  background-image: linear-gradient(
+    90deg,
+    rgba(20, 16, 10, 0.3),
+    rgba(20, 16, 10, 0.05) 28%,
+    rgba(255, 253, 246, 0.26) 50%,
+    rgba(20, 16, 10, 0.14) 68%,
+    rgba(20, 16, 10, 0.02)
+  );
+}
+
+.flip-leaf.moving .flip-back::after {
+  background-image: linear-gradient(
+    270deg,
+    rgba(20, 16, 10, 0.3),
+    rgba(20, 16, 10, 0.05) 28%,
+    rgba(255, 253, 246, 0.26) 50%,
+    rgba(20, 16, 10, 0.14) 68%,
+    rgba(20, 16, 10, 0.02)
+  );
+  animation-name: flip-curl-back;
+}
+
+/* ...the page it lifts off comes out of its shade, the page it lands on goes into it. */
+.flip-leaf.under .flip-front::after,
+.flip-leaf.cover .flip-front::after,
+.flip-leaf.under-b .flip-back::after,
+.flip-leaf.cover-b .flip-back::after {
+  content: "";
   position: absolute;
-  right: -18%;
-  bottom: -14%;
-  width: 74%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--accent);
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  animation: flip-shade-shrink var(--dur, 1100ms) linear both;
 }
 
-.z-art-cover {
-  position: absolute;
-  left: 34%;
-  bottom: 14%;
-  width: 40%;
-  border-radius: 2px;
-  box-shadow: 0 0.9em 1.6em rgba(0, 0, 0, 0.35), 0 0.15em 0.3em rgba(0, 0, 0, 0.25);
-  transform: rotate(-4deg);
+.flip-leaf.under .flip-front::after,
+.flip-leaf.cover .flip-front::after {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.14) 50%, rgba(0, 0, 0, 0.03) 85%, transparent);
+  transform-origin: 0 50%;
 }
 
-/* the dark cards */
-.z-card {
-  position: relative;
-  padding: 0.85em 0.9em;
-  border-radius: 0.45em;
-  background: var(--night);
-  color: #f1eee8;
-  font-size: 0.72em;
-  line-height: 1.35;
+.flip-leaf.under-b .flip-back::after,
+.flip-leaf.cover-b .flip-back::after {
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.14) 50%, rgba(0, 0, 0, 0.03) 85%, transparent);
+  transform-origin: 100% 50%;
 }
 
-.z-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6em;
-  padding-bottom: 0.6em;
-  margin-bottom: 0.7em;
-  border-bottom: 1px solid currentColor;
-  font-size: 0.82em;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.flip-leaf.cover .flip-front::after,
+.flip-leaf.cover-b .flip-back::after {
+  animation-name: flip-shade-grow;
 }
 
-.z-card-head-big {
-  font-size: 1.15em;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  border-bottom: 0;
-  margin-bottom: 0.3em;
-
-  small {
-    font-size: 0.62em;
-    font-weight: 400;
-    opacity: 0.7;
+@keyframes flip-curl {
+  0% {
+    opacity: 0;
+    background-position: 100% 0;
   }
-}
-
-.z-card-title {
-  margin-bottom: 0.35em;
-  font-size: 1.3em;
-  font-weight: 700;
-  color: #f2c230;
-}
-
-.z-chip {
-  flex: 0 0 auto;
-  padding: 0.25em 0.7em;
-  border: 1px solid currentColor;
-  border-radius: 99em;
-  font-size: 0.8em;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  white-space: nowrap;
-}
-
-.z-chip-on {
-  border-color: transparent;
-  background: #f1eee8;
-  color: var(--night);
-}
-
-.z-facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.8em 1em;
-
-  dt {
-    font-size: 0.72em;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.6;
-  }
-
-  dd {
-    margin-top: 0.15em;
-    font-weight: 700;
-  }
-}
-
-/* page 5 */
-.z-numbers {
-  padding-left: 17%;
-}
-
-.z-tab {
-  position: absolute;
-  top: 0;
-  right: 8%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2em;
-  padding: 1.4em 0.9em 0.9em;
-  min-width: 26%;
-  background: var(--night);
-  color: #f1eee8;
-  font-size: 0.5em;
-
-  b {
-    font-size: 1.3em;
-  }
-
-  span:last-child {
-    margin-top: 0.6em;
-    font-size: 1.4em;
-  }
-}
-
-.z-giant {
-  margin-top: 0.4em;
-  font-size: 5.6em;
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.06em;
-}
-
-.z-giant-label {
-  align-self: flex-end;
-  width: 58%;
-  font-size: 0.9em;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.z-vertical {
-  position: absolute;
-  left: 7%;
-  top: 46%;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 0.48em;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.z-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 1.2em;
-  margin-top: 1em;
-  border-top: 1px solid var(--ink);
-
-  div {
-    padding: 0.55em 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  dt {
-    font-size: 1.4em;
-    line-height: 1.1;
-    letter-spacing: -0.04em;
-  }
-
-  dd {
-    font-size: 0.5em;
-    color: var(--ink-dim);
-  }
-}
-
-/* page 6: the shelf's page counts, this book in the accent */
-.z-chart {
-  padding: 0.85em 0.9em 0.9em;
-  border-radius: 0.45em;
-  background: rgba(214, 196, 168, 0.45);
-  font-size: 0.72em;
-
-  .z-card-head {
-    border-bottom-color: var(--rule);
-  }
-
-  .z-chip-on {
-    background: var(--ink);
-    color: var(--paper);
-  }
-}
-
-.z-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.35em;
-  height: 12.5em;
-}
-
-.z-bar {
-  position: relative;
-  flex: 1;
-  background: #b9b1a3;
-
-  i {
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    padding-bottom: 0.2em;
-    font-style: normal;
-    font-weight: 700;
-    color: var(--accent);
-  }
-}
-
-.z-bar-on {
-  background: var(--accent);
-}
-
-/* page 7 */
-.z-next {
-  display: flex;
-  flex-direction: column;
-
-  li {
-    display: grid;
-    grid-template-columns: 38% 1fr;
-    align-items: center;
-    gap: 0.8em;
-    padding: 0.75em 0;
-    border-bottom: 1px solid var(--rule);
-  }
-}
-
-.z-next-when {
-  display: flex;
-  flex-direction: column;
-  font-size: 1.15em;
-  line-height: 1;
-  letter-spacing: -0.03em;
-
-  small {
-    margin-top: 0.3em;
-    font-size: 0.42em;
-    letter-spacing: 0;
-    color: var(--accent);
-  }
-}
-
-.z-next-what {
-  font-size: 0.6em;
-  line-height: 1.3;
-}
-
-.z-spines {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.3em;
-  height: 6em;
-  margin: 0.6em 0 0.8em;
-
-  span {
-    flex: 1;
-    height: 70%;
-    border-radius: 1px;
-    opacity: 0.85;
-  }
-
-  .z-spine-on {
-    height: 100%;
+  14%,
+  86% {
     opacity: 1;
-    outline: 1px solid #f1eee8;
-    outline-offset: 2px;
+  }
+  100% {
+    opacity: 0;
+    background-position: 0 0;
   }
 }
 
-.z-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4em;
-}
-
-/* page 8 */
-.z-sign-off {
-  margin-bottom: 0.4em;
-  font-size: 2.6em;
-}
-
-.z-credits {
-  width: 60%;
-  margin-top: 1.4em;
-  padding-top: 0.6em;
-  border-top: 1px solid var(--ink);
-}
-
-.z-back-circle {
-  position: absolute;
-  right: -16%;
-  bottom: -10%;
-  width: 68%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.z-wordmark {
-  position: relative;
-  font-size: 0.8em;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-/* where the reader is, as the reference marks it */
-.flip-dots {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: var(--space-md);
-
-  span {
-    width: 7px;
-    height: 7px;
-    border-radius: 1px;
-    background: var(--color-beige-700);
-    transition: background-color 0.3s ease;
+@keyframes flip-curl-back {
+  0% {
+    opacity: 0;
+    background-position: 0 0;
   }
+  14%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: 100% 0;
+  }
+}
 
-  .flip-dot-on {
-    background: var(--accent);
+@keyframes flip-shade-shrink {
+  0% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  12% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  30% {
+    opacity: 1;
+    transform: scaleX(0.94);
+  }
+  40% {
+    transform: scaleX(0.69);
+  }
+  45% {
+    opacity: 1;
+    transform: scaleX(0.41);
+  }
+  50%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0.02);
+  }
+}
+
+@keyframes flip-shade-grow {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scaleX(0.02);
+  }
+  55% {
+    opacity: 1;
+    transform: scaleX(0.41);
+  }
+  60% {
+    transform: scaleX(0.69);
+  }
+  70% {
+    opacity: 1;
+    transform: scaleX(0.94);
+  }
+  88% {
+    opacity: 0.7;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flip-stage,
-  .flip-dots span {
+  .flip-book,
+  .flip-stack,
+  .flip-corner {
     transition: none;
+  }
+
+  .flip-face::after {
+    display: none;
   }
 }
 </style>
