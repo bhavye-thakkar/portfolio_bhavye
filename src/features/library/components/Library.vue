@@ -48,8 +48,8 @@ import { once, queueMedia } from "../../../composables/useMediaQueue";
  * so the row reads as one shelf photographed once, not as thirty objects each
  * leaning its own way; the row's own movement is a `translate3d` on the slot,
  * outside the book's 3D context, so moving the shelf cannot turn a book. The
- * hover pulls the book out along its own depth, the way a hand does, and lets
- * it back to exactly where it stood.
+ * hover turns the book toward its cover and lifts it a little, and lets it
+ * back to exactly where it stood.
  *
  * ── REAL PROPORTIONS ──────────────────────────────────────────────────────
  *
@@ -694,7 +694,7 @@ onBeforeUnmount(() => {
   transform-style: preserve-3d;
   transform-origin: 0% 100%;
   transform: rotateX(calc(var(--pitch) * -1)) rotateY(calc(var(--yaw) * -1));
-  transition: transform 0.5s var(--ease-out-quint);
+  transition: transform 0.5s ease-out;
 }
 
 /* The spine (z = 0): a perfect-bound paperback's, flat, with the light
@@ -844,10 +844,17 @@ onBeforeUnmount(() => {
 }
 
 @include mixins.hover {
-  /* The book comes out of the shelf along its own depth, as a hand would
-     pull it, and goes back to exactly where it stood. */
+  /* The 21st.dev "book" hover the owner pointed at: the book turns 20deg more
+     toward its cover, grows 6.6% and slides 8px left, then goes back to
+     exactly where it stood. The origin is its bottom-left, so it stays on the shelf. */
   .library-book:hover .library-book-object {
-    transform: rotateX(calc(var(--pitch) * -1)) rotateY(calc(var(--yaw) * -1)) translateZ(24px);
+    transform: rotateX(calc(var(--pitch) * -1)) rotateY(calc(var(--yaw) * -1 - 20deg)) scale(1.066) translateX(-8px);
+  }
+
+  /* The turned cover swings over its right-hand neighbours: lift its slot
+     above theirs (the arrows, z-index 2 and later in the DOM, stay on top). */
+  .library-slot:hover {
+    z-index: 2;
   }
 }
 
