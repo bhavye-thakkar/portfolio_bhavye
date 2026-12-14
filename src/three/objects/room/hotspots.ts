@@ -184,6 +184,15 @@ const init = (frame: Mesh | undefined, shelf: Mesh | undefined) => {
   });
 };
 
+/** A hotspot lit from outside the scene: the hero's "see what I'm reading" label lights the books it points at. */
+let hinted: string | null = null;
+const hint = (slug: string | null) => {
+  hinted = slug;
+};
+
+/** The books' world box (empty while the room is scrolled away), or null before the scene boots. */
+const booksBox = () => hotspots.find((hotspot) => hotspot.slug === "library")?.box ?? null;
+
 const tick = () => {
   if (!hotspots.length) return;
 
@@ -199,7 +208,7 @@ const tick = () => {
     if (visible) hotspot.measure(hotspot.box);
     else hotspot.box.makeEmpty();
 
-    const goal = visible && hovering === hotspot.box ? 1 : 0;
+    const goal = visible && (hovering === hotspot.box || hinted === hotspot.slug) ? 1 : 0;
     if (hotspot.hover === goal) continue;
 
     let next = lerp(hotspot.hover, goal, 0.16 * delta);
@@ -215,6 +224,7 @@ const destroy = () => {
     if (index !== -1) raycast.boxesToCheck.splice(index, 1);
   }
   hotspots.length = 0;
+  hinted = null;
 
   if (frameMesh) frameMesh.material = getRoomMaterial();
   frameMaterial?.dispose();
@@ -226,4 +236,4 @@ const destroy = () => {
   shelfMesh = null;
 };
 
-export const hotspots3D = { init, tick, destroy };
+export const hotspots3D = { init, tick, destroy, booksBox, hint };
