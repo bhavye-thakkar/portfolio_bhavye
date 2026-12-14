@@ -188,6 +188,8 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[]) {
     sc.far = 8 * W;
     sc.updateProjectionMatrix();
     floor.scale.set(2 * W, H, 1);
+    // a phone's page is ~170 px: half the shadow map is plenty, and half the GPU work
+    if (!key.shadow.map) key.shadow.mapSize.setScalar(W < 260 ? 512 : 1024);
     return true;
   };
 

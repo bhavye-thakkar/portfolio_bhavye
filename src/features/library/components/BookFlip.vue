@@ -2,22 +2,24 @@
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../../../i18n/utils/translate";
 import { coverSrc, coverSrcset, shelfOf, type Book } from "../../../content/library";
+import { webglAvailable, webglSoftware } from "../../../three/core/webgl";
 import type { TurnGL } from "../bookTurnGL";
 
 /**
  * The book on /library/:slug as a book you can leaf through: front board,
  * endpaper, title page, the description, the facts, the note, endpaper, back
- * board. Click the right half (or press →) to turn forward, the left half
- * (or ←) to turn back. `open` turns the cover once the book has risen into
- * place (BookDetail.vue).
+ * board. Click or tap the right half (or press →, or swipe left) to turn
+ * forward, the left half (or ←, or swipe right) to turn back. `open` turns
+ * the cover once the book has risen into place (BookDetail.vue).
  *
  * The turn is the reference magazine's (the "Team Zine" artifact), rebuilt:
  *   · four leaves in CSS 3D, each a front and a back face, hinged on the spine;
- *   · on a wide screen a turning leaf is swapped for a bent, lit paper mesh
- *     made from snapshots of its faces (bookTurnGL.ts), casting its shadow on
- *     the book; until the snapshots exist, and on phones, the leaf turns in
- *     CSS: a rotation with a slight bend, a sheen sweeping across it, and the
- *     page it uncovers or covers in its shade;
+ *   · wherever the GPU draws WebGL (phones too) a turning leaf is swapped for
+ *     a bent, lit paper mesh made from snapshots of its faces (bookTurnGL.ts),
+ *     casting its shadow on the book; until the snapshots exist, and on a
+ *     software rasteriser, the leaf turns in CSS: a rotation with a slight
+ *     bend, a sheen sweeping across it, and the page it uncovers or covers in
+ *     its shade;
  *   · the book slides with the turn so the closed cover, an open spread and
  *     the back cover each sit in the middle; the page edges thin on one side
  *     and thicken on the other;
@@ -55,7 +57,6 @@ const later = (run: () => void, ms: number) => {
 };
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const wide = () => window.matchMedia("(min-width: 900px) and (min-height: 560px)").matches;
 /** Turned leaves stack up left to right, unturned ones right to left. */
 const restZ = (i: number, turned: boolean) => String(turned ? i + 1 : 10 - i);
 /** The faces the next turn either way will need, nearest first. */
@@ -94,7 +95,7 @@ function step(dir: 1 | -1) {
     leaf.style.zIndex = restZ(i, turned);
     later(prepare, 260);
   };
-  if (wide() && gl?.turn(leaf, i, turned, dur, settle)) {
+  if (gl?.turn(leaf, i, turned, dur, settle)) {
     leaf.style.zIndex = restZ(i, turned);
     return;
   }
@@ -130,7 +131,28 @@ function step(dir: 1 | -1) {
   };
 }
 
+/** A sideways swipe turns a page as well: left for the next, right for the previous. */
+let swipeFrom: { x: number; y: number } | null = null;
+let swiped = false;
+function onPointerDown(event: PointerEvent) {
+  swipeFrom = { x: event.clientX, y: event.clientY };
+  swiped = false;
+}
+function onPointerUp(event: PointerEvent) {
+  if (!swipeFrom) return;
+  const dx = event.clientX - swipeFrom.x;
+  const dy = event.clientY - swipeFrom.y;
+  swipeFrom = null;
+  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  swiped = true; // the click that may follow is the swipe, not a tap
+  step(dx < 0 ? 1 : -1);
+}
+
 function onClick(event: MouseEvent) {
+  if (swiped) {
+    swiped = false;
+    return;
+  }
   const rect = bookRef.value?.getBoundingClientRect();
   if (!rect) return;
   step(event.clientX < rect.left + rect.width / 2 && k.value > 0 ? -1 : 1);
@@ -167,7 +189,8 @@ onMounted(async () => {
   }
   if (props.open) openCover();
 
-  if (reduced() || !wide() || !window.WebGLRenderingContext) return;
+  // A software rasteriser would draw the paper slower than the CSS turn.
+  if (reduced() || !webglAvailable || webglSoftware) return;
   const { createTurnGL } = await import("../bookTurnGL");
   if (gone) return;
   try {
@@ -195,7 +218,16 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="flip" :style="{ '--ratio': book.cover.width / book.cover.height, '--spine': book.spine }">
-    <div ref="bookRef" class="flip-book" :data-k="k" :class="{ 'flip-book-end': k === LEAVES }" @click="onClick">
+    <div
+      ref="bookRef"
+      class="flip-book"
+      :data-k="k"
+      :class="{ 'flip-book-end': k === LEAVES }"
+      @click="onClick"
+      @pointerdown="onPointerDown"
+      @pointerup="onPointerUp"
+      @pointercancel="swipeFrom = null"
+    >
       <span class="flip-stack flip-stack-l" :style="{ width: `${Math.max(0, k - 1) * 3}px` }"></span>
       <span class="flip-stack flip-stack-r" :style="{ width: `${Math.max(0, LEAVES - 1 - k) * 3}px` }"></span>
 
@@ -292,6 +324,8 @@ onBeforeUnmount(() => {
   aspect-ratio: calc(2 * var(--ratio));
   /* the same depth the WebGL turn's camera uses (bookTurnGL.ts, DEPTH) */
   perspective: calc(var(--page-w) * 5.8);
+  /* sideways swipes are page turns; up and down still scroll the page */
+  touch-action: pan-y;
   transition: transform var(--shift, 1100ms) cubic-bezier(0.65, 0, 0.35, 1);
 
   &[data-k="0"] {
