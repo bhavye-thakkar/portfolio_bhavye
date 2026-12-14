@@ -29,9 +29,10 @@ import { createScrollOwner } from "../../../composables/useScrollOwner";
  *
  * The clicked book comes off the shelf toward the reader (Library.vue,
  * `openingSlug`) while this page fades in over it. The book on this page is a
- * flip book (BookFlip.vue): it arrives closed, and once the page has faded in
- * its cover turns over to the endpaper and the title page; from there the
- * reader leafs through it, by click or by dragging a corner. One timer, nothing
+ * flip book laid out as a small magazine (BookFlip.vue), centred above the
+ * article: it arrives closed, and once the page has faded in its cover turns
+ * over to the contents and the title feature; from there the reader leafs
+ * through it, by click or by dragging a corner. One timer, nothing
  * that can pile up on reopening. Reduced motion: the book stays closed until
  * the reader turns the cover.
  *
@@ -253,40 +254,28 @@ onBeforeUnmount(() => {
   }
 }
 
+/* The magazine first, in the middle, as big as the window allows (BookFlip.vue
+   sizes it); the article under it. */
 .book-layout {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-xl);
-
-  @include mixins.landscape {
-    @include mixins.mq("md") {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: var(--space-xxxl);
-    }
-  }
 }
 
-/* The flip book's column: as wide as an open book (BookFlip.vue sizes it). */
 .book-figure {
   margin: 0;
   display: flex;
   justify-content: center;
-  padding: var(--space-md) 0 var(--space-lg);
-
-  @include mixins.landscape {
-    @include mixins.mq("md") {
-      flex: 0 0 auto;
-      position: sticky;
-      top: calc(var(--height-header) + var(--space-xl));
-    }
-  }
+  width: 100%;
+  padding: 0 0 var(--space-md);
 }
 
 .book-text {
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
+  width: 100%;
   max-width: 62ch;
 }
 

@@ -23,6 +23,7 @@ declare module "page-flip" {
     getFlipController(): unknown;
     getState(): string;
     getCurrentPageIndex(): number;
+    on(event: "flip" | "changeState", callback: (e: { data: unknown }) => void): void;
     flipNext(): void;
     destroy(): void;
   }
