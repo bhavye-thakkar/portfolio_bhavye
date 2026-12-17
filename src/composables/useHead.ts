@@ -1,8 +1,8 @@
 import { watch } from "vue";
-import { path, experienceId, projectId, objectId, bookId, libraryActive, notFound } from "./useRouteObserver";
+import { path, experienceId, projectId, objectId, bookId, libraryActive, gameActive, notFound } from "./useRouteObserver";
 import { previews } from "../content/projects/previews";
 import { site } from "../content/profile";
-import { SUFFIX, experienceMeta, objectMeta, projectMeta, libraryMeta, bookMeta } from "../content/routeMeta";
+import { SUFFIX, experienceMeta, objectMeta, projectMeta, libraryMeta, bookMeta, gameMeta } from "../content/routeMeta";
 
 import type { Crumb, Meta } from "../content/routeMeta";
 
@@ -184,6 +184,11 @@ const update = async () => {
 
   if (libraryActive.value) {
     apply(libraryMeta());
+    return;
+  }
+
+  if (gameActive.value) {
+    apply(gameMeta());
     return;
   }
 

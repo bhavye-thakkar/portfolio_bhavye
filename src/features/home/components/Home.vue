@@ -15,7 +15,17 @@ import ScrollIcon from "../../../components/ScrollIcon.vue";
 import { raycast } from "../../../three/utils/raycast";
 import gsap from "gsap";
 import { useAgent } from "../../../composables/useAgent";
-import { experienceId, libraryActive, libraryVisible, objectVisible, overlayId, projectId, projectVisible } from "../../../composables/useRouteObserver";
+import {
+  experienceId,
+  gameActive,
+  gameVisible,
+  libraryActive,
+  libraryVisible,
+  objectVisible,
+  overlayId,
+  projectId,
+  projectVisible,
+} from "../../../composables/useRouteObserver";
 import { resources } from "../../../utils/resources";
 import { mediaIdle } from "../../../composables/useMediaQueue";
 import { isTransitioning } from "../../../composables/useProjectTransition";
@@ -67,6 +77,7 @@ const showPoster = computed(
   () =>
     !projectVisible.value &&
     !libraryVisible.value &&
+    !gameVisible.value &&
     (sceneFailed.value || !webglAvailable || (!sceneLive.value && (!preloaderVisible.value || preloaderSlow.value))),
 );
 const { isDarkTheme: stageDark, hasScrolledIntoView: stagePast } = useHeaderTheme();
@@ -161,15 +172,17 @@ const updateCursor = () => {
  * 8 s after load started them mid-page on slow 4G, and a clip further down
  * took 21 s sharing the line with them, 2026-12-12.)
  */
-if (projectId.value === null && !libraryActive.value) resources.startLoading();
+if (projectId.value === null && !libraryActive.value && !gameActive.value) resources.startLoading();
 else {
-  const stopWatching = watch([projectId, libraryActive], ([project, library]) => {
-    if (project !== null || library) return;
+  const stopWatching = watch([projectId, libraryActive, gameActive], ([project, library, game]) => {
+    if (project !== null || library || game) return;
     stopWatching();
     resources.startLoading();
   });
   // ponytail: the 2 s lets the page's content mount and queue its media first; a page slower than that shares the line again.
-  const later = () => setTimeout(() => mediaIdle().then(() => resources.startLoading()), 2000);
+  // Never under the game: the room's files parse and its boot runs long tasks
+  // on the main thread the car drives on. There they wait for the way out.
+  const later = () => setTimeout(() => mediaIdle().then(() => !gameActive.value && resources.startLoading()), 2000);
   if (document.readyState === "complete") later();
   else addEventListener("load", later, { once: true });
 }
@@ -229,12 +242,13 @@ watchEffect((onInvalidate) => {
   });
 });
 
-// No frames for a canvas under a project page or the library: both replace
-// home entirely, and the library's three shelves want the main thread.
+// No frames for a canvas under a project page, the library or the game: they
+// replace home entirely, and the shelves and the game want the main thread
+// (the game its own GPU time too).
 watch(
-  [projectVisible, libraryVisible],
-  ([project, library]) => {
-    renderer.setIsActive(!project && !library);
+  [projectVisible, libraryVisible, gameVisible],
+  ([project, library, game]) => {
+    renderer.setIsActive(!project && !library && !game);
   },
   { immediate: true },
 );

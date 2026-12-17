@@ -78,6 +78,7 @@ type Route =
       tags: string[];
     }
   | { kind: "library"; meta: Meta; shelves: { title: string; books: string[] }[]; books: Book[] }
+  | { kind: "game"; meta: Meta }
   | { kind: "book"; meta: Meta; book: Book; shelf?: { title: string }; lede: string; source?: { label: string; url: string } };
 
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
@@ -164,6 +165,13 @@ const body = (route: Route, shelfMates: Book[]) => {
         ),
       );
     }
+    case "game":
+      // The page's own words (i18n "game", "game-line"), then what the canvas shows.
+      return lines(
+        `<h1>Toybox Drive</h1>`,
+        `<p>Drive the toy car around the yard. Ram the name hard enough and it goes up in a fireball.</p>`,
+        `<p>A small game in the browser: a low-poly toy yard on a red ground, with the name BHAVYE standing in it as big block letters. Drive with the arrow keys or WASD, or tap the ground on a phone. Hit the letters fast and they are thrown into the air and land where they land, and a scorch mark stays behind. Left alone, the car drives a loop around the name.</p>`,
+      );
     case "book": {
       const { book, shelf, lede, source } = route;
       return lines(

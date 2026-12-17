@@ -1,5 +1,5 @@
 import { ref, watch } from "vue";
-import { experienceId, libraryActive, overlayId, projectId } from "./useRouteObserver";
+import { experienceId, gameActive, libraryActive, overlayId, projectId } from "./useRouteObserver";
 
 export const ROUTE_TRANSITION_DURATION = 500;
 /**
@@ -30,6 +30,9 @@ export const projectClosing = ref(false);
 /** And for the library: it fades out over the route timer rather than cutting. */
 export const libraryClosing = ref(false);
 
+/** And for the game, which stays mounted (and drawing) until its fade is over. */
+export const gameClosing = ref(false);
+
 let timeout: ReturnType<typeof setTimeout> | null = null;
 
 export const useProjectTransition = () => {
@@ -47,6 +50,10 @@ export const useProjectTransition = () => {
 
   watch(libraryActive, (active, wasActive) => {
     if (wasActive && !active) libraryClosing.value = true;
+  });
+
+  watch(gameActive, (active, wasActive) => {
+    if (wasActive && !active) gameClosing.value = true;
   });
 
   watch(overlayId, (newId, oldId, onInvalidate) => {
@@ -74,6 +81,7 @@ export const useProjectTransition = () => {
         experienceClosing.value = false;
         projectClosing.value = false;
         libraryClosing.value = false;
+        gameClosing.value = false;
         timeout = null;
       },
       isProject ? PROJECT_TRANSITION_DURATION : ROUTE_TRANSITION_DURATION,

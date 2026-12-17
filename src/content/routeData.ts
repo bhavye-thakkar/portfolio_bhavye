@@ -5,7 +5,7 @@ import { site } from "./profile";
 import { projectModules } from "./projects/index";
 import { tagLabels } from "../components/tagVariants";
 import { books, shelves, shelfOf, bookLede, bookSources } from "./library";
-import { experienceMeta, objectMeta, projectMeta, libraryMeta, bookMeta } from "./routeMeta";
+import { experienceMeta, objectMeta, projectMeta, libraryMeta, bookMeta, gameMeta } from "./routeMeta";
 
 import type { ProjectContent } from "./types";
 
@@ -26,6 +26,7 @@ export const routes = [
   ...experiences.map((entry) => ({ kind: "experience" as const, meta: experienceMeta(entry.slug)!, entry })),
   ...roomObjects.map((entry) => ({ kind: "object" as const, meta: objectMeta(entry.slug)!, entry })),
   { kind: "library" as const, meta: libraryMeta(), shelves, books },
+  { kind: "game" as const, meta: gameMeta() },
   ...books.map((book) => ({
     kind: "book" as const,
     meta: bookMeta(book.slug)!,

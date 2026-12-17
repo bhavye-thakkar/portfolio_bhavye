@@ -220,6 +220,17 @@ export const libraryMeta = (): Meta => ({
   },
 });
 
+/** /game, the toybox yard (features/game). No schema.org node of its own: a VideoGame is a SoftwareApplication, which Google reports as an error without ratings. */
+export const gameMeta = (): Meta => ({
+  title: `Toybox Drive, a small 3D driving game | ${SUFFIX}`,
+  description: `Toybox Drive, a small browser game on ${SUFFIX}'s portfolio: drive a toy car around a low-poly yard and ram the 3D letters of his name until they blow up.`,
+  url: `${site}/game`,
+  breadcrumb: [
+    { name: SUFFIX, url: `${site}/` },
+    { name: "Toybox Drive", url: `${site}/game` },
+  ],
+});
+
 export const bookMeta = (slug: string): Meta | null => {
   const book = bookBySlug(slug);
   if (!book) return null;

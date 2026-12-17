@@ -144,6 +144,17 @@ export const recentBookId = computed(() => {
 });
 
 /**
+ * ── THE GAME ──────────────────────────────────────────────────────────────
+ *
+ * `/game` is the toybox yard (features/game). It replaces home the way the
+ * library does, and the home renderer stops under it: two WebGL scenes
+ * drawing at once is what would make it lag.
+ */
+export const gameActive = computed(() => /^\/game\/?$/.test(path.value));
+
+export const gameVisible = computed(() => gameActive.value && !isTransitioning.value);
+
+/**
  * The home-replacing routes ride the same overlay: home goes fixed, the
  * overlay takes the document scroll, and the header swaps its logo for a back
  * button. Only the content differs, so the transition watches this rather
@@ -154,7 +165,9 @@ export const recentBookId = computed(() => {
  * panel must not start the home-replacement transition, or home scales away
  * underneath a panel you can see straight through.
  */
-export const overlayId = computed(() => projectId.value ?? experienceId.value ?? (libraryActive.value ? "library" : null));
+export const overlayId = computed(
+  () => projectId.value ?? experienceId.value ?? (libraryActive.value ? "library" : gameActive.value ? "game" : null),
+);
 
 /**
  * Any detail route at all. The header reads this rather than `overlayId`: the
@@ -185,7 +198,7 @@ export const isKnownRoute = computed(() => {
   // what keeps that answer in one place. A detail URL with a trailing slash
   // does not match them and lands here as a 404, which is right, `Link`
   // strips trailing slashes, so nothing on the site can produce one.
-  return projectId.value !== null || experienceId.value !== null || objectId.value !== null || libraryActive.value;
+  return projectId.value !== null || experienceId.value !== null || objectId.value !== null || libraryActive.value || gameActive.value;
 });
 
 export const notFound = computed(() => !isKnownRoute.value);

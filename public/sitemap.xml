@@ -80,6 +80,14 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- The game (src/features/game). -->
+  <url>
+    <loc>https://bhavye.vercel.app/game</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
   <!-- The library (src/content/library.ts): the archive and one page per book. -->
   <url>
     <loc>https://bhavye.vercel.app/library</loc>

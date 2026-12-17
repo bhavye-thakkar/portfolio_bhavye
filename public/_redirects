@@ -26,5 +26,6 @@
 /project/:slug     /project/:slug.html     200
 /library           /library.html           200
 /library/:slug     /library/:slug.html     200
+/game              /game.html              200
 
 /*  /index.html  200

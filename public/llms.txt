@@ -165,6 +165,13 @@ made.
   (Felix Dennis); Shoe Dog (Phil Knight); Do Epic Shit (Ankur Warikoo); How to
   Win Friends and Influence People (Dale Carnegie); The Secret (Rhonda Byrne)
 
+## Game
+
+- [Toybox Drive](https://bhavye.vercel.app/game): a small browser game made
+  with Three.js. A toy car drives around a low-poly yard where the name BHAVYE
+  stands in big block letters; arrow keys, WASD or a tap drive it, and ramming
+  the letters hard blows them up.
+
 ## CV
 
 The full CV as published by the author. In the site it is the printed sheet

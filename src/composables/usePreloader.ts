@@ -3,7 +3,7 @@ import { resources } from "../utils/resources";
 import { renderer, webglAvailable, webglSoftware } from "../three/core/renderer";
 import { sceneFailed } from "../three/core/webgl";
 import { three } from "../three";
-import { libraryActive, projectVisible } from "./useRouteObserver";
+import { gameActive, libraryActive, projectVisible } from "./useRouteObserver";
 
 /**
  * True while the loader covers the page, and until its name has landed on the
@@ -84,7 +84,7 @@ const firstFrame = () =>
     // off, a browser without WebGL never gets one, a scene that failed will not
     // draw, and one whose files are not all in (the cap ran out) has not even
     // booted: no frame is coming.
-    if (projectVisible.value || libraryActive.value || !webglAvailable || sceneFailed.value || !resources.isReady)
+    if (projectVisible.value || libraryActive.value || gameActive.value || !webglAvailable || sceneFailed.value || !resources.isReady)
       return resolve();
 
     const start = performance.now();
@@ -167,7 +167,7 @@ export const usePreloader = () => {
     // A cold link to a project page or the library never draws the room (the
     // renderer is off there, Home.vue), so its page does not wait for the
     // room's files: they keep downloading and the scene boots when they land.
-    const needsRoom = !projectVisible.value && !libraryActive.value;
+    const needsRoom = !projectVisible.value && !libraryActive.value && !gameActive.value;
     const loaded = needsRoom ? Promise.race([assets(), wait(LOAD_CAP_MS - performance.now())]) : Promise.resolve();
 
     // The scene may boot, and Home render, only once nothing of his is left on

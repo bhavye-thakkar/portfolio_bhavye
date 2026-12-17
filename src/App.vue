@@ -23,6 +23,8 @@ import {
   libraryActive,
   libraryVisible,
   bookId,
+  gameActive,
+  gameVisible,
 } from "./composables/useRouteObserver";
 import ObjectDetail from "./features/objects/components/ObjectDetail.vue";
 import ExperienceDetail from "./features/experience/components/ExperienceDetail.vue";
@@ -36,7 +38,7 @@ import { webglAvailable } from "./three/core/renderer";
 import { sceneFailed } from "./three/core/webgl";
 //import { useHoverSound } from "./features/sounds/composables/useHoverSounds";
 
-import { experienceClosing, libraryClosing, projectClosing } from "./composables/useProjectTransition";
+import { experienceClosing, gameClosing, libraryClosing, projectClosing } from "./composables/useProjectTransition";
 
 // Lazy: both mount behind a `v-if` that a visitor may never trip, so they are
 // chunks of their own rather than part of the first download. The story,
@@ -45,6 +47,8 @@ import { experienceClosing, libraryClosing, projectClosing } from "./composables
 const NotFound = defineAsyncComponent(() => import("./components/NotFound.vue"));
 const CvPanel = defineAsyncComponent(() => import("./features/cv/components/CvPanel.vue"));
 const NoWebgl = defineAsyncComponent(() => import("./components/NoWebgl.vue"));
+// The game is its own chunk too: only /game ever loads it.
+const Game = defineAsyncComponent(() => import("./features/game/components/Game.vue"));
 
 const { isTransitioning } = useProjectTransition();
 
@@ -95,7 +99,7 @@ const { isTouch } = useAgent();
   ></div>
 
   <!-- main page -->
-  <div :class="{ 'home-wrapper-projectIsReady': projectVisible || experienceVisible || libraryVisible }">
+  <div :class="{ 'home-wrapper-projectIsReady': projectVisible || experienceVisible || libraryVisible || gameVisible }">
     <Home />
   </div>
 
@@ -116,6 +120,18 @@ const { isTouch } = useAgent();
     }"
   >
     <Library v-if="libraryOpened" />
+  </div>
+
+  <!-- The game (/game). Fixed and full-screen for its whole life: the page
+       never scrolls, so unlike the library it never takes the document. It
+       is mounted only while the route is open and through its closing fade,
+       so its WebGL context and its frame loop exist only then. -->
+  <div
+    class="game-wrapper"
+    :role="gameActive ? 'main' : undefined"
+    :class="{ 'game-wrapper-visible': gameActive, 'game-wrapper-closing': gameClosing }"
+  >
+    <Game v-if="gameActive || gameClosing" />
   </div>
 
   <!-- One book, over the shelves. Same shell as the object panel below and
@@ -324,6 +340,32 @@ const { isTouch } = useAgent();
   }
 }
 
+/* The game: the library's shell, minus the hand-over of the document. */
+.game-wrapper {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: var(--z-index-layout-project);
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--transition-route-duration) var(--transition-route-ease),
+    visibility 0s linear var(--transition-route-duration);
+
+  &-visible {
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1;
+    transition: opacity var(--transition-route-duration) var(--transition-route-ease);
+  }
+
+  &-closing {
+    visibility: visible;
+    opacity: 0;
+  }
+}
+
 /* The book page: the object panel's shell, over the library and under the
    site header, which stays and carries the way back. */
 .book-wrapper {
@@ -442,6 +484,7 @@ const { isTouch } = useAgent();
   .cv-wrapper,
   .cv-wrapper .cv-sheet,
   .library-wrapper,
+  .game-wrapper,
   .book-wrapper,
   .book-wrapper .book-page-inner {
     transition-duration: 0.01s;
