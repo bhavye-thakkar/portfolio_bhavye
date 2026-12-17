@@ -24,6 +24,14 @@ import { mountToybox } from "../toybox";
  * would raycast into it), `data-lenis-prevent` keeps Lenis off its touches.
  */
 const rootRef = ref<HTMLElement | null>(null);
+const steer = [
+  { key: "ArrowLeft", label: "game-pad-left", turn: "180deg" },
+  { key: "ArrowRight", label: "game-pad-right", turn: "0deg" },
+];
+const throttle = [
+  { key: "ArrowDown", label: "game-pad-reverse", turn: "90deg" },
+  { key: "ArrowUp", label: "game-pad-gas", turn: "-90deg" },
+];
 let unmount: (() => void) | null = null;
 
 onMounted(() => {
@@ -84,6 +92,20 @@ watch(
         <span class="tb-fine">{{ t("game-hint-keys") }}</span>
         <span class="tb-touch">{{ t("game-hint-touch") }}</span>
       </p>
+    </div>
+    <!-- Touch only (CSS): steer on the left thumb, gas and reverse on the right.
+         toybox.ts holds the matching arrow key down while a finger is on one. -->
+    <div class="tb-pads" @contextmenu.prevent>
+      <div class="tb-pad-group">
+        <button v-for="pad in steer" :key="pad.key" type="button" class="tb-pad" :data-drive="pad.key" :aria-label="t(pad.label)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" :style="{ rotate: pad.turn }"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+      <div class="tb-pad-group">
+        <button v-for="pad in throttle" :key="pad.key" type="button" class="tb-pad" :data-drive="pad.key" :aria-label="t(pad.label)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" :style="{ rotate: pad.turn }"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
     </div>
   </section>
 </template>
@@ -203,6 +225,68 @@ watch(
   display: none;
 }
 
+.tb-pads {
+  --pad: 66px;
+  position: absolute;
+  z-index: 4;
+  left: var(--tb-g);
+  right: var(--tb-g);
+  bottom: calc(var(--tb-g) + env(safe-area-inset-bottom, 0px));
+  display: none;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.tb-pad-group {
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.tb-pad {
+  display: grid;
+  place-items: center;
+  width: var(--pad);
+  height: var(--pad);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 243, 228, 0.9);
+  color: var(--tb-plum);
+  box-shadow:
+    0 4px 0 rgba(42, 18, 56, 0.4),
+    0 10px 24px -10px rgba(42, 18, 56, 0.6);
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  transition:
+    transform 0.08s ease-out,
+    box-shadow 0.08s ease-out,
+    background-color 0.08s ease-out;
+
+  svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &.tb-pad-down {
+    transform: translateY(3px);
+    background: #fff;
+    box-shadow:
+      0 1px 0 rgba(42, 18, 56, 0.4),
+      0 4px 12px -8px rgba(42, 18, 56, 0.6);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tb-cream);
+    outline-offset: 3px;
+  }
+}
+
 @media (pointer: coarse) {
   .tb-keys,
   .tb-fine {
@@ -211,12 +295,22 @@ watch(
   .tb-touch {
     display: inline;
   }
+  .tb-pads {
+    display: flex;
+  }
+  /* the copy sits above the buttons */
+  .tb-foot {
+    bottom: calc(var(--tb-g) + env(safe-area-inset-bottom, 0px) + var(--pad, 66px) + 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-pad {
+    transition: none;
+  }
 }
 
 @media (max-width: 520px) {
-  .tb-foot {
-    bottom: calc(var(--tb-g) + 4px);
-  }
   .tb-line {
     font-size: 15px;
   }

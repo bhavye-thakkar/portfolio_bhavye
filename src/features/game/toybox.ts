@@ -1184,7 +1184,7 @@ export const mountToybox = (root: HTMLElement): (() => void) => {
   const HOME = new THREE.Vector3(0, 0.6, 0.2);
   const camTarget = HOME.clone();
   const camGoal = new THREE.Vector3();
-  const EL = (46 * Math.PI) / 180;
+  let EL = (46 * Math.PI) / 180;
   let YAWC = (10 * Math.PI) / 180;
   let dist = 18;
   const probeCam = new THREE.PerspectiveCamera();
@@ -1194,12 +1194,20 @@ export const mountToybox = (root: HTMLElement): (() => void) => {
       H = Math.max(1, root.clientHeight);
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
+    // An upright phone gets the lens a square frame has across (a taller field of
+    // view) and a steeper look down. A fixed 30-degree lens is 14 degrees across on
+    // a phone: fitting the yard into that stood the camera 64 units off, and the
+    // yard was a band across the middle of an empty screen.
+    const tall = clamp((1 - camera.aspect) / 0.5);
+    camera.fov = (360 / Math.PI) * Math.atan(Math.tan(Math.PI / 12) / Math.min(camera.aspect, 1));
+    EL = ((46 + 14 * tall) * Math.PI) / 180;
     // a three-quarter yaw slides the name sideways in a tall frame, so stand square there
     YAWC = (clamp((camera.aspect - 0.8) * 1.5) * 10 * Math.PI) / 180;
     const tanH = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
-    const frac = camera.aspect >= 1.2 ? 0.66 : camera.aspect >= 0.9 ? 0.78 : 0.9;
-    // tall frames also fit the demo loop across, so the car never drags the name off-screen
-    const span = Math.max(rowW / frac, camera.aspect < 1.2 ? 2 * (LOOP.rx + 1.3) : 0);
+    const frac = camera.aspect >= 1.2 ? 0.66 : 0.78 + 0.04 * tall;
+    // squarish frames also fit the demo loop across, so the car never drags the name
+    // off-screen; on a phone the name fills the width and the camera follows the car
+    const span = Math.max(rowW / frac, camera.aspect < 1.2 ? 2 * (LOOP.rx + 1.3) * (1 - tall) : 0);
     dist = Math.max(14, span / (2 * tanH));
     camera.far = dist * 4 + 60;
     camera.updateProjectionMatrix();
@@ -1294,7 +1302,28 @@ export const mountToybox = (root: HTMLElement): (() => void) => {
     kick();
   };
   const onKeyUp = (e: KeyboardEvent) => keys.delete(e.code);
-  const onBlur = () => keys.clear();
+  // The touch buttons (Game.vue, `data-drive`) hold the same keys down while a
+  // finger is on them; each is its own pointer, so steering and gas together work.
+  const pads = [...root.querySelectorAll<HTMLElement>("[data-drive]")];
+  const onPadDown = (e: PointerEvent) => {
+    const pad = e.currentTarget as HTMLElement;
+    e.preventDefault();
+    pad.setPointerCapture(e.pointerId);
+    pad.classList.add("tb-pad-down");
+    keys.add(pad.dataset.drive!);
+    lastInput = clock;
+    tapGoal = null;
+    kick();
+  };
+  const onPadUp = (e: PointerEvent) => {
+    const pad = e.currentTarget as HTMLElement;
+    pad.classList.remove("tb-pad-down");
+    keys.delete(pad.dataset.drive!);
+  };
+  const onBlur = () => {
+    keys.clear();
+    for (const pad of pads) pad.classList.remove("tb-pad-down");
+  };
   let down: { x: number; y: number; t: number } | null = null;
   const ray = new THREE.Raycaster(),
     ndc = new THREE.Vector2(),
@@ -1321,6 +1350,10 @@ export const mountToybox = (root: HTMLElement): (() => void) => {
   addEventListener("blur", onBlur);
   root.addEventListener("pointerdown", onDown);
   root.addEventListener("pointerup", onUp);
+  for (const pad of pads) {
+    pad.addEventListener("pointerdown", onPadDown);
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"] as const) pad.addEventListener(type, onPadUp);
+  }
 
   /* ---------- loop ---------- */
   const update = (dt: number) => {
@@ -1460,6 +1493,10 @@ export const mountToybox = (root: HTMLElement): (() => void) => {
     removeEventListener("blur", onBlur);
     root.removeEventListener("pointerdown", onDown);
     root.removeEventListener("pointerup", onUp);
+    for (const pad of pads) {
+      pad.removeEventListener("pointerdown", onPadDown);
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"] as const) pad.removeEventListener(type, onPadUp);
+    }
     for (const b of booms) {
       if (!b.fireGone) {
         b.fireMat.dispose();
