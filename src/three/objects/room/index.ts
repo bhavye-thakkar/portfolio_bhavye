@@ -175,6 +175,7 @@ const tick = () => {
   music.tick();
   orchid.tick();
   hotspots3D.tick();
+  desktops.tickGame();
   const delta = gsap.ticker.deltaRatio(60);
   cvDocument?.tick(delta);
 };

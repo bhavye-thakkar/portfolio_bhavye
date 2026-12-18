@@ -76,6 +76,10 @@ const warmCache = () => {
       .catch(() => {});
   };
 
-  if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 8000 });
-  else setTimeout(run, 3000);
+  // The game first: an offline visit lands on it (public/sw.js, like Chrome's dino), so its chunk has to be in
+  // the cache even for a visitor who never opened /game. Importing it is what puts its files in the list above.
+  const warm = () => void import("../features/game/components/Game.vue").catch(() => undefined).then(run);
+
+  if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 8000 });
+  else setTimeout(warm, 3000);
 };

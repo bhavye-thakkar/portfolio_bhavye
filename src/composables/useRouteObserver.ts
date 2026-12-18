@@ -29,7 +29,7 @@ export const isProjectRoute = (path: string) => {
  * It used to be the detail components' job: each one watched its own id and
  * called `router.replace("/")` when it could not find the slug. Which raced
  * `notFound` and won, so an unknown detail URL silently became the home page -
- * a soft 404, the exact thing NotFound.vue was added to stop. Deciding it here
+ * a soft 404, the exact thing the 404 (the game) is there to stop. Deciding it here
  * means nothing downstream can see an id it cannot render.
  */
 export const projectId = computed(() => {
@@ -149,8 +149,15 @@ export const recentBookId = computed(() => {
  * `/game` is the toybox yard (features/game). It replaces home the way the
  * library does, and the home renderer stops under it: two WebGL scenes
  * drawing at once is what would make it lag.
+ *
+ * It is also the 404 page (owner, 2026-12-18: "the actual 404 page should be
+ * the game"): an unknown address plays the same yard, with a note that says
+ * there is no page there (Game.vue). The host still answers it with a 404 and
+ * useHead still titles it "Page not found", so nothing about it is a soft 404.
+ * And it is where an offline visit lands, like Chrome's dino (public/sw.js).
  */
-export const gameActive = computed(() => /^\/game\/?$/.test(path.value));
+const gamePath = computed(() => /^\/game\/?$/.test(path.value));
+export const gameActive = computed(() => gamePath.value || notFound.value);
 
 export const gameVisible = computed(() => gameActive.value && !isTransitioning.value);
 
@@ -198,7 +205,7 @@ export const isKnownRoute = computed(() => {
   // what keeps that answer in one place. A detail URL with a trailing slash
   // does not match them and lands here as a 404, which is right, `Link`
   // strips trailing slashes, so nothing on the site can produce one.
-  return projectId.value !== null || experienceId.value !== null || objectId.value !== null || libraryActive.value || gameActive.value;
+  return projectId.value !== null || experienceId.value !== null || objectId.value !== null || libraryActive.value || gamePath.value;
 });
 
 export const notFound = computed(() => !isKnownRoute.value);

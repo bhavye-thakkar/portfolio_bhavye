@@ -9,7 +9,9 @@ An interactive 3D portfolio. The whole site is one continuous WebGL scene: a roo
 | `/experience/<slug>` | One company's story, told on the live 3D stage |
 | `/object/<slug>` | An object in the room (the orchid, the Starry Night print) up close |
 | `/library`, `/library/<book>` | The reading shelf, and a book you can leaf through |
-| `/game` | Toybox Drive: a toy car in a yard of 3D letters |
+| `/game` | Toybox Drive: a toy car in a yard of 3D letters; the hero's left monitor plays it, and a click dives in |
+| any unknown address | The 404 is the game: the letters read 404 over NOT FOUND (still a real 404 status) |
+| offline | Like Chrome's dino: after one visit, a page asked for offline lands on the game, the letters read OFFLINE, and Try again goes back |
 
 **The opening** is an entrance, not a loader: the avatar pushes a dark door across the screen (index.html runs it before the app bundle exists, as compositor animations), the room builds behind the door as soon as its files arrive, and the page lands the moment the door's edge leaves the screen (`src/composables/usePreloader.ts`).
 
