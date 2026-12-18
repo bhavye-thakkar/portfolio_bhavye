@@ -30,11 +30,12 @@ const uniforms = {
 /**
  * ─── THE LEFT MONITOR IS PLAYING THE GAME ─────────────────────────────────
  *
- * Owner, 2026-12-18: the left screen should show the game being played, in the
- * site's own colours rather than a loud poster, and say quietly that it is a
- * game; a click dives into it. So the screen is a small game window drawn on a
- * canvas: a "Toybox Drive" title bar with a click-to-play chip, and the toy
- * car lapping the BHAVYE blocks, each letter it brushes hopping and scoring.
+ * Owner, 2026-12-18: the left screen should show the game being played, dark
+ * like the code on the right-hand screen, not a poster; a click dives into it.
+ * So the screen is that editor running the game, drawn on a canvas: a
+ * "Toybox Drive" tab with a run button (Play), line numbers in the gutter, and
+ * the toy car lapping BHAVYE in syntax-coloured blocks, ramming each one it
+ * reaches (a small fireball, a point).
  * It redraws at 30 fps only while the hero is on screen; with reduced motion
  * it is one still frame. The shader samples it over the screen's own UV
  * rectangle in the atlas, and room/hotspots.ts makes the screen clickable.
@@ -48,20 +49,28 @@ let gameTexture: CanvasTexture | null = null;
 const gameLocal = new Box3();
 const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The site's own on-screen voice: the hero's navy role tag with cream type, and the header's orange call to
-// action with ink type (Urbanist 800). On navy the screen reads as a lit display next to the dark code editor,
-// where a beige field read as blank paper against the beige wall.
-const INK = "#2d2a24";
-const CREAM = "#f5efe6";
-const ORANGE = "#ff8400";
-const NAVY = "#1d3577";
-const NAVY_LIT = "#25407f";
-const NAVY_DEEP = "#0d1a45";
+// The game runs inside the same dark editor as the code on the right-hand screen (owner, 2026-12-18: "a
+// gameplay there with something dark like we have in coding"). Colours sampled off desktops.webp: the editor's
+// #35383f, its gutter and line numbers, the side panel's near-black, and the syntax colours, which paint the blocks.
+const BG = "#35383f";
+const GUTTER = "#2e2f34";
+const CHROME = "#1f2023";
+const DIM = "#5b5e66";
+const TEXT = "#c7ccd2";
+const GREEN = "#98c379";
+const SYNTAX = ["#c792ea", "#82aaff", "#98c379", "#e5c07b", "#f07178", "#d19a66"];
+const CAR = "#ff8400";
 const FONT = '"Urbanist", "Segoe UI", sans-serif';
 const NAME = "BHAVYE";
 const LAP = 5.2; // seconds a lap
 const STILL_AT = LAP * 0.8; // the first frame, and the only one with reduced motion: the car on its top pass, in view
-const play = { last: -1, px: NaN, score: 7, hover: 0, bumps: Array.from(NAME, () => -9), puffs: [] as { x: number; y: number; t: number }[] };
+const play = { last: -1, px: NaN, score: 7, hover: 0, bumps: Array.from(NAME, () => -9), booms: [] as { x: number; y: number; t: number; c: string }[] };
+
+/** Darker shade of a hex colour, for a block's side. */
+const shade = (hex: string, k: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgb(${((n >> 16) & 255) * k | 0}, ${((n >> 8) & 255) * k | 0}, ${(n & 255) * k | 0})`;
+};
 
 /** A five-point star, drawn (no glyph). */
 const star = (g: CanvasRenderingContext2D, x: number, y: number, r: number) => {
@@ -80,60 +89,63 @@ const drawGame = (now: number) => {
   if (!g || !gameCanvas) return;
   const W = gameCanvas.width,
     H = gameCanvas.height;
-  // sized for the 150-250 px the screen really covers: title type ~9 % of its height
-  const bar = H * 0.2;
+  // sized for the 150-250 px the screen really covers
+  const bar = H * 0.18;
+  const gut = W * 0.07;
 
-  // the field: navy, lit a little from the middle like a display, a faint cream tile grid
-  const glow = g.createRadialGradient(W * 0.4, H * 0.45, 0, W * 0.4, H * 0.45, W * 0.75);
-  glow.addColorStop(0, NAVY_LIT);
-  glow.addColorStop(1, NAVY);
-  g.fillStyle = glow;
+  // the editor: its background, a gutter of line numbers, faint indent guides as the yard's grid
+  g.fillStyle = BG;
   g.fillRect(0, 0, W, H);
-  g.strokeStyle = "rgba(245, 239, 230, 0.08)";
+  g.fillStyle = GUTTER;
+  g.fillRect(0, bar, gut, H - bar);
+  const line = (H - bar) / 9;
+  g.fillStyle = DIM;
+  g.font = `700 ${line * 0.42}px ${FONT}`;
+  g.textAlign = "right";
+  g.textBaseline = "middle";
+  for (let i = 0; i < 9; i++) g.fillText(String(i + 1), gut - W * 0.015, bar + line * (i + 0.5));
+  g.strokeStyle = "rgba(199, 204, 210, 0.05)";
   g.lineWidth = 1.5;
-  const tile = H / 6;
   g.beginPath();
-  for (let x = tile / 2; x < W; x += tile) g.moveTo(x, bar), g.lineTo(x, H);
-  for (let y = bar + tile / 2; y < H; y += tile) g.moveTo(0, y), g.lineTo(W, y);
+  for (let x = gut + line; x < W; x += line * 1.4) g.moveTo(x, bar), g.lineTo(x, H);
   g.stroke();
 
-  // the name as blocks: cream faces on a deep-navy side; a bumped letter hops and tips
+  // the name as blocks in the syntax colours; a rammed block flies up, spins and lands
   const fs = H * 0.17;
   g.font = `900 ${fs}px ${FONT}`;
   g.textAlign = "center";
-  g.textBaseline = "middle";
-  const gap = fs * 0.12;
+  const gap = fs * 0.14;
   const widths = Array.from(NAME, (ch) => g.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + gap * (NAME.length - 1);
   const cy = H * 0.42;
-  let x = W * 0.06;
+  let x = gut + W * 0.05;
   const cx = x + total / 2;
   const lefts: number[] = [];
   for (let i = 0; i < NAME.length; i++) {
     const w = widths[i]!;
     lefts.push(x + w / 2);
-    const k = Math.min(1, Math.max(0, (now - play.bumps[i]!) / 0.6));
+    const k = Math.min(1, Math.max(0, (now - play.bumps[i]!) / 0.75));
     const hop = k < 1 ? Math.sin(k * Math.PI) : 0;
-    g.fillStyle = "rgba(5, 12, 40, 0.35)";
+    g.fillStyle = "rgba(0, 0, 0, 0.3)";
     g.beginPath();
-    g.ellipse(x + w / 2 + fs * 0.05, cy + fs * 0.44, w * 0.52 * (1 - hop * 0.3), fs * 0.09, 0, 0, Math.PI * 2);
+    g.ellipse(x + w / 2 + fs * 0.05, cy + fs * 0.44, w * 0.52 * (1 - hop * 0.4), fs * 0.09, 0, 0, Math.PI * 2);
     g.fill();
     g.save();
-    g.translate(x + w / 2, cy - hop * fs * 0.45);
-    g.rotate(hop * (i % 2 ? 0.3 : -0.3));
-    g.fillStyle = NAVY_DEEP;
+    g.translate(x + w / 2, cy - hop * fs * 0.7);
+    g.rotate(k < 1 ? k * Math.PI * 2 * (i % 2 ? 1 : -1) : 0);
+    g.fillStyle = shade(SYNTAX[i]!, 0.45);
     for (let d = 6; d > 0; d--) g.fillText(NAME[i]!, d * 0.8, d * 1.2);
-    g.fillStyle = CREAM;
+    g.fillStyle = SYNTAX[i]!;
     g.fillText(NAME[i]!, 0, 0);
     g.restore();
     x += w + gap;
   }
 
-  // the car laps the name; its top pass skims the letters, and each one it brushes hops and scores
+  // the car laps the name; on its top pass it rams each block it reaches
   const u = H * 0.036;
-  const rx = total / 2 + W * 0.075,
+  const rx = total / 2 + W * 0.07,
     lcy = H * 0.6,
-    ry = lcy - (cy - fs * 0.4 - u * 1.6);
+    ry = lcy - (cy - fs * 0.25);
   const th = ((now / LAP) % 1) * Math.PI * 2;
   const px = cx + Math.cos(th) * rx,
     py = lcy + Math.sin(th) * ry;
@@ -142,81 +154,98 @@ const drawGame = (now: number) => {
       if ((play.px - lx) * (px - lx) > 0) return;
       play.bumps[i] = now;
       play.score++;
-      play.puffs.push({ x: lx, y: cy, t: now });
+      play.booms.push({ x: lx, y: cy - fs * 0.1, t: now, c: SYNTAX[i]! });
     });
   }
   play.px = px;
+
+  // the bang: a little fireball, then smoke, and the point scored
+  play.booms = play.booms.filter((b) => now - b.t < 0.9);
+  for (const b of play.booms) {
+    const k = (now - b.t) / 0.9;
+    const r = fs * (0.25 + k * 0.45);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + b.t;
+      const bx = b.x + Math.cos(a) * r * 0.6,
+        by = b.y + Math.sin(a) * r * 0.45 - k * fs * 0.3;
+      g.fillStyle = k < 0.35 ? (i % 2 ? "#ffd27a" : "#ff9a3c") : `rgba(120, 124, 132, ${0.5 * (1 - k)})`;
+      g.beginPath();
+      g.arc(bx, by, fs * (0.16 - k * 0.08), 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = `rgba(152, 195, 121, ${1 - k})`;
+    g.font = `800 ${H * 0.09}px ${FONT}`;
+    g.fillText("+1", b.x, b.y - fs * 0.75 - k * fs * 0.5);
+  }
+
   g.save();
   g.translate(px, py);
   g.rotate(Math.atan2(Math.cos(th) * ry, -Math.sin(th) * rx));
-  g.fillStyle = "rgba(5, 12, 40, 0.4)";
+  g.fillStyle = "rgba(0, 0, 0, 0.35)";
   g.beginPath();
   g.roundRect(-2.6 * u + u * 0.2, -1.5 * u + u * 0.35, 5.2 * u, 3 * u, u);
   g.fill();
-  g.fillStyle = INK;
+  g.fillStyle = CHROME;
   for (const [wx, wy] of [[-1.5, -1.45], [1.5, -1.45], [-1.5, 1.45], [1.5, 1.45]] as const) g.fillRect(wx * u - 0.6 * u, wy * u - 0.32 * u, 1.2 * u, 0.64 * u);
-  g.fillStyle = ORANGE;
+  g.fillStyle = CAR;
   g.beginPath();
   g.roundRect(-2.5 * u, -1.35 * u, 5 * u, 2.7 * u, u * 0.8);
   g.fill();
-  g.fillStyle = CREAM;
+  g.fillStyle = TEXT;
   g.beginPath();
   g.roundRect(-1.2 * u, -1 * u, 2.1 * u, 2 * u, u * 0.5);
   g.fill();
   g.restore();
 
-  // dust where a letter was hit, and the point it scored
-  play.puffs = play.puffs.filter((p) => now - p.t < 0.8);
-  for (const p of play.puffs) {
-    const k = (now - p.t) / 0.8;
-    g.fillStyle = `rgba(245, 239, 230, ${0.35 * (1 - k)})`;
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      g.beginPath();
-      g.arc(p.x + Math.cos(a) * fs * 0.5 * k, p.y + fs * 0.3 + Math.sin(a) * fs * 0.2 * k, fs * 0.08 * (1 - k * 0.5), 0, Math.PI * 2);
-      g.fill();
-    }
-    g.fillStyle = `rgba(255, 132, 0, ${1 - k})`;
-    g.font = `800 ${H * 0.09}px ${FONT}`;
-    g.fillText("+1", p.x, p.y - fs * 0.62 - k * fs * 0.5);
-  }
-
-  // the score, on the field's top right
-  g.fillStyle = CREAM;
+  // the score, top right of the yard
+  g.fillStyle = TEXT;
   g.font = `800 ${H * 0.085}px ${FONT}`;
   g.textAlign = "right";
   const score = String(play.score).padStart(2, "0");
-  g.fillText(score, W - bar * 0.35, bar + H * 0.085);
-  star(g, W - bar * 0.35 - g.measureText(score).width - H * 0.05, bar + H * 0.082, H * 0.03);
+  g.fillText(score, W - bar * 0.35, bar + H * 0.08);
+  g.fillStyle = "#e5c07b";
+  star(g, W - bar * 0.35 - g.measureText(score).width - H * 0.05, bar + H * 0.077, H * 0.03);
 
-  // the window it runs in: a cream title bar that names the game, and the way in, styled like the site's call to action
-  g.fillStyle = CREAM;
+  // the editor's tab bar: the game's tab, and a run button that is the way in
+  g.fillStyle = CHROME;
   g.fillRect(0, 0, W, bar);
-  g.textAlign = "left";
-  g.fillStyle = INK;
-  g.font = `800 ${bar * 0.48}px ${FONT}`;
-  g.fillText("Toybox Drive", bar * 0.4, bar / 2 + 1);
-  const label = "Play";
   g.font = `800 ${bar * 0.44}px ${FONT}`;
+  g.textAlign = "left";
+  const title = "Toybox Drive";
+  const tabW = g.measureText(title).width + bar * 0.9;
+  g.fillStyle = BG;
+  g.fillRect(0, bar * 0.14, tabW, bar * 0.86);
+  g.fillStyle = "#c792ea";
+  g.fillRect(0, bar * 0.14, tabW, bar * 0.06);
+  g.fillStyle = TEXT;
+  g.fillText(title, bar * 0.45, bar * 0.6);
+  const label = "Play";
   const lw = g.measureText(label).width;
-  const ch = bar * 0.68,
-    tri = ch * 0.3,
-    cw = ch * 0.5 + tri + ch * 0.22 + lw + ch * 0.5,
+  const ch = bar * 0.64,
+    tri = ch * 0.32,
+    cw = ch * 0.45 + tri + ch * 0.22 + lw + ch * 0.45,
     chx = W - cw - bar * 0.25,
     chy = (bar - ch) / 2;
   const lit = play.hover > 0.5;
-  g.fillStyle = lit ? INK : ORANGE;
   g.beginPath();
-  g.roundRect(chx, chy, cw, ch, ch / 2);
-  g.fill();
-  g.fillStyle = lit ? ORANGE : INK;
-  const tx = chx + ch * 0.5;
+  g.roundRect(chx, chy, cw, ch, ch * 0.25);
+  if (lit) {
+    g.fillStyle = GREEN;
+    g.fill();
+  } else {
+    g.strokeStyle = "rgba(152, 195, 121, 0.55)";
+    g.lineWidth = 2;
+    g.stroke();
+  }
+  g.fillStyle = lit ? CHROME : GREEN;
+  const tx = chx + ch * 0.45;
   g.beginPath();
   g.moveTo(tx, bar / 2 - tri * 0.6);
   g.lineTo(tx + tri, bar / 2);
   g.lineTo(tx, bar / 2 + tri * 0.6);
   g.closePath();
   g.fill();
+  g.fillStyle = lit ? CHROME : TEXT;
   g.fillText(label, tx + tri + ch * 0.22, bar / 2 + 1);
 };
 
