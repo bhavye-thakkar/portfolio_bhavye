@@ -521,8 +521,11 @@ export const mountToybox = (root: HTMLElement): (() => void) => {
     // No WebGL: the red field and the copy still stand on their own.
     return () => {};
   }
-  renderer.setPixelRatio(webglSoftware ? 1 : Math.min(devicePixelRatio || 1, 1.5));
-  renderer.shadowMap.enabled = true;
+  // A software rasteriser (no usable GPU) pays CPU time for every fragment: there the yard draws at 0.6 of
+  // the canvas's pixels (the browser scales it up) and without the 2048 px shadow pass. Measured on
+  // SwiftShader, 2026-12-18: 5 fps at 1440x900 and 13 on a phone before; see `webglSoftware`.
+  renderer.setPixelRatio(webglSoftware ? 0.6 : Math.min(devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled = !webglSoftware;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const canvas = renderer.domElement;

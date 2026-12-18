@@ -5,6 +5,23 @@ Search Console change can be traced to a cause (owner's checklist: "note down
 what you changed and when"). Dates are commit dates; the hash is the commit.
 Newest first. Entries before 2026-12-06 were written from the git history.
 
+## 2026-12-18
+
+- /project/monday: both clips re-made to explain themselves, with a caption on
+  every beat: a 37-second tour of the whole app (the file drop, Home's
+  Verified tasks, Ctrl+Space from any app, a watched Claude Code session,
+  SAFE / ASK / BLOCK, AI limits) and the 20-second file-drop clip, each
+  landscape on desktop with a vertical cut for phones, both looping without a
+  seam. New alt texts describe them; the photo captions now say what each
+  picture shows. New card art and share image (`/meta/monday.jpg`).
+- llms.txt: the Monday file-drop answer points at the captioned clip and tour.
+- The home page's empty project slot is now "Start a project with me" (an
+  email link); the reserved project-03…05 placeholders were removed (they had
+  no routes or sitemap entries).
+- The opening walk is an entrance, not a loader (the page shows as the door
+  clears, the room builds behind it): first content no longer waits on the
+  3D room's files.
+
 ## 2026-12-12
 
 - /project/monday: a "Drop a file on the notch" section (what Monday offers

@@ -45,7 +45,8 @@ stated on the site; the link says where.
   the facts, Send by email, Open and Continue in chat; code gets Review the
   code and Explain it; a picture gets What's in it?. The answer appears inside
   the notch, and a dropped program or script is only ever read, never run. A
-  20-second reel of it is on the Monday page.
+  captioned 20-second clip of it, and a captioned tour of the whole app, are on
+  the Monday page.
 - Where is he based? Ahmedabad, Gujarat, India.
 - What else is on his website? A 3D room built in Three.js, the story of each
   job, his projects, a library of 30 books (from White Nights by Fyodor

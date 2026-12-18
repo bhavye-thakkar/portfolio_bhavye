@@ -1,6 +1,19 @@
 # Bhavye Thakkar — Portfolio
 
-An interactive 3D portfolio. The whole site is one continuous WebGL scene: a room you scroll into, an x-ray figure that assembles out of it, an office bay that builds itself around him for the Experience chapters, and a goodbye at the end. There are no page loads between them — the camera moves and the scene changes under it.
+An interactive 3D portfolio. The whole site is one continuous WebGL scene: a room you scroll into, an x-ray figure that assembles out of it, an office bay that builds itself around him for the Experience chapters, and a contact scene at the end. There are no page loads between them — the camera moves and the scene changes under it.
+
+| Route | What it is |
+| ----- | ---------- |
+| `/` | The scroll story: hero room → About → Experience → Projects → Contact |
+| `/project/<slug>` | A case study (Garba Circle, Monday) |
+| `/experience/<slug>` | One company's story, told on the live 3D stage |
+| `/object/<slug>` | An object in the room (the orchid, the Starry Night print) up close |
+| `/library`, `/library/<book>` | The reading shelf, and a book you can leaf through |
+| `/game` | Toybox Drive: a toy car in a yard of 3D letters |
+
+**The opening** is an entrance, not a loader: the avatar pushes a dark door across the screen (index.html runs it before the app bundle exists, as compositor animations), the room builds behind the door as soon as its files arrive, and the page lands the moment the door's edge leaves the screen (`src/composables/usePreloader.ts`).
+
+**Without a GPU** it still works. A software WebGL context (SwiftShader, Microsoft Basic Render Driver, llvmpipe) runs in CPU mode: pixel ratio 1, no MSAA, no stars, and the scene boots after the opening instead of under it (`src/three/core/webgl.ts`). With no WebGL at all, or a scene that fails, the hero plays a looping video of the desk scene and a notice explains why (`Home.vue`, `NoWebgl.vue`); every page works as HTML.
 
 Built with **Vue 3**, **TypeScript** and **Vite**. Motion via **GSAP** + **Lenis**, 3D via **three.js**, audio via **Howler**. GLSL is compiled through `vite-plugin-glsl`.
 
@@ -28,7 +41,7 @@ The third-party assets keep their own terms: the artwork in the room's wall fram
 | Command             | What it does                                     |
 | ------------------- | ------------------------------------------------ |
 | `npm install`       | Install dependencies                             |
-| `npm run dev`       | Dev server (port 3000, or 5199 via `.claude/launch.json`) |
+| `npm run dev`       | Dev server (Vite's default port, or 5199 via `.claude/launch.json`) |
 | `npm run typecheck` | `vue-tsc -b`, no emit                            |
 | `npm run build`     | Typecheck, production bundle into `dist/`, then the SEO check |
 | `node scripts/seo-check.mjs [origin]` | Checks every page of `dist/`, or of the live site |
@@ -47,7 +60,8 @@ CI runs typecheck → build → SEO check on every push and PR (`.github/workflo
 | Name, role, bio, skills, certificates, links, hackathons | `src/content/profile.ts` |
 | Experience chapters (companies, story beats) | `src/content/experience.ts` |
 | Projects — copy, media, tags | `src/content/projects/en/<slug>.ts` |
-| Projects — the grid | `src/content/projects/previews/en.ts` |
+| Projects — the grid (a new project also needs its slug in `projects/index.ts`) | `src/content/projects/previews/en.ts` |
+| The library's books | `src/content/library.ts` |
 | Social icon row | `src/content/social.ts` |
 | UI strings | `src/i18n/messages/namespaces/common/en.json` |
 
@@ -57,17 +71,23 @@ CI runs typecheck → build → SEO check on every push and PR (`.github/workflo
 
 ```
 src/three/
-  core/          renderer, camera, scene, render target
+  core/            renderer, camera, scene, render target, WebGL/CPU detection
   objects/
-    avatar/      the figure: face, spectacles, watch, hologram, walk clip
-    room/        the hero room (baked atlas, no lights)
-    workstation/ the Experience office — desk, monitors, plant
-    lab/         the About pod
-    contact/     the goodbye
-  shaders/       GLSL, imported directly by the modules that use them
+    avatar/        the figure: face, spectacles, watch, hologram, gait (the authored walk)
+    room/          the hero room (baked atlas, no lights)
+    workstation/   the Experience office — desk, monitors, plant
+    lab/           the About pod
+    contact/       the contact scene
+    cv-document.ts the CV sheet on both desks
+    grid-floor/, dark-plane/, digital-numbers/
+  shaders/         GLSL, imported directly by the modules that use them
 ```
 
-`src/animations/` drives all of it: `waypoints-data.ts` holds every camera framing, `scenes.ts` holds the weights that blend between them, and `transitions/*.ts` wire those to scroll.
+`src/animations/` drives all of it: `waypoints-data.ts` holds every camera framing, `scenes.ts` holds the weights that blend between them, and `transitions/*.ts` wire those to scroll. Every per-frame update runs on the GSAP ticker and the renderer draws last, after all of them (`core/renderer.ts`), so a frame never mixes two scroll positions.
+
+### Project media
+
+`src/features/projects/components/Media.vue` plays a clip only while it is on screen and downloads the page's pictures and clips one at a time, in page order. `mobileSrc`/`mobilePoster` give phones a 9:16 cut (landscape stays on desktop); `captioned` keeps the scroll drift small for clips with text near their edges. Monday's clips are rendered from a composition of Monday's real UI (its source is outside this repo, see the comment in `content/projects/en/monday.ts`).
 
 ### SEO / discoverability
 

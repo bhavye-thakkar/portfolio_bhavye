@@ -5,12 +5,8 @@ import type { ProjectPreview } from "../../types";
 
 /**
  * The Projects grid, in order: two written-up projects, each with its own key
- * art and case study.
- *
- * Two rows only, on the owner's instruction (2026-09-10). Monday took slot 2 on
- * 2026-10-29. Slots 3 to 5 are reserved placeholders, commented out here and in
- * `../index.ts`; restoring one means uncommenting it in BOTH files and importing
- * `placeholderPreview` from "../placeholder" again.
+ * art and case study, then PreviewCard.vue's "Start a project with me" card.
+ * A new project is a file in `../en/`, a row here and its slug in `../index.ts`.
  */
 export default [
   {
@@ -33,7 +29,4 @@ export default [
     summary:
       "Monday, a local-first AI assistant for Windows that works the PC from a notch at the top of the screen. Built with Python, Qt, FastAPI and SQLite. MIT-licensed.",
   },
-  // placeholderPreview(3),
-  // placeholderPreview(4),
-  // placeholderPreview(5),
 ] satisfies ProjectPreview[];

@@ -1,9 +1,11 @@
-import promoVideo from "../../../assets/projects/monday/promo.mp4";
-import promoPoster from "../../../assets/projects/monday/promo.webp";
-import promoVertical from "../../../assets/projects/monday/promo-vertical.mp4";
-import promoVerticalPoster from "../../../assets/projects/monday/promo-vertical.webp";
-import notchDrop from "../../../assets/projects/monday/notch-drop.mp4";
-import notchDropPoster from "../../../assets/projects/monday/notch-drop.webp";
+import tourVideo from "../../../assets/projects/monday/tour.mp4";
+import tourPoster from "../../../assets/projects/monday/tour.webp";
+import tourVertical from "../../../assets/projects/monday/tour-vertical.mp4";
+import tourVerticalPoster from "../../../assets/projects/monday/tour-vertical.webp";
+import dropVideo from "../../../assets/projects/monday/drop.mp4";
+import dropPoster from "../../../assets/projects/monday/drop.webp";
+import dropVertical from "../../../assets/projects/monday/drop-vertical.mp4";
+import dropVerticalPoster from "../../../assets/projects/monday/drop-vertical.webp";
 import architecture from "../../../assets/projects/monday/architecture.webp";
 import limitsAgent from "../../../assets/projects/monday/limits-agent.webp";
 import workspace from "../../../assets/projects/monday/workspace.webp";
@@ -22,14 +24,21 @@ import type { ProjectContent } from "../../types";
  * only) is not mentioned. Every claim was checked against Monday's own records
  * and code (E:\monday\app, 2026-10-29/30). Re-check before adding one.
  *
- * Every picture is a real off-screen render of Monday's Qt code; the promo's
- * source lives in E:\qa-shots\monday-promo (comp/promo2.html), and phones get
- * its vertical cut (Media.vue `mobileSrc`). The file-drop reel (2026-12-12) is
- * E:\monday\brag-output\brag.mp4, silent here (page clips autoplay muted); its
- * notch frames are Monday's real Qt notch, recorded off screen, and the drop
- * section's wording is checked against app/core/notch.py (ACTIONS,
- * KIND_ACTIONS, RUNS). Left out on purpose: the chat
- * screens (the owner's own messages) and the "*_high" AI-limits renders.
+ * Every picture is a real off-screen render of Monday's Qt code. THE TWO CLIPS
+ * (2026-12-18, owner: "all the videos should explain the things", landscape on
+ * desktop, the vertical cut on phones only, both loop) are one composition,
+ * E:\monday\brag-output-2026-12-18-221736\composition\monday.html
+ * (?cut=tour|drop & f=landscape|vertical, rendered by work/render.mjs, shipped
+ * re-encoded at CRF 27): Monday's real Qt notch recorded off screen
+ * (E:\monday\brag-output\work\anim) and the stills below, with a caption on
+ * every beat. The tour explains the whole app and never shows the old
+ * eyes-only pill; from frame 260 the real notch toolbar shows an eye-with-slash
+ * button, which the composition covers with the same slot's chat button from
+ * frame 250 (owner: "remove that eye one"). Each clip's last frame dissolves
+ * into its first, so the page's `loop` has no seam. The drop section's wording
+ * is checked against app/core/notch.py (ACTIONS, KIND_ACTIONS, RUNS). The card
+ * art and share image are composition/cover.html. Left out on purpose: the
+ * chat screens (the owner's own messages) and the "*_high" AI-limits renders.
  *
  * THE DOWNLOAD is Monday's published 0.3.5 package, byte for byte the file in
  * E:\monday\releases (its signed manifest checked), served from
@@ -57,13 +66,13 @@ export default {
       type: "media",
       props: {
         type: "video",
-        src: promoVideo,
-        poster: promoPoster,
-        mobileSrc: promoVertical,
-        mobilePoster: promoVerticalPoster,
-        alt: "Monday on a desktop: its notch starts and docks, opens into Home with Ctrl+Alt+M, replays a verified Notepad task, opens a Claude Code session from its tile, reads AI limits and shows its three looks",
+        src: tourVideo,
+        poster: tourPoster,
+        mobileSrc: tourVertical,
+        mobilePoster: tourVerticalPoster,
+        captioned: true,
+        alt: "A captioned tour of Monday: its notch at the top of a Windows desktop says Good morning; a PDF dragged up to it is copied in and summarized inside the notch; then its Home window with tasks marked Verified, talking to it from any app with Ctrl+Space, a Claude Code session it watches, the rule that sorts every step into SAFE, ASK or BLOCK, and its AI limits page with N/A where there is no number",
         caption: "A tour of Monday",
-        focus: 50,
       },
     },
     {
@@ -79,7 +88,7 @@ export default {
         type: "image",
         src: architecture,
         alt: "Monday's architecture: the desktop app talks to Monday Core on the same PC; a request passes a guard, Jev and Monday's rules, a plan, a SAFE, ASK or BLOCK ruling for each step, the work itself, a check and a receipt, then an event stream back to the window; the work is done by computer control, Monday's own Chrome, a terminal, Office, Hermes Agent, coding agents and Ollama; records live in one database and an Obsidian vault",
-        caption: "How a request moves",
+        caption: "How a request moves: rules, plan, ruling, work, proof",
         focus: 50,
       },
     },
@@ -117,10 +126,12 @@ export default {
       type: "media",
       props: {
         type: "video",
-        src: notchDrop,
-        poster: notchDropPoster,
-        portrait: true,
-        alt: "Monday's notch at the top of a Windows desktop says Good morning; a file called project-brief.pdf is dragged up into its drop zone, which turns green, is copied in with the pet riding the progress bar, and Summarize is picked from six actions; the summary appears inside the notch",
+        src: dropVideo,
+        poster: dropPoster,
+        mobileSrc: dropVertical,
+        mobilePoster: dropVerticalPoster,
+        captioned: true,
+        alt: "A captioned clip: Monday's notch at the top of a Windows desktop; a file called project-brief.pdf is dragged up into its drop zone, which turns green, is copied in with the pet riding the progress bar, and Summarize is picked from six actions; the summary streams into the notch",
         caption: "Drop a file, get a summary",
       },
     },
@@ -130,7 +141,7 @@ export default {
         type: "image",
         src: workspace,
         alt: "Monday's window on its Home page: push-to-talk settings and a history of Notepad tasks marked Verified",
-        caption: "Verified, not assumed",
+        caption: "Home: each task marked Verified once checked",
         focus: 30,
       },
     },
@@ -140,7 +151,7 @@ export default {
         type: "image",
         src: limitsAgent,
         alt: "Left, the AI limits page with live readings for Codex, OpenRouter and Ollama and No usage source where there is no number; right, a Claude Code session followed from the notch, with its live changes",
-        caption: "N/A when there is no number",
+        caption: "Live AI limits, and a coding agent watched step by step",
         focus: 10,
       },
     },
@@ -165,7 +176,7 @@ export default {
         type: "image",
         src: looks,
         alt: "The notch's three looks: Classic and Floating island open, the closed bars of all three, and an update notice in the notch",
-        caption: "Three looks for the notch",
+        caption: "The notch in its three looks, open and closed",
         focus: 20,
       },
     },

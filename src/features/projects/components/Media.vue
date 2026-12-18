@@ -32,6 +32,12 @@ export interface Props {
   mobilePoster?: string;
   /** The clip itself is 9:16 (a reel): the tile is tall at every width, not only on phones. */
   portrait?: boolean;
+  /**
+   * The clip explains itself with text near its edges (Monday's tour and file-drop
+   * reel, 2026-12-18): the scroll drift stays as small as a tall cut's, so the
+   * 1.12 zoom never crops a caption or the notch at the top.
+   */
+  captioned?: boolean;
   index: number;
 }
 
@@ -153,9 +159,10 @@ useScrollMotion(wrapperRef, (wrapper) => {
       scrollTrigger: { trigger: wrapper, start: "top bottom", end: "top 42%", scrub: true },
     },
   );
-  // A tall cut keeps its caption band near the top edge: a lighter drift, so the band stays in frame.
-  const drift = tall ? 2 : 5;
-  const zoom = tall ? 1.04 : 1.12;
+  // A tall cut, or a clip with its own captions, keeps text near its edges: a lighter drift, so it stays in frame.
+  const gentle = tall || props.captioned;
+  const drift = gentle ? 2 : 5;
+  const zoom = gentle ? 1.04 : 1.12;
   gsap.fromTo(
     media,
     { yPercent: drift, scale: zoom },
