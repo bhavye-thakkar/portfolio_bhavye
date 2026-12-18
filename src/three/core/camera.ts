@@ -59,6 +59,34 @@ const updateParallax = (object: Object3D) => {
   object.position.y += clamp(damp(object.position.y, parallaxY, PARALLAX_SPEED * 0.1, delta) - object.position.y, -0.05, 0.05);
 };
 
+/**
+ * ── HE STANDS CLEAR OF THE CONTACT TEXT ───────────────────────────────────
+ *
+ * Contact frames him in the middle of the screen, and in a landscape window
+ * just under the md breakpoint the text column (7 of 12 columns there) runs
+ * across the middle too: at 734x674 his head sat on "I read every message..."
+ * (owner, 2026-12-18). The camera slides left until his left edge clears the
+ * column's right edge, which moves him right on screen; at wider screens the
+ * column is already clear and the slide is 0.
+ *
+ * His half-width on screen is 0.122 of the canvas height at this framing,
+ * measured off his projected vertices at five landscape sizes. Re-measured
+ * after a resize; null means stale.
+ */
+const CONTACT_HALF_WIDTH = 0.122;
+let contactSlide: number | null = null;
+const contactFocusPoint = new Vector3();
+
+const measureContactSlide = () => {
+  const column = document.querySelector(".contact-content");
+  if (!sizes.isLandscape || !column || !threeSizes.height) return 0;
+  const { width, height } = threeSizes;
+  const slidePx = Math.max(0, column.getBoundingClientRect().right + 24 - (width / 2 - CONTACT_HALF_WIDTH * height));
+  // world units per pixel at his depth
+  const depth = contactPosition.landscape.distanceTo(new Vector3(0, -13, 0));
+  return (slidePx * 2 * depth * Math.tan((instance.fov * Math.PI) / 360)) / height;
+};
+
 const calculateContactTransform = () => {
   const isLandscape = sizes.isLandscape;
   const breakpoint = isLandscape ? "landscape" : "portrait";
@@ -67,7 +95,9 @@ const calculateContactTransform = () => {
   const inProgress = 1 - sceneWeightsInOut.contact.in;
   const outProgress = sceneWeightsInOut.contact.out;
 
+  contactSlide ??= measureContactSlide();
   instance.position.copy(contactPosition[breakpoint]);
+  instance.position.x -= contactSlide;
   //instance.position.y += inProgress * (isMd ? 4 : 6);
   //instance.position.y -= outProgress * (isMd ? 4 : 6);
   if (isLandscape && isMd) {
@@ -75,7 +105,7 @@ const calculateContactTransform = () => {
     instance.position.y -= outProgress * 4;
   }
 
-  instance.lookAt(contactFocus[breakpoint]);
+  instance.lookAt(contactFocusPoint.copy(contactFocus[breakpoint]).setX(-contactSlide));
 };
 
 const tick = () => {
@@ -112,6 +142,7 @@ const tick = () => {
 const resize = () => {
   instance.aspect = threeSizes.width / threeSizes.height;
   instance.updateProjectionMatrix();
+  contactSlide = null;
 };
 
 const project = (point: Vector3): { x: number; y: number } => {

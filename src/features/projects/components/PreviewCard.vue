@@ -118,13 +118,18 @@ onUnmounted(() => {
     data-hoversound="hover"
     external
     :href="social[0].url"
+    :aria-label="t('start-a-new-project-label')"
   >
+    <!-- The empty slot is an invitation, not a placeholder: owner, 2026-12-18,
+         "they should know they can start a project with me". It opens an email. -->
     <div class="preview-card-top preview-card-top-empty">
       <Plus class="preview-card-top-empty-icon" />
+      <span class="preview-card-top-empty-label">{{ t("your-project-here") }}</span>
     </div>
     <div class="preview-card-content">
       <div class="preview-card-copys">
         <h3 class="preview-card-title">{{ t("start-a-new-project") }}</h3>
+        <p class="preview-card-description">{{ t("start-a-new-project-description") }}</p>
       </div>
     </div>
   </Link>
@@ -258,14 +263,25 @@ onUnmounted(() => {
       border-radius: var(--radius-lg);
       background-color: var(--color-grayscale-400);
       display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
       align-items: center;
       justify-content: center;
+      transition: border-color 0.2s ease-out;
 
       &-icon {
         width: var(--icon-size-lg);
         color: var(--color-text-300);
         --icon-color: var(--color-text-300);
         --stroke-width: 4px;
+        transition: transform 0.35s var(--ease-out-quint);
+        transform: rotate(calc(var(--hover) * 90deg));
+      }
+
+      &-label {
+        font-size: var(--font-size-md);
+        font-weight: 600;
+        color: var(--color-text-300);
       }
     }
   }
