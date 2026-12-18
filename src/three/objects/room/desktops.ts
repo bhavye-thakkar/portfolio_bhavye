@@ -48,44 +48,65 @@ let gameTexture: CanvasTexture | null = null;
 const gameLocal = new Box3();
 const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// The site's own on-screen voice: the hero's navy role tag with cream type, and the header's orange call to
+// action with ink type (Urbanist 800). On navy the screen reads as a lit display next to the dark code editor,
+// where a beige field read as blank paper against the beige wall.
 const INK = "#2d2a24";
-const FLOOR = "#f5efe6";
-const BLUE = "#234ba2";
-const FACE = "#fffdf9";
-const SIDE = "#c9b08a";
+const CREAM = "#f5efe6";
+const ORANGE = "#ff8400";
+const NAVY = "#1d3577";
+const NAVY_LIT = "#25407f";
+const NAVY_DEEP = "#0d1a45";
 const FONT = '"Urbanist", "Segoe UI", sans-serif';
 const NAME = "BHAVYE";
 const LAP = 5.2; // seconds a lap
+const STILL_AT = LAP * 0.8; // the first frame, and the only one with reduced motion: the car on its top pass, in view
 const play = { last: -1, px: NaN, score: 7, hover: 0, bumps: Array.from(NAME, () => -9), puffs: [] as { x: number; y: number; t: number }[] };
+
+/** A five-point star, drawn (no glyph). */
+const star = (g: CanvasRenderingContext2D, x: number, y: number, r: number) => {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const k = i % 2 ? r * 0.45 : r;
+    g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k);
+  }
+  g.closePath();
+  g.fill();
+};
 
 const drawGame = (now: number) => {
   const g = gameCanvas?.getContext("2d");
   if (!g || !gameCanvas) return;
   const W = gameCanvas.width,
     H = gameCanvas.height;
-  const bar = H * 0.16;
+  // sized for the 150-250 px the screen really covers: title type ~9 % of its height
+  const bar = H * 0.2;
 
-  // the yard floor, the site's beige with a faint tile grid
-  g.fillStyle = FLOOR;
+  // the field: navy, lit a little from the middle like a display, a faint cream tile grid
+  const glow = g.createRadialGradient(W * 0.4, H * 0.45, 0, W * 0.4, H * 0.45, W * 0.75);
+  glow.addColorStop(0, NAVY_LIT);
+  glow.addColorStop(1, NAVY);
+  g.fillStyle = glow;
   g.fillRect(0, 0, W, H);
-  g.strokeStyle = "rgba(45, 42, 36, 0.07)";
-  g.lineWidth = 1;
-  const tile = H / 7;
+  g.strokeStyle = "rgba(245, 239, 230, 0.08)";
+  g.lineWidth = 1.5;
+  const tile = H / 6;
   g.beginPath();
   for (let x = tile / 2; x < W; x += tile) g.moveTo(x, bar), g.lineTo(x, H);
   for (let y = bar + tile / 2; y < H; y += tile) g.moveTo(0, y), g.lineTo(W, y);
   g.stroke();
 
-  // the name, as blocks: an extruded side, a light face; a bumped letter hops and tips
-  const fs = H * 0.15;
+  // the name as blocks: cream faces on a deep-navy side; a bumped letter hops and tips
+  const fs = H * 0.17;
   g.font = `900 ${fs}px ${FONT}`;
   g.textAlign = "center";
   g.textBaseline = "middle";
   const gap = fs * 0.12;
   const widths = Array.from(NAME, (ch) => g.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + gap * (NAME.length - 1);
-  const cy = H * 0.37;
-  let x = W * 0.07;
+  const cy = H * 0.42;
+  let x = W * 0.06;
   const cx = x + total / 2;
   const lefts: number[] = [];
   for (let i = 0; i < NAME.length; i++) {
@@ -93,27 +114,25 @@ const drawGame = (now: number) => {
     lefts.push(x + w / 2);
     const k = Math.min(1, Math.max(0, (now - play.bumps[i]!) / 0.6));
     const hop = k < 1 ? Math.sin(k * Math.PI) : 0;
-    g.fillStyle = "rgba(45, 42, 36, 0.12)";
+    g.fillStyle = "rgba(5, 12, 40, 0.35)";
     g.beginPath();
-    g.ellipse(x + w / 2 + 2, cy + fs * 0.42, w * 0.5 * (1 - hop * 0.3), fs * 0.08, 0, 0, Math.PI * 2);
+    g.ellipse(x + w / 2 + fs * 0.05, cy + fs * 0.44, w * 0.52 * (1 - hop * 0.3), fs * 0.09, 0, 0, Math.PI * 2);
     g.fill();
     g.save();
     g.translate(x + w / 2, cy - hop * fs * 0.45);
     g.rotate(hop * (i % 2 ? 0.3 : -0.3));
-    for (let d = 5; d > 0; d--) {
-      g.fillStyle = SIDE;
-      g.fillText(NAME[i]!, d * 0.7, d * 1.1);
-    }
-    g.fillStyle = FACE;
+    g.fillStyle = NAVY_DEEP;
+    for (let d = 6; d > 0; d--) g.fillText(NAME[i]!, d * 0.8, d * 1.2);
+    g.fillStyle = CREAM;
     g.fillText(NAME[i]!, 0, 0);
     g.restore();
     x += w + gap;
   }
 
   // the car laps the name; its top pass skims the letters, and each one it brushes hops and scores
-  const u = H * 0.032;
+  const u = H * 0.036;
   const rx = total / 2 + W * 0.075,
-    lcy = H * 0.58,
+    lcy = H * 0.6,
     ry = lcy - (cy - fs * 0.4 - u * 1.6);
   const th = ((now / LAP) % 1) * Math.PI * 2;
   const px = cx + Math.cos(th) * rx,
@@ -130,17 +149,17 @@ const drawGame = (now: number) => {
   g.save();
   g.translate(px, py);
   g.rotate(Math.atan2(Math.cos(th) * ry, -Math.sin(th) * rx));
-  g.fillStyle = "rgba(45, 42, 36, 0.16)";
+  g.fillStyle = "rgba(5, 12, 40, 0.4)";
   g.beginPath();
-  g.roundRect(-2.6 * u + 2, -1.5 * u + 3, 5.2 * u, 3 * u, u);
+  g.roundRect(-2.6 * u + u * 0.2, -1.5 * u + u * 0.35, 5.2 * u, 3 * u, u);
   g.fill();
   g.fillStyle = INK;
   for (const [wx, wy] of [[-1.5, -1.45], [1.5, -1.45], [-1.5, 1.45], [1.5, 1.45]] as const) g.fillRect(wx * u - 0.6 * u, wy * u - 0.32 * u, 1.2 * u, 0.64 * u);
-  g.fillStyle = "#f2a33a";
+  g.fillStyle = ORANGE;
   g.beginPath();
   g.roundRect(-2.5 * u, -1.35 * u, 5 * u, 2.7 * u, u * 0.8);
   g.fill();
-  g.fillStyle = "#fff3e4";
+  g.fillStyle = CREAM;
   g.beginPath();
   g.roundRect(-1.2 * u, -1 * u, 2.1 * u, 2 * u, u * 0.5);
   g.fill();
@@ -150,58 +169,55 @@ const drawGame = (now: number) => {
   play.puffs = play.puffs.filter((p) => now - p.t < 0.8);
   for (const p of play.puffs) {
     const k = (now - p.t) / 0.8;
-    g.fillStyle = `rgba(45, 42, 36, ${0.18 * (1 - k)})`;
+    g.fillStyle = `rgba(245, 239, 230, ${0.35 * (1 - k)})`;
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
       g.beginPath();
       g.arc(p.x + Math.cos(a) * fs * 0.5 * k, p.y + fs * 0.3 + Math.sin(a) * fs * 0.2 * k, fs * 0.08 * (1 - k * 0.5), 0, Math.PI * 2);
       g.fill();
     }
-    g.fillStyle = `rgba(35, 75, 162, ${1 - k})`;
-    g.font = `800 ${H * 0.08}px ${FONT}`;
-    g.fillText("+1", p.x, p.y - fs * 0.6 - k * fs * 0.5);
+    g.fillStyle = `rgba(255, 132, 0, ${1 - k})`;
+    g.font = `800 ${H * 0.09}px ${FONT}`;
+    g.fillText("+1", p.x, p.y - fs * 0.62 - k * fs * 0.5);
   }
 
-  // the window it runs in: a title bar that says what this is, the score, and the way in
-  g.fillStyle = "#ebe2d4";
+  // the score, on the field's top right
+  g.fillStyle = CREAM;
+  g.font = `800 ${H * 0.085}px ${FONT}`;
+  g.textAlign = "right";
+  const score = String(play.score).padStart(2, "0");
+  g.fillText(score, W - bar * 0.35, bar + H * 0.085);
+  star(g, W - bar * 0.35 - g.measureText(score).width - H * 0.05, bar + H * 0.082, H * 0.03);
+
+  // the window it runs in: a cream title bar that names the game, and the way in, styled like the site's call to action
+  g.fillStyle = CREAM;
   g.fillRect(0, 0, W, bar);
-  g.fillStyle = "rgba(45, 42, 36, 0.1)";
-  g.fillRect(0, bar - 1, W, 1);
-  const dots = ["#e0836b", "#e8c07a", "#8fb89a"];
-  dots.forEach((c, i) => {
-    g.fillStyle = c;
-    g.beginPath();
-    g.arc(bar * 0.42 + i * bar * 0.36, bar / 2, bar * 0.11, 0, Math.PI * 2);
-    g.fill();
-  });
   g.textAlign = "left";
   g.fillStyle = INK;
-  g.font = `800 ${bar * 0.42}px ${FONT}`;
-  g.fillText("Toybox Drive", bar * 1.5, bar / 2 + 1);
-  const label = "▶ Click to play";
-  g.font = `700 ${bar * 0.36}px ${FONT}`;
+  g.font = `800 ${bar * 0.48}px ${FONT}`;
+  g.fillText("Toybox Drive", bar * 0.4, bar / 2 + 1);
+  const label = "Play";
+  g.font = `800 ${bar * 0.44}px ${FONT}`;
   const lw = g.measureText(label).width;
-  const ch = bar * 0.62,
-    cw = lw + ch * 0.9,
-    chx = W - cw - bar * 0.3,
+  const ch = bar * 0.68,
+    tri = ch * 0.3,
+    cw = ch * 0.5 + tri + ch * 0.22 + lw + ch * 0.5,
+    chx = W - cw - bar * 0.25,
     chy = (bar - ch) / 2;
+  const lit = play.hover > 0.5;
+  g.fillStyle = lit ? INK : ORANGE;
   g.beginPath();
   g.roundRect(chx, chy, cw, ch, ch / 2);
-  if (play.hover > 0.5) {
-    g.fillStyle = BLUE;
-    g.fill();
-    g.fillStyle = "#ffffff";
-  } else {
-    g.strokeStyle = BLUE;
-    g.lineWidth = 1.5;
-    g.stroke();
-    g.fillStyle = BLUE;
-  }
-  g.fillText(label, chx + ch * 0.45, bar / 2 + 1);
-  g.fillStyle = "rgba(45, 42, 36, 0.55)";
-  g.font = `800 ${bar * 0.34}px ${FONT}`;
-  g.textAlign = "right";
-  g.fillText(`★ ${String(play.score).padStart(2, "0")}`, chx - bar * 0.3, bar / 2 + 1);
+  g.fill();
+  g.fillStyle = lit ? ORANGE : INK;
+  const tx = chx + ch * 0.5;
+  g.beginPath();
+  g.moveTo(tx, bar / 2 - tri * 0.6);
+  g.lineTo(tx + tri, bar / 2);
+  g.lineTo(tx, bar / 2 + tri * 0.6);
+  g.closePath();
+  g.fill();
+  g.fillText(label, tx + tri + ch * 0.22, bar / 2 + 1);
 };
 
 const tickGame = () => {
@@ -257,13 +273,15 @@ const setupMesh = () => {
   gameTexture = new CanvasTexture(gameCanvas);
   gameTexture.colorSpace = LinearSRGBColorSpace;
   gameTexture.flipY = false;
-  drawGame(0.6);
+  // the screen is seen at an angle: without anisotropic filtering its type smears sideways
+  gameTexture.anisotropy = 8;
+  drawGame(STILL_AT);
   // again once the display face is in, the first draw may have used a fallback
   document.fonts
     ?.load(`900 100px ${FONT}`)
     .then(() => {
       if (!gameTexture) return;
-      drawGame(0.6);
+      drawGame(STILL_AT);
       gameTexture.needsUpdate = true;
     })
     .catch(() => {});
