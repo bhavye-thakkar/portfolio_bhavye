@@ -247,6 +247,8 @@ export const createCvDocument = (options: CvDocumentOptions): CvDocument => {
   let disposables: (BufferGeometry | Material | Texture)[] = [];
   /** Every material the prop owns, so a scene fade can be applied to it. */
   let materials: Material[] = [];
+  /** The ones built with `depthWrite` on (not the multiply shadows), see the fade in `tick`. */
+  let depthWriters: Material[] = [];
   let cardMaterial: MeshMatcapMaterial | null = null;
   let clipMaterial: MeshBasicMaterial | null = null;
   /** Kept out of `materials` so the tilt's own reveal can drive it. */
@@ -409,6 +411,7 @@ export const createCvDocument = (options: CvDocumentOptions): CvDocument => {
     group.position.set(options.position[0], options.position[1], options.position[2]);
     group.rotation.y = options.yaw;
     group.scale.setScalar(options.scale ?? 1);
+    depthWriters = materials.filter((material) => material.depthWrite);
   };
 
   const init = () => {
@@ -521,6 +524,13 @@ export const createCvDocument = (options: CvDocumentOptions): CvDocument => {
     paper.rotation.z = open.value * 0.04;
 
     for (const material of materials) material.opacity = opacity;
+    /**
+     * Depth only once it is nearly solid, the rule the rest of the office
+     * follows (workstation/index.ts). Faded out, the pile kept writing depth:
+     * invisible, but drawn before the hologram, so on the Experience close it
+     * cut a dark paper-shaped hole through his legs (owner, 2026-12-18).
+     */
+    for (const material of depthWriters) material.depthWrite = opacity > 0.9;
     if (clipMaterial) clipMaterial.opacity = opacity * (0.7 + hover * 0.3);
     if (leanShadow) leanShadow.opacity = opacity * open.value;
   };
@@ -534,6 +544,7 @@ export const createCvDocument = (options: CvDocumentOptions): CvDocument => {
     disposables.forEach((item) => item.dispose());
     disposables = [];
     materials = [];
+    depthWriters = [];
     cardMaterial = null;
     clipMaterial = null;
     leanShadow = null;
