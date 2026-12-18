@@ -34,8 +34,9 @@ const uniforms = {
  * of the code on the right-hand screen, dark like that editor, the game in its
  * own colours; a click dives into it. So the screen is a dev-server preview
  * drawn on a canvas: localhost:5173/game with a run button (Play) in a dark bar,
- * and the red yard under it, the toy car lapping BHAVYE and ramming each letter
- * it reaches (the game's fireball).
+ * and the red yard under it, the toy car lapping BHAVYE and ramming one letter
+ * a lap into the game's fireball; a letter that is gone stays gone until the
+ * name is cleared and a new round drops in.
  * It redraws at 30 fps only while the hero is on screen; with reduced motion
  * it is one still frame. The shader samples it over the screen's own UV
  * rectangle in the atlas, and room/hotspots.ts makes the screen clickable.
@@ -74,7 +75,10 @@ const FONT = '"Urbanist", "Segoe UI", sans-serif';
 const NAME = "BHAVYE";
 const LAP = 5.2; // seconds a lap
 const STILL_AT = LAP * 0.8; // the first frame, and the only one with reduced motion: the car on its top pass, in view
-const play = { last: -1, px: NaN, hover: 0, bumps: Array.from(NAME, () => -9), booms: [] as { x: number; y: number; t: number }[] };
+// `hits`: when each letter was blown up (Infinity while it stands); `round`: when the current set dropped in
+const play = { last: -1, px: NaN, hover: 0, round: -9, lap: -1, hits: Array.from(NAME, () => Infinity), booms: [] as { x: number; y: number; t: number }[] };
+const GONE = 0.5; // seconds a blown-up letter takes to leave
+const NEXT_ROUND = 1.6; // seconds of empty yard before a new set drops in
 // the yard's litter: fixed leaves and specks, as in the game
 const SPECKS = Array.from({ length: 34 }, (_, i) => [((i * 0.6180339) % 1), ((i * 0.7548776 + 0.13) % 1), i % 3] as const);
 
@@ -157,7 +161,9 @@ const drawGame = (now: number) => {
     x += w + gap;
   }
 
-  // the car's lap: its top pass runs behind the letters and rams each one it reaches
+  // the car's lap: on its top pass it rams the next standing letter, one a lap, left to right (owner: a letter
+  // that is gone stays gone); when the name is cleared, a new round drops a fresh set in, or the screen would
+  // sit empty for good
   const u = H * 0.038;
   const rx = total / 2 + W * 0.08,
     lcy = H * 0.62,
@@ -165,12 +171,16 @@ const drawGame = (now: number) => {
   const th = ((now / LAP) % 1) * Math.PI * 2;
   const px = cx + Math.cos(th) * rx,
     py = lcy + Math.sin(th) * ry;
-  if (!still && Math.sin(th) < -0.6 && play.px === play.px) {
-    lefts.forEach((lx2, i) => {
-      if ((play.px - lx2) * (px - lx2) > 0) return;
-      play.bumps[i] = now;
-      play.booms.push({ x: lx2, y: cy - fs * 0.2, t: now });
-    });
+  const next = play.hits.indexOf(Infinity);
+  const lap = Math.floor(now / LAP);
+  if (!still && next >= 0 && lap !== play.lap && Math.sin(th) < -0.6 && play.px === play.px && (play.px - lefts[next]!) * (px - lefts[next]!) <= 0) {
+    play.lap = lap;
+    play.hits[next] = now;
+    play.booms.push({ x: lefts[next]!, y: cy - fs * 0.2, t: now });
+  }
+  if (next < 0 && now - Math.max(...play.hits) > NEXT_ROUND) {
+    play.hits.fill(Infinity);
+    play.round = now;
   }
   play.px = px;
 
@@ -201,19 +211,34 @@ const drawGame = (now: number) => {
 
   if (py < cy) car(); // behind the letters
   for (let i = 0; i < NAME.length; i++) {
-    const k = Math.min(1, Math.max(0, (now - play.bumps[i]!) / 0.8));
-    const hop = k < 1 ? Math.sin(k * Math.PI) : 0;
     const bx = lefts[i]!;
-    g.fillStyle = SHADOW;
-    g.fillText(NAME[i]!, bx + fs * 0.12, cy + fs * 0.1 + hop * fs * 0.1);
+    // blown up: a scorch where it stood; for its first moments it rises into the fireball and shrinks away
+    const gone = Math.min(1, Math.max(0, (now - play.hits[i]!) / GONE));
+    if (play.hits[i]! <= now) {
+      g.fillStyle = `rgba(40, 8, 8, ${0.4 * Math.min(1, gone * 2)})`;
+      g.beginPath();
+      g.ellipse(bx + fs * 0.08, cy + fs * 0.3, fs * 0.42, fs * 0.13, 0, 0, Math.PI * 2);
+      g.fill();
+      if (gone >= 1) continue;
+    }
+    // a new round: the set drops in one after another
+    const drop = Math.min(1, Math.max(0, (now - play.round - i * 0.09) / 0.45));
+    const lift = (1 - drop) ** 2 * fs * 1.8 + gone * fs * 0.9;
+    const size = 1 - gone * 0.7;
+    g.globalAlpha = 1 - gone;
+    if (lift < fs * 0.2) {
+      g.fillStyle = SHADOW;
+      g.fillText(NAME[i]!, bx + fs * 0.12, cy + fs * 0.1);
+    }
     g.save();
-    g.translate(bx, cy - hop * fs * 0.75);
-    g.rotate(k < 1 ? k * Math.PI * 2 * (i % 2 ? 1 : -1) : 0);
+    g.translate(bx, cy - lift);
+    g.scale(size, size);
     g.fillStyle = TOP;
     for (let d = 7; d > 0; d--) g.fillText(NAME[i]!, d * 0.25, -d * 0.9);
     g.fillStyle = FRONT;
     g.fillText(NAME[i]!, 0, 0);
     g.restore();
+    g.globalAlpha = 1;
   }
   crate(g, W * 0.06, H * 0.66, H * 0.12);
   crate(g, W * 0.13, H * 0.7, H * 0.11);
