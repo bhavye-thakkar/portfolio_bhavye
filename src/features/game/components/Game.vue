@@ -14,10 +14,10 @@ import { mountToybox } from "../toybox";
  * route is open and through its closing fade, so the WebGL context and the
  * frame loop live exactly that long.
  *
- * The scene is built once the loader calls for the boot (`preloaderLoaded`):
- * building it and compiling its shaders are long tasks, and on a cold link
- * they would otherwise land in the middle of his walk. On a visit from inside
- * the site that is already true and it builds at once.
+ * The scene is built once the app is up (`preloaderLoaded`), behind the
+ * opening's door: his walk and the door run on the compositor, so the build's
+ * long tasks cannot stall them. On a visit from inside the site that is
+ * already true and it builds at once.
  *
  * `data-scene-blocker` keeps the home room's window-level click out of here
  * (a home visited first is still booted underneath, and a tap on the yard

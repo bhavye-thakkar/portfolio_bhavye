@@ -21,19 +21,18 @@ import { resources } from "../../utils/resources";
  *
  * `initHero` is only what the first visible frame needs: the room and the
  * avatar sitting in it. Everything else exists as module-scope groups the
- * timelines can already tween, and assembles one group per frame behind the
- * preloader's still name, ordered by how soon scrolling can reach it (About's
- * stage first, Contact's last). The full shader compile runs at the end,
- * async, so a first scroll is warm without ever blocking boot.
+ * timelines can already tween, and assembles one group per frame, ordered by
+ * how soon scrolling can reach it (About's stage first, Contact's last). The
+ * full shader compile runs at the end, async, so a first scroll is warm
+ * without ever blocking boot.
  *
- * Nothing here may gate the walk: a shader link blocks the main thread, and
+ * Nothing here may gate the opening: a shader link blocks the main thread, and
  * the fill of an older loader stopped animating entirely while it waited on a
- * hero compile. All of it runs after the door is gone, on a still name, and
- * the name's flight waits for the last group and the compile (capped,
- * usePreloader), so their long tasks never land under a moving frame. The
- * hero's materials compile on the first render, the way they always did; the
- * win is that only the hero is in the scene at that point instead of all nine
- * object groups.
+ * hero compile. It runs behind the opening's door, whose move and his walk are
+ * compositor animations the long tasks cannot stall, and the page never waits
+ * for it (usePreloader). The hero's materials compile on the first render, the
+ * way they always did; the win is that only the hero is in the scene at that
+ * point instead of all nine object groups.
  */
 const initHero = () => {
   // The hologram must exist before the avatar: avatar's animations module
@@ -44,8 +43,6 @@ const initHero = () => {
 };
 
 let deferId = 0;
-/** Settles once the last group is in and the compile is done; usePreloader holds the name's flight for it. */
-let deferred: Promise<void> = Promise.resolve();
 
 const initDeferred = () => {
   const runId = ++deferId;
@@ -70,16 +67,13 @@ const initDeferred = () => {
     () => renderer.compile().catch(() => {}),
   ];
 
-  deferred = new Promise<void>((resolve) => {
-    let index = 0;
-    const step = () => {
-      if (runId !== deferId) return resolve();
-      const result = stages[index++]!();
-      if (index < stages.length) requestAnimationFrame(step);
-      else void Promise.resolve(result).then(() => resolve());
-    };
-    requestAnimationFrame(step);
-  });
+  let index = 0;
+  const step = () => {
+    if (runId !== deferId) return;
+    stages[index++]!();
+    if (index < stages.length) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 };
 
 const destroy = () => {
@@ -95,4 +89,4 @@ const destroy = () => {
   workstation.destroy();
 };
 
-export const objects = { initHero, initDeferred, destroy, deferred: () => deferred };
+export const objects = { initHero, initDeferred, destroy };

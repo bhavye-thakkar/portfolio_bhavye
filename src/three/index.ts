@@ -72,10 +72,13 @@ const init = (_canvas: HTMLCanvasElement) => {
  * the Microsoft Basic Render Driver the screen simply sat on the shut door from
  * 1s to 7.5s with the whole opening unpainted behind it.
  *
- * So the boot is parked at "ready", and usePreloader calls this once the avatar
- * has given the door its last shove and planted himself: the stall lands on a
- * nearly still frame, where it cannot be seen. Later boots (Home remounting
- * after a project page) find `bootRequested` set and run at once.
+ * His pose was main-thread work then. Since 2026-10-29 the door and his frames
+ * are compositor animations started in index.html, which long tasks cannot
+ * stall, so usePreloader calls this as soon as the app is up and the room
+ * builds behind the door (2026-12-18: the opening must not be a loader). Only a
+ * CPU renderer still waits for the landing, its compile freezes the compositor
+ * too. Later boots (Home remounting after a project page) find `bootRequested`
+ * set and run at once.
  */
 const bootNow = () => {
   bootRequested = true;
@@ -97,4 +100,4 @@ const destroy = () => {
   canvas = null;
 };
 
-export const three = { init, destroy, bootNow, settled: () => objects.deferred() };
+export const three = { init, destroy, bootNow };

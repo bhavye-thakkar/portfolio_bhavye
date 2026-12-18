@@ -302,10 +302,11 @@
 
       ── THE CHOREOGRAPHY ──────────────────────────────────────────────────
 
-      The avatar walks in from the left pushing a dark door, pushes it right
-      across the screen and off it, walking off after it, and the name is
-      left alone. Then the name flies to its place in the hero as the page
-      fades away from under it to reveal Home.
+      An entrance, not a loader: the avatar walks in from the left pushing a
+      dark door right across the screen, and the moment it is off the name
+      flies to its place in the hero as the page fades in from under it, while
+      he walks off the far edge. The room boots behind the door as soon as its
+      files are in; nothing here waits for it (usePreloader.ts).
       The inline script after the markup runs the first two states, so they
       never wait for the app bundle; usePreloader.ts runs the rest:
 
@@ -319,14 +320,11 @@
                 to off the far edge, at about 40% of the screen a second: the
                 reference's pace. He rides its edge with his hands on it, and
                 his frames step at one walk cycle per stride of door, so
-                nothing slides. It never pauses: on a slow connection he walks
-                off and the name waits alone. It used to run on CSS timings of
-                its own (a 0.5s shove and four heaves), which dragged him
+                nothing slides. It never pauses. It used to run on CSS timings
+                of its own (a 0.5s shove and four heaves), which dragged him
                 eleven strides per step, and then at a 2-steps-a-second stroll
                 with a stop beside the name, which read as sluggish.
-        boot    Once he is off the screen and the assets are in, Home's 3D
-                scene boots: its long tasks land on the still name.
-        exit    .preloader-exit, once the room's first frame exists: the name
+        exit    .preloader-exit, as the door's edge leaves the screen: the name
                 flies to the hero's own title (the reference opening's mark
                 travelling from the middle of the screen to its place in the
                 page) while the backdrop fades from under it. The flight is
@@ -415,10 +413,10 @@
       }
 
       /* The exit: the name's flight is a scripted transform (usePreloader.ts);
-         the backdrop fades a beat behind it and uncovers the room, which has
-         already been rendered. The door is long gone by now; hidden in case a
-         slow walk had to be cut short. Opacity and transform only, so the
-         compositor runs it. */
+         the backdrop fades a beat behind it and uncovers the page, the room
+         built behind the door or its still. The door has just left the screen
+         and he walks off its far edge over the page. Opacity and transform
+         only, so the compositor runs it. */
       .preloader-exit {
         pointer-events: none;
       }
@@ -426,10 +424,6 @@
       .preloader-exit .preloader-backdrop {
         opacity: 0;
         transition: opacity 0.55s ease-out 0.2s;
-      }
-
-      .preloader-exit .preloader-curtain {
-        visibility: hidden;
       }
 
       .preloader-name {
@@ -646,7 +640,7 @@
       appear behind it off-screen. Here he needs one image, and both moves are
       WAAPI transforms the compositor runs on its own, so the bundle's long
       tasks can neither skip nor freeze him. usePreloader.ts takes over from
-      `window.__opening`, which resolves once the door is gone.
+      `window.__opening`, which resolves once the door's edge has left the screen.
     -->
     <script>
       (() => {
@@ -660,10 +654,14 @@
         const WAIT_MS = 6000;
         /** the door crosses at 45% of the screen a second, clamped to keep his cadence (walk cycles a second) between a brisk walk and a hurry */
         const DOOR_SHARE = 0.45;
-        const MIN_CADENCE = 1.4;
-        const MAX_CADENCE = 2.4;
-        /** px of door one walk cycle covers per px of his height, measured off the renderer the frames came from */
-        const STRIDE_PER_HEIGHT = 0.754;
+        const MIN_CADENCE = 2;
+        const MAX_CADENCE = 2.6;
+        /**
+         * px of door one walk cycle covers per px of his height, measured off the renderer the frames came from.
+         * Captured 2026-12-18 with gait.ts at stride 1.4, stance 0.58, lift 0.11, lean 0.15, trail 0.04, reach 0.995:
+         * upright, knees 5-12 deg through mid-stance. The 2.0 stride before it kept them bent 25 deg all cycle (a crouch).
+         */
+        const STRIDE_PER_HEIGHT = 0.519;
         const t0 = performance.now();
         const wait = (ms) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
         const decoded = frames.decode().then(() => true, () => false);
@@ -690,8 +688,14 @@
             [{ transform: "translateX(0)" }, { transform: withHim ? `translateX(${distance}px)` : "translateX(100%)" }],
             { duration, easing: withHim ? "linear" : "cubic-bezier(0.76, 0, 0.24, 1)", fill: "both" },
           );
-          // a timer beside the promise: a tab that gets no animation frames holds `finished` back
-          await Promise.race([door.finished.catch(() => {}), wait(duration + 200)]);
+          // The page lands the moment the door's edge leaves the screen, not once
+          // he has walked off it: on a phone that last stretch is half a screen
+          // more of nothing but him. He finishes it over the page.
+          const edge = withHim ? (innerWidth / speed) * 1000 : duration;
+          // Counted on the door's own clock: `ready` can be reported late (the app's bundle runs as one long task on
+          // a phone) while the compositor has had the door moving all along. A timer beside it: a tab that gets no
+          // animation frames never makes the door ready.
+          await Promise.race([door.ready.then(() => wait(edge - (Number(door.currentTime) || 0))), wait(edge + 1000)]);
           return withHim ? "walked" : "alone";
           // decoration: whatever fails in here, usePreloader.ts must still get an answer or the loader never leaves
         }).catch(() => "alone");

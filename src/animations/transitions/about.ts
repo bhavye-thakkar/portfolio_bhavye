@@ -176,8 +176,12 @@ const setupScenesAnimation = (about: HTMLElement) => {
     const multiplier = 0.95;
     const duration = (1 - delay * 2) * multiplier;
 
-    const { waypointsRotation } = avatar;
-    tl.to(waypointsRotation, { x: 0, y: -Math.PI, z: 0, duration: duration, ease: "power1.inOut" }, delay);
+    // No rotation tween here: the in-timeline already turns him to face the
+    // camera (-PI). A second `.to` on the same object, over a range that overlaps
+    // it on landscape, recorded its start value at whatever moment it first
+    // rendered and fought the in-timeline for the last write, which ScrollTrigger
+    // orders by scroll direction: the same scroll position turned him 7 degrees
+    // differently going down than going up, so a hesitant scroll made him twitch.
 
     // Linear: the camera smoothsteps every waypoint weight itself (waypoints.ts),
     // an eased ramp here would ease the push twice.

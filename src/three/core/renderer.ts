@@ -92,7 +92,27 @@ const resize = () => {
   instance.setPixelRatio(threeSizes.pixelRatio);
 };
 
+/**
+ * ── THE FRAME IS DRAWN LAST ───────────────────────────────────────────────
+ *
+ * This tick is added at boot, before the avatar's, the hologram's, the lab's
+ * and the workstation's, so it used to draw the scene BEFORE they updated: the
+ * frame showed his pose and position from the previous scroll position while
+ * the room, the pod and the desk (tweened straight onto their groups by the
+ * scroll timelines) were already at the new one. On a slow scroll that is a
+ * pixel; on a fast one it is a frame's worth of travel, and he and the desk
+ * visibly came apart and snapped back together (owner, 2026-12-18: "if I
+ * scroll fast or very slow the model glitches").
+ *
+ * So the draw is queued to the END of this frame's ticker run: GSAP's loop
+ * re-reads its listener count, so a callback added during the run still runs
+ * in it, after every update that was already in the list.
+ */
 const tick = () => {
+  gsap.ticker.add(draw, true);
+};
+
+const draw = () => {
   const shouldBeVisible = !camera.instance.position.equals(emptyVector) && isActive;
 
   if (canvas && shouldBeVisible !== visible) {

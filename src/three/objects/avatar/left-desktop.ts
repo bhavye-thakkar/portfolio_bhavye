@@ -14,10 +14,15 @@ const isActive = { value: false };
 const INTERVAL_DURATION = 7;
 
 /**
- * Hero room, visible tab, nobody else driving the rig. Checked both to start a
- * glance and, every frame, to keep one running, see the timeline below.
+ * Hero room at rest, visible tab, nobody else driving the rig. Checked both to
+ * start a glance and, every frame, to keep one running, see the timeline below.
+ *
+ * At rest, not "mostly hero": the stand-up into About starts with the first
+ * pixel of scroll, and at the old 0.95 he was already 13% standing while a
+ * glance could still start or carry on, so a slow scroll blended his 70-degree
+ * turn into the rise and he twisted out of the chair.
  */
-const onScreen = () => sceneWeights.hero > 0.95 && sizes.visible && !stageHold.value;
+const onScreen = () => sceneWeights.hero > 0.999 && sizes.visible && !stageHold.value;
 
 const init = () => {
   startInterval();
