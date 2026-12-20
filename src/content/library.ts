@@ -56,6 +56,13 @@ export interface Book {
    * not something that can be sourced for every book.
    */
   spine: string;
+  /**
+   * There is a real back-cover image at `public/library/<slug>-back.webp`.
+   * Off by default, so the back of an unflagged book stays the plain
+   * spine-coloured board. Drop the `-back.webp` file in and set this to true,
+   * and the opened book turns over to show it (see BookFlip.vue).
+   */
+  backCover?: boolean;
 }
 
 /**
@@ -561,3 +568,6 @@ export const shelfOf = (slug: string): Shelf | undefined => shelves.find((shelf)
 export const coverSrc = (slug: string, size: 240 | 480) => `/library/${slug}-${size}.webp`;
 
 export const coverSrcset = (slug: string) => `${coverSrc(slug, 240)} 240w, ${coverSrc(slug, 480)} 480w`;
+
+/** `public/library/<slug>-back.webp`: the real back cover, shown only when `backCover` is set on the book. */
+export const backCoverSrc = (slug: string) => `/library/${slug}-back.webp`;

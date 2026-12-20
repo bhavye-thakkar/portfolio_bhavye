@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../../../i18n/utils/translate";
-import { coverSrc, coverSrcset, shelfOf, type Book } from "../../../content/library";
+import { coverSrc, coverSrcset, backCoverSrc, shelfOf, type Book } from "../../../content/library";
 import { webglAvailable, webglSoftware } from "../../../three/core/webgl";
 import type { TurnGL } from "../bookTurnGL";
 
@@ -292,7 +292,12 @@ onBeforeUnmount(() => {
 
       <div class="flip-leaf">
         <div class="flip-face flip-front flip-board" aria-hidden="true"><span class="flip-corner"></span></div>
-        <div class="flip-face flip-back flip-board flip-backboard" aria-hidden="true"><span class="flip-corner"></span></div>
+        <div class="flip-face flip-back flip-board flip-backboard" aria-hidden="true">
+          <!-- The real back cover, when the owner has added one (library.ts, backCover).
+               Otherwise this stays the plain board. -->
+          <img v-if="book.backCover" class="flip-backcover-art" :src="backCoverSrc(book.slug)" alt="" decoding="async" draggable="false" />
+          <span class="flip-corner"></span>
+        </div>
       </div>
     </div>
   </div>
@@ -404,7 +409,8 @@ onBeforeUnmount(() => {
   }
 }
 
-.flip-cover-art {
+.flip-cover-art,
+.flip-backcover-art {
   display: block;
   width: 100%;
   height: 100%;

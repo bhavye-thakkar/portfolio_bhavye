@@ -206,8 +206,11 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[]) {
       const tex = new THREE.CanvasTexture(await snapshot(face, Math.min(2, window.devicePixelRatio || 1)));
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      if (n % 2) {
-        // a back face is seen through the sheet: mirror it
+      if (n % 2 && n !== faces.length - 1) {
+        // a paper back face is seen through the sheet: mirror it. Not the last
+        // face (the outer back cover): it is an opaque printed board, like the
+        // front cover (face 0), so a real back-cover image must read the right
+        // way round, not be flipped as it turns.
         tex.wrapS = THREE.RepeatWrapping;
         tex.repeat.x = -1;
         tex.offset.x = 1;
