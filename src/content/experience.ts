@@ -31,7 +31,9 @@
  * number and the date instead of gesturing at them, because a search or
  * answer engine lifts one sentence out of the page and it has to stay true on
  * its own; say each thing once; no staged reveals ("It worked. That turned
- * out to be..."), no questions to the reader, no contractions. Unispace was
+ * out to be..."), no contractions. The only questions are headings people
+ * search for ("What is NotionMind?", search plan 2026-12-20), each answered in
+ * its first sentence. Unispace was
  * retold in a founder-log voice on 2026-11-26 and put back in this register
  * on 2026-12-06 (owner: "like the Notion Mind one ... Unispace one is not that
  * professional").
@@ -84,6 +86,8 @@ export interface ExperienceEntry {
   duration: string;
   /** The company's own site: the source for what the story says the company does. */
   website?: string;
+  /** The browser title's lead, what people search for (routeMeta adds " | Bhavye"); 50 to 60 characters in all. */
+  searchTitle: string;
   /**
    * One sentence for the section card. The story page's meta description
    * reuses it (see `forExperience` in composables/useHead.ts), so it is also
@@ -148,15 +152,19 @@ export const experiences: ExperienceEntry[] = [
     location: "Ahmedabad, India",
     duration: "",
     website: "https://unispace.in/",
+    searchTitle: "AI Researcher at Unispace Ahmedabad (Real Estate)",
     // Leads with the page's h1 ("AI Researcher at Unispace"): the sentence a
     // search result or an answer engine lifts is the answer to the title.
     statement:
       "As AI Researcher at Unispace, an Ahmedabad real estate developer, I research and test AI methods for its work and build the Python software that applies them.",
     /**
-     * Five chapters. The first three are the same questions NotionMind's
-     * story answers, on the same poses, so the avatar's interview beats match
-     * across both pages: the establishing glance (`discovery`), turned towards
-     * the interviewer (`interview`), the proud face for the offer (`hired`).
+     * Six chapters. The first says which Unispace this is (the global office
+     * design firm fills the results for the bare name). The next three are the
+     * same questions NotionMind's story answers, on the same poses, so the
+     * avatar's beats match across both pages: the establishing glance
+     * (`discovery`), over his shoulder at the desk (`application`), turned
+     * towards the interviewer (`interview`), the proud face for the offer
+     * (`hired`).
      * Then he is down at the desk over his right shoulder for the work
      * (`projectOne`, where the monitors change over), and the story ends on
      * him back at work glancing across his screens (`experience`) rather than
@@ -165,6 +173,15 @@ export const experiences: ExperienceEntry[] = [
     story: [
       {
         key: "discovery",
+        label: "What is Unispace?",
+        headline: "Unispace is a real estate developer based in Ahmedabad, known for plotted developments and weekend homes around the city.",
+        body: [
+          "Its projects include Inverness at Aalloa Hills and at Chekhla, and Raambaug and Marrakesh at Sanand.",
+          "It is not the global office design firm of the same name, unispace.com.",
+        ],
+      },
+      {
+        key: "application",
         label: "Hiring process",
         headline: "I joined Unispace after two interview rounds, with no assignment round.",
         body: [
@@ -193,7 +210,7 @@ export const experiences: ExperienceEntry[] = [
         label: "Role and responsibilities",
         headline: "My role combines applied AI research with software engineering in Python, across several projects.",
         body: [
-          "Unispace is a real estate developer based in Ahmedabad, known for plotted developments and weekend homes around the city. As its AI Researcher, I study how artificial intelligence can support the company's work and turn the useful findings into working software.",
+          "As AI Researcher at Unispace, I study how artificial intelligence can support the company's work and turn the useful findings into working software.",
           "On the research side, I follow current work in machine learning and large language models, test promising methods and tools against the company's own data and tasks, compare the results with simpler approaches, and document what works and what does not before anything is built.",
           "On the engineering side, I develop and maintain scripts and applications in core Python, with an emphasis on clean, readable and efficient code. This covers real-world data processing such as file operations, string processing and exception handling, unit tests and validation scripts that keep the code reliable, and core features designed with the team on object-oriented principles.",
         ],
@@ -221,12 +238,15 @@ export const experiences: ExperienceEntry[] = [
     // parser, and a dash is the one punctuation mark this file avoids.
     duration: "Oct 2025 to Mar 2026",
     website: "https://notionmind.com/",
+    searchTitle: "NotionMind Internship Experience, Ahmedabad",
     statement:
       "As Data Analyst at NotionMind, I worked on analysis and reporting in Jupyter Notebook, then built two internal products with React, Flask and PostgreSQL.",
     /**
-     * ── EIGHT CHAPTERS ─────────────────────────────────────────────────────
+     * ── NINE CHAPTERS ──────────────────────────────────────────────────────
      *
-     * Hiring (the overview, the technical round, the CEO round and offer),
+     * What the company is (notionmind.com/about, read 2026-12-20; NotionMindz
+     * Technology is another company that search results mix up with it),
+     * hiring (the overview, the technical round, the CEO round and offer),
      * the role and stack, one chapter per project, the design lessons, and
      * what he took away. Two projects and no more: every feature does not
      * become a card.
@@ -238,7 +258,16 @@ export const experiences: ExperienceEntry[] = [
     story: [
       {
         key: "discovery",
-        label: "Hiring process",
+        label: "What is NotionMind?",
+        headline: "NotionMind is a technology company in Ahmedabad that builds AI systems, enterprise platforms and digital products.",
+        body: [
+          "It was founded in 2019 and also has a presence in Ohio, United States. Its clients are in the United States, the United Kingdom, India, the Middle East and Europe.",
+          "This page is about NotionMind in Ahmedabad, not NotionMindz Technology, which is a different company.",
+        ],
+      },
+      {
+        key: "application",
+        label: "What was the interview like?",
         headline: "NotionMind hired me after two interview rounds, with no assignment round.",
         body: [
           "The technical round with the team came first, and the final round with the CEO followed directly after it, so the decision rested entirely on those two conversations.",
@@ -263,11 +292,11 @@ export const experiences: ExperienceEntry[] = [
       },
       {
         key: "experience",
-        label: "Role and tech stack",
-        headline: "What began as data analysis in Jupyter Notebook became full-stack product development.",
+        label: "What did I build there?",
+        headline: "I built two internal products at NotionMind: an analytics dashboard for its metro application and a dashboard that records daily logs from Slack.",
         body: [
           "I started as a data analyst, working mainly in Jupyter Notebook on early analysis and reporting. The role quickly expanded beyond notebooks.",
-          "I went on to build two major projects from scratch with React, Flask and PostgreSQL, and I owned both of them end to end, from the database to the interface.",
+          "I went on to build both products from scratch with React, Flask and PostgreSQL, and I owned them end to end, from the database to the interface.",
         ],
         meta: "React, Flask, PostgreSQL",
       },
@@ -313,6 +342,13 @@ export const experiences: ExperienceEntry[] = [
           "The biggest lesson is that whether something works is only the first question. I now also ask how it scales, how people use it and where it starts to break down after it ships.",
         ],
       },
+      // TODO(human): the last part of this page, in your own words. Remove the slashes and fill in the two texts.
+      // {
+      //   key: "learned",
+      //   label: "Would I recommend it?",
+      //   headline: "your answer in one sentence",
+      //   body: ["who it suits and who it does not, in two or three sentences"],
+      // },
     ],
   },
 ];

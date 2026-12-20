@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../../../i18n/utils/translate";
-import { gameActive } from "../../../composables/useRouteObserver";
+import { gameActive, notFound } from "../../../composables/useRouteObserver";
 import { preloaderLoaded } from "../../../composables/usePreloader";
 import { lenis } from "../../../composables/useScroll";
 import { holdHome, releaseHome } from "../../../composables/useHomeHold";
-import { mountToybox } from "../toybox";
+import Link from "../../../components/Link.vue";
+import { mountToybox, type YardRows } from "../toybox";
 
 /**
  * ─── /game ────────────────────────────────────────────────────────────────
@@ -34,11 +35,24 @@ const throttle = [
 ];
 let unmount: (() => void) | null = null;
 
+/**
+ * ── THE YARD IS ALSO THE 404 ──────────────────────────────────────────────
+ *
+ * An unknown address plays it with a note that there is no page there. The
+ * letters in the yard say so too (404 stacked over NOT FOUND) instead of the
+ * name.
+ */
+const rows: YardRows | undefined = notFound.value
+  ? [
+      { text: "404", size: 0.21, z: -2.3 },
+      { text: "NOT FOUND", size: 0.11, z: 0.5 },
+    ]
+  : undefined;
 onMounted(() => {
   watch(
     preloaderLoaded,
     (loaded) => {
-      if (loaded && !unmount && rootRef.value) unmount = mountToybox(rootRef.value);
+      if (loaded && !unmount && rootRef.value) unmount = mountToybox(rootRef.value, rows);
     },
     { immediate: true },
   );
@@ -79,9 +93,13 @@ watch(
 <template>
   <section ref="rootRef" class="tb-root" tabindex="0" aria-labelledby="game-title" data-scene-blocker data-lenis-prevent>
     <div class="tb-gl" aria-hidden="true"></div>
-    <h1 id="game-title" class="tb-sr">{{ t("game") }}</h1>
+    <h1 id="game-title" class="tb-sr">{{ t(rows ? "game-404-title" : "game") }}</h1>
     <div class="tb-foot">
-      <p class="tb-line">{{ t("game-line") }}</p>
+      <div v-if="rows" class="tb-note">
+        <p class="tb-line">{{ t("game-404-line") }}</p>
+        <Link to="/" class="tb-note-link" data-cursor="arrow" data-sound="click">{{ t("game-404-home") }}</Link>
+      </div>
+      <p class="tb-line">{{ t(rows ? "game-line-letters" : "game-line") }}</p>
       <p class="tb-hint">
         <span class="tb-keys" aria-hidden="true">
           <kbd class="tb-key">↑</kbd>
@@ -89,7 +107,7 @@ watch(
           <kbd class="tb-key">↓</kbd>
           <kbd class="tb-key">→</kbd>
         </span>
-        <span class="tb-fine">{{ t("game-hint-keys") }}</span>
+        <span class="tb-fine">{{ t(rows ? "game-hint-keys-letters" : "game-hint-keys") }}</span>
         <span class="tb-touch">{{ t("game-hint-touch") }}</span>
       </p>
     </div>
@@ -175,6 +193,37 @@ watch(
   display: grid;
   gap: 12px;
   pointer-events: none;
+}
+
+/* The 404's note: what happened, then the way out. The foot ignores the pointer, the note's link does not. */
+.tb-note {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 4px;
+}
+
+.tb-note-link {
+  pointer-events: auto;
+  margin-top: 4px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--tb-cream);
+  color: var(--tb-plum);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(90, 10, 20, 0.35);
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--tb-cream);
+    outline-offset: 3px;
+  }
 }
 
 .tb-line {

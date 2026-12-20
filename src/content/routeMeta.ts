@@ -16,6 +16,8 @@ import type { ProjectPreview } from "./types";
  */
 
 export const SUFFIX = "Bhavye Thakkar";
+/** The short form, where the search words need the room (search plan, 2026-12-20). */
+const SHORT_SUFFIX = "Bhavye";
 
 /**
  * The first candidate inside the range, else the first that is not too long,
@@ -80,10 +82,9 @@ export const experienceMeta = (slug: string): Meta | null => {
         `${entry.role} at ${entry.company}${place}. ${summary}`,
       );
   const heading = `${entry.role} at ${entry.company}`;
-  const city = entry.location.split(",")[0];
 
   return {
-    title: fit(TITLE, `${heading}, ${city} | ${SUFFIX}`, `${heading} | ${SUFFIX}`, `${entry.company}, Experience | ${SUFFIX}`),
+    title: `${entry.searchTitle} | ${SHORT_SUFFIX}`,
     description,
     url: `${site}/experience/${slug}`,
     jsonLd: entry.placeholder

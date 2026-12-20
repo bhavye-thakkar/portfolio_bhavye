@@ -1,6 +1,10 @@
-# Bhavye Thakkar — Portfolio
+# Bhavye Thakkar — 3D Portfolio
 
-An interactive 3D portfolio. The whole site is one continuous WebGL scene: a room you scroll into, an x-ray figure that assembles out of it, an office bay that builds itself around him for the Experience chapters, and a contact scene at the end. There are no page loads between them — the camera moves and the scene changes under it.
+[![The 3D portfolio: the avatar at his desk in the office scene, beside the story of a job](.github/3d-portfolio.webp)](https://bhavye.vercel.app)
+
+**Live: [bhavye.vercel.app](https://bhavye.vercel.app)**
+
+An interactive 3D portfolio website built with Three.js, Vue and GSAP. The whole site is one continuous WebGL scene: a room you scroll into, an x-ray figure that assembles out of it, an office bay that builds itself around him for the Experience chapters, and a contact scene at the end. There are no page loads between them — the camera moves and the scene changes under it.
 
 | Route | What it is |
 | ----- | ---------- |
@@ -10,6 +14,7 @@ An interactive 3D portfolio. The whole site is one continuous WebGL scene: a roo
 | `/object/<slug>` | An object in the room (the orchid, the Starry Night print) up close |
 | `/library`, `/library/<book>` | The reading shelf, and a book you can leaf through |
 | `/game` | Toybox Drive: a toy car in a yard of 3D letters |
+| any unknown address | The 404 is the game: the letters read 404 over NOT FOUND (still a real 404 status) |
 
 **The opening** is an entrance, not a loader: the avatar pushes a dark door across the screen (index.html runs it before the app bundle exists, as compositor animations), the room builds behind the door as soon as its files arrive, and the page lands the moment the door's edge leaves the screen (`src/composables/usePreloader.ts`).
 
@@ -21,16 +26,9 @@ Built with **Vue 3**, **TypeScript** and **Vite**. Motion via **GSAP** + **Lenis
 
 ## Credit / reuse
 
-**If you copy, fork or build on this site, credit me.** A visible link back to
-[github.com/bhavye-thakkar](https://github.com/bhavye-thakkar) or to the live site is enough — in your README, your footer, or wherever your own credits live.
+What was built here: the office and the job stories, the blue orchid, the avatar's glasses, watch and walk, the opening, the library, the CV, Toybox Drive, the modes for computers without a graphics card, and the static HTML page per route.
 
-Concretely, please do not:
-
-- ship this as your own portfolio with only the name swapped;
-- reuse the 3D scene, the avatar, the shaders or the scroll choreography without saying where they came from;
-- remove the credit and present the work as original.
-
-You are welcome to learn from it, lift techniques, and reuse pieces with attribution. Ask first if you want to use it commercially.
+You may reuse those parts in a personal project, with a visible link back to the [live site](https://bhavye.vercel.app). Ask before you reuse the room, the avatar or the 3D models, and do not use any of it commercially.
 
 The third-party assets keep their own terms: the artwork in the room's wall frame is a public-domain Van Gogh, and the fonts, models and libraries are governed by their own licences.
 

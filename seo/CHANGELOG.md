@@ -5,6 +5,22 @@ Search Console change can be traced to a cause (owner's checklist: "note down
 what you changed and when"). Dates are commit dates; the hash is the commit.
 Newest first. Entries before 2026-12-06 were written from the git history.
 
+## 2026-12-20
+
+- Home: the title says "3D Portfolio" (60 characters), the About line says
+  "this 3D portfolio" and "Many people write my name as Bhavya."
+- Every page's text says "3D portfolio" (before: one hidden description), and the
+  footer shows it next to the name.
+- /experience/notionmind: titled "NotionMind Internship Experience, Ahmedabad",
+  a "What is NotionMind?" chapter, question headings with the answer first, and
+  the line that tells it from NotionMindz Technology.
+- /experience/unispace: titled "AI Researcher at Unispace Ahmedabad (Real
+  Estate)" and a "What is Unispace?" chapter that tells it from the global firm.
+- seo-check fails the build if a page loses the phrase "3D portfolio".
+- The 404 page is the game again: the yard's letters read 404 over NOT FOUND,
+  with a line that the page does not exist and a link home. It is still a 404
+  status, titled "Page not found", so nothing about indexing changes.
+
 ## 2026-12-18
 
 - /project/monday: both clips re-made to explain themselves, with a caption on

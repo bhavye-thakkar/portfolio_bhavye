@@ -248,7 +248,7 @@ onBeforeUnmount(() => {
       <div class="story-body">
         <nav class="story-rail" :aria-label="t('chapters')">
           <ol>
-            <li v-for="(chapter, index) in entry.story" :key="chapter.key">
+            <li v-for="(chapter, index) in entry.story" :key="chapter.label">
               <button
                 type="button"
                 :class="['story-rail-item', { 'story-rail-item-active': index === activeChapter }]"
@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
           <ol class="story-chapters">
             <StoryChapterItem
               v-for="(chapter, index) in entry.story"
-              :key="chapter.key"
+              :key="chapter.label"
               :ref="(el: unknown) => setChapterRef(el, index)"
               :chapter="chapter"
               :index="index"

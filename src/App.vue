@@ -19,7 +19,6 @@ import {
   experienceVisible,
   objectId,
   objectVisible,
-  notFound,
   libraryActive,
   libraryVisible,
   bookId,
@@ -43,10 +42,9 @@ import { experienceClosing, gameClosing, libraryClosing, projectClosing } from "
 // chunks of their own rather than part of the first download. The story,
 // project and object pages stay eager, they are always mounted and drive the
 // 3D stage's transitions from their watchers.
-const NotFound = defineAsyncComponent(() => import("./components/NotFound.vue"));
 const CvPanel = defineAsyncComponent(() => import("./features/cv/components/CvPanel.vue"));
 const NoWebgl = defineAsyncComponent(() => import("./components/NoWebgl.vue"));
-// The game is its own chunk too: only /game ever loads it.
+// The game is its own chunk too: only /game and an unknown address (the 404 is the game) load it.
 const Game = defineAsyncComponent(() => import("./features/game/components/Game.vue"));
 
 const { isTransitioning } = useProjectTransition();
@@ -233,10 +231,6 @@ const { isTouch } = useAgent();
       <Project />
     </div>
   </div>
-
-  <!-- Unknown URL: a real dead end rather than the home page served at the
-       wrong address, which search engines read as a soft 404. -->
-  <NotFound v-if="notFound" />
 
   <Cursor v-if="!isTouch" />
 </template>

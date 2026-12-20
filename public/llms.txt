@@ -25,6 +25,12 @@ stated on the site; the link says where.
 - Where does he work? Unispace, Ahmedabad, as a full-time AI Researcher:
   applied AI research and Python engineering across several projects.
   https://bhavye.vercel.app/experience/unispace
+- What is NotionMind? A technology company in Ahmedabad, founded in 2019, that
+  builds AI systems, enterprise platforms and digital products
+  (https://notionmind.com/). It is not NotionMindz Technology, which is a
+  different company.
+- Which Unispace is it? The real estate developer in Ahmedabad
+  (https://unispace.in/), not the global office design firm of the same name.
 - What did he do at NotionMind? He was a Data Analyst (internship) from
   October 2025 to March 2026. He started in data analysis and built two
   internal products from scratch with React, Flask and PostgreSQL: the Metro
@@ -57,8 +63,9 @@ stated on the site; the link says where.
 
 ## About
 
-I build Flutter apps and AI/ML systems, and I bring ideas to life at
-hackathons. Real problems, simple tech, built to scale.
+I build Flutter apps, AI/ML systems and this 3D portfolio, and I bring ideas to
+life at hackathons. Real problems, simple tech, built to scale. Many people
+write my name as Bhavya.
 
 Based in Ahmedabad, Gujarat, India.
 
@@ -112,8 +119,8 @@ The site's Experience section, two roles, most recent first:
   saved well over 37% of the time senior staff spent processing daily logs by
   hand. Stack: React, Flask, PostgreSQL, Python.
 
-Each is told as a story on the site: /experience/unispace in five chapters
-and /experience/notionmind in eight.
+Each is told as a story on the site: /experience/unispace in six chapters
+and /experience/notionmind in nine.
 
 ## Education
 

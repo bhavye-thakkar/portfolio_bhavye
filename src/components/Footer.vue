@@ -53,7 +53,8 @@ const { withSocial = true } = defineProps<Props>();
              line in every page's text (CREDIT): keep the two in step. -->
         <div class="footer-left">
           <p class="footer-credits">
-            © {{ new Date().getFullYear() }} Bhavye Thakkar
+            <!-- "3D portfolio" in words a visitor can read (2026-12-20): the rest of the line is the footer's own colour. -->
+            © {{ new Date().getFullYear() }} Bhavye Thakkar · 3D portfolio
             <span class="footer-credits-alt">· also spelled Bhavya Thakkar · the portfolio of an AI Researcher in Ahmedabad, India · BE Computer Engineering, SSIT Gandhinagar (GTU)</span>
           </p>
           <!-- The library's second door, for anyone who did not find the books
