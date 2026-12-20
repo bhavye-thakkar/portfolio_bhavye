@@ -33,7 +33,9 @@ const fontRule = ({ family, weight, file }: PageFont) => {
   const have = fontRules.get(file);
   if (have) return have;
   const rule = (async () => {
-    const blob = await (await fetch(`/fonts/${file}.woff2`)).blob();
+    const response = await fetch(`/fonts/${file}.woff2`);
+    if (!response.ok) throw new Error(`${file}: ${response.status}`);
+    const blob = await response.blob();
     const url = await new Promise<string>((resolve) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
@@ -42,6 +44,8 @@ const fontRule = ({ family, weight, file }: PageFont) => {
     return `@font-face{font-family:"${family}";font-weight:${weight};src:url(${url}) format("woff2")}`;
   })();
   fontRules.set(file, rule);
+  // one that did not arrive is asked for again, not remembered as missing
+  rule.catch(() => fontRules.delete(file));
   return rule;
 };
 const embedFonts = async (fonts: PageFont[]) => (await Promise.all(fonts.map(fontRule))).join("");
@@ -184,6 +188,7 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[], fonts: Pag
   let raf = 0;
   let busy = false;
   let dead = false;
+  let failed = 0;
   let W = 0;
   let H = 0;
 
@@ -251,12 +256,18 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[], fonts: Pag
       renderer.initTexture(tex);
       textures.get(n)?.tex.dispose();
       textures.set(n, { tex, w: face.offsetWidth });
-    } catch {
-      dead = true;
+    } catch (error) {
+      busy = false;
+      // A browser that taints the canvas always will. Anything else, a font or a
+      // cover that did not arrive, may be over in a second: giving up on the first
+      // one left a whole visit without the bent sheet.
+      if ((error as Error).name === "SecurityError" || ++failed > 2) dead = true;
+      else setTimeout(() => void prepare(order), 1000 * failed);
+      return;
     }
     busy = false;
     // one snapshot per idle moment, never several in one long task
-    if (!dead) idle(() => void prepare(order));
+    idle(() => void prepare(order));
   };
 
   /** Bend the sheet: the free edge trails the spine by up to 0.7 rad mid-turn, with a slight twist. */
