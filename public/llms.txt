@@ -177,7 +177,8 @@ made.
 
 The full CV as published by the author. In the site it is the printed sheet
 lying on the desk in the hero scene and on the Experience workstation: clicking
-it lifts the page, and a prompt opens the readable copy.
+it lifts the page, and a prompt opens a folder whose four pages hold the readable
+copy.
 
 - [Curriculum Vitae (PDF)](https://bhavye.vercel.app/cv/Bhavye-Thakkar-CV.pdf)
 

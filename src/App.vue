@@ -212,7 +212,11 @@ const { isTouch } = useAgent();
     data-scene-blocker
     data-lenis-prevent
   >
-    <CvPanel v-if="cvReading" />
+    <!-- Kept for the length of the wrapper's fade, so closing fades the folder
+         instead of cutting to the room. -->
+    <Transition :duration="{ enter: 0, leave: 500 }">
+      <CvPanel v-if="cvReading" />
+    </Transition>
   </div>
 
   <!-- The bar that appears while the CV is lifted in the scene. Always
@@ -441,8 +445,9 @@ const { isTouch } = useAgent();
   }
 }
 
-/* The CV sheet. Its own scroller, the CV is longer than a viewport on every
-   size, and the page behind it must not move while it is being read. */
+/* The CV: the folder, and the reading sheet over it. Its own scroller, the CV
+   is longer than a viewport on every size, and the page behind it must not move
+   while it is being read. */
 .cv-wrapper {
   position: fixed;
   inset: 0;
@@ -459,11 +464,6 @@ const { isTouch } = useAgent();
     opacity var(--transition-route-duration) var(--transition-route-ease),
     visibility 0s linear var(--transition-route-duration);
 
-  .cv-sheet {
-    transform: translateY(28px);
-    transition: transform 0.7s var(--transition-route-ease);
-  }
-
   &-visible {
     visibility: visible;
     pointer-events: auto;
@@ -471,10 +471,6 @@ const { isTouch } = useAgent();
     transition:
       opacity var(--transition-route-duration) var(--transition-route-ease),
       visibility 0s;
-
-    .cv-sheet {
-      transform: translateY(0);
-    }
   }
 }
 
@@ -482,7 +478,6 @@ const { isTouch } = useAgent();
   .object-wrapper,
   .object-wrapper .object-panel-inner,
   .cv-wrapper,
-  .cv-wrapper .cv-sheet,
   .library-wrapper,
   .game-wrapper,
   .book-wrapper,

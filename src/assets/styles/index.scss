@@ -50,7 +50,8 @@ html {
    the bar's width as the panel opens, under a half-second fade, over a page
    the panel is already covering. */
 html:has(.object-wrapper-visible),
-html:has(.book-wrapper-visible) {
+html:has(.book-wrapper-visible),
+html:has(.cv-wrapper-visible) {
   overflow-y: hidden !important;
 }
 

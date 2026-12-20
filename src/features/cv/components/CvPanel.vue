@@ -1,19 +1,25 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { t } from "../../../i18n/utils/translate";
 import { cv, cvReading } from "../state";
 import { lenis } from "../../../composables/useScroll";
-import { cvFile, cvHeader, cvSections } from "../../../content/cv";
+import { cvFile, cvHeader, cvPages, cvSections } from "../../../content/cv";
 import Plus from "../../../components/icons/Plus.vue";
+import CvEntry from "./CvEntry.vue";
+import CvFolder from "./CvFolder.vue";
 
 /**
- * ─── THE CV SHEET ─────────────────────────────────────────────────────────
+ * ─── THE CV: A FOLDER, AND THE SHEET IT OPENS INTO ────────────────────────
  *
- * What the CV on the desk opens into. It is a transcription of the owner's own
- * PDF, same sections, same order, same two-column shape, same words, so a
- * visitor who reads it here and a visitor who downloads the file get the same
- * document. `content/cv.ts` is the only source; nothing on this page is
- * written for it.
+ * What the CV on the desk opens into. First the folder (`CvFolder.vue`): open
+ * it and its four pages slide out over the table. Pick one up and it grows into
+ * the reading sheet below, which is the WHOLE document opened at that page, so
+ * a visitor reads on by scrolling instead of going back for the next page.
+ *
+ * The sheet is a transcription of the owner's own PDF, same sections, same
+ * order, same two-column shape, same words, so a visitor who reads it here and
+ * a visitor who downloads the file get the same document. `content/cv.ts` is
+ * the only source; nothing on this page is written for it.
  *
  * ── IT IS BUILT LIKE `ObjectDetail`, NOT LIKE A PAGE ──────────────────────
  *
@@ -30,16 +36,84 @@ import Plus from "../../../components/icons/Plus.vue";
  *   · `data-scene-blocker`, or the pointer keeps hovering and clicking scene
  *     objects straight through the sheet, including the document that opened
  *     it.
- *   · Focus moves here on open and Escape closes it, because it is modal.
+ *   · Focus moves here on open, because it is modal. Escape goes back one step
+ *     at a time: the sheet, then the folder, then the desk.
  *   · NO second header. `App.vue` mounts exactly one `<Header>`; this covers it
  *     (see `--z-index-cv`) rather than adding another.
  */
 
 const panelRef = ref<HTMLElement | null>(null);
+const sheetRef = ref<HTMLElement | null>(null);
+const folderRef = ref<InstanceType<typeof CvFolder> | null>(null);
+
+/** The page the visitor picked up, null while they are at the folder. */
+const page = ref<number | null>(null);
+
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/** The sheet, shrunk onto the print it came from: the far end of both moves. */
+const onPrint = (index: number, sheet: HTMLElement): Keyframe => {
+  const print = folderRef.value?.page(index)?.getBoundingClientRect();
+  if (!print) return { opacity: 0 };
+  const box = sheet.getBoundingClientRect();
+  // the part of a long sheet that is on screen is what has to land on the print
+  const top = Math.max(0, box.top);
+  return {
+    opacity: 0,
+    transformOrigin: `0 ${top - box.top}px`,
+    transform: `translate(${print.left - box.left}px, ${print.top - top}px) scale(${print.width / box.width})`,
+  };
+};
+
+const read = async (index: number) => {
+  page.value = index;
+  await nextTick();
+  const sheet = sheetRef.value;
+  const scroller = panelRef.value?.parentElement;
+  if (!sheet || !scroller) return;
+
+  // the first page starts at the masthead, the others at their own section
+  const section = cvPages[index]?.sections[0] ?? 0;
+  const row = sheet.querySelectorAll(".cv-section")[section];
+  scroller.scrollTop = section && row ? row.getBoundingClientRect().top + scroller.scrollTop - 24 : 0;
+  sheet.focus({ preventScroll: true });
+
+  const from = onPrint(index, sheet);
+  const { transformOrigin } = from;
+  sheet.animate([from, { opacity: 1, offset: 0.35 }, { opacity: 1, transformOrigin, transform: "none" }], {
+    duration: reduced.matches ? 0 : 520,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+  });
+};
+
+let returning = false;
+
+const backToFolder = async () => {
+  const sheet = sheetRef.value;
+  const index = page.value;
+  if (returning || !sheet || index === null) return;
+  returning = true;
+  const to = onPrint(index, sheet);
+  await sheet
+    .animate([{ opacity: 1, transformOrigin: to.transformOrigin, transform: "none" }, to], {
+      duration: reduced.matches ? 0 : 280,
+      easing: "cubic-bezier(0.4, 0, 0.6, 1)",
+      fill: "forwards",
+    })
+    .finished.catch(() => {});
+  returning = false;
+  page.value = null;
+  await nextTick();
+  folderRef.value?.page(index)?.focus({ preventScroll: true });
+};
+
+const closeLabel = computed(() => t(page.value === null ? "close-cv" : "back-to-the-folder"));
+const handleClose = () => (page.value === null ? cv.close() : backToFolder());
 
 const handleKeydown = (event: KeyboardEvent) => {
   if (event.key !== "Escape") return;
-  cv.close();
+  if (page.value === null && folderRef.value?.open) folderRef.value.close();
+  else handleClose();
 };
 
 watch(
@@ -67,15 +141,19 @@ onBeforeUnmount(() => {
 
 <template>
   <article ref="panelRef" class="cv-panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cv-title">
-    <div class="cv-scrim" aria-hidden="true"></div>
+    <CvFolder ref="folderRef" :inert="page !== null" @read="read" />
 
-    <div class="cv-sheet">
-      <button type="button" class="cv-close" :aria-label="t('close-cv')" data-sound="click" @click="cv.close()">
-        <Plus class="cv-close-icon" />
-      </button>
+    <Transition name="cv-scrim">
+      <div v-if="page !== null" class="cv-scrim" aria-hidden="true"></div>
+    </Transition>
 
+    <button type="button" class="cv-close" :aria-label="closeLabel" data-sound="click" @click="handleClose">
+      <Plus class="cv-close-icon" />
+    </button>
+
+    <div v-if="page !== null" ref="sheetRef" class="cv-sheet" tabindex="-1">
       <header class="cv-masthead">
-        <h1 id="cv-title" class="cv-name">{{ cvHeader.name }}</h1>
+        <h2 class="cv-name">{{ cvHeader.name }}</h2>
         <p class="cv-role">{{ cvHeader.role }}</p>
       </header>
 
@@ -109,17 +187,10 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section v-for="section in cvSections" :key="section.label" class="cv-row">
+      <section v-for="section in cvSections" :key="section.label" class="cv-row cv-section">
         <p class="cv-row-label">{{ section.label }}</p>
         <div class="cv-row-body" :class="{ 'cv-row-body-two-up': section.columns === 2 }">
-          <div v-for="entry in section.entries" :key="entry.title" class="cv-entry">
-            <p class="cv-entry-title">{{ entry.title }}</p>
-            <p v-if="entry.subtitle" class="cv-entry-sub">{{ entry.subtitle }}</p>
-            <p v-if="entry.note" class="cv-entry-note">{{ entry.note }}</p>
-            <ul v-if="entry.bullets?.length" class="cv-bullets">
-              <li v-for="bullet in entry.bullets" :key="bullet">{{ bullet }}</li>
-            </ul>
-          </div>
+          <CvEntry v-for="entry in section.entries" :key="entry.title" :entry="entry" />
         </div>
       </section>
 
@@ -136,10 +207,8 @@ onBeforeUnmount(() => {
         >
           {{ t("open-full-cv") }}
         </a>
-        <!-- Back to the DESK, not to nothing: closing the reader leaves the
-             sheet lifted where the visitor left it. -->
-        <button type="button" class="cv-action cv-action-ghost" data-sound="click" @click="cv.close()">
-          {{ t("back-to-the-desk") }}
+        <button type="button" class="cv-action cv-action-ghost" data-sound="click" @click="backToFolder">
+          {{ t("back-to-the-folder") }}
         </button>
       </footer>
     </div>
@@ -155,25 +224,33 @@ onBeforeUnmount(() => {
   font-family: "ProFontWindows";
 }
 
-/* Ink rather than blue: the section behind this is already deep blue, and a
-   blue wash over a blue stage reads as the contrast dropping rather than as
-   the lights going down.
-
-   Nearly opaque at the TOP specifically. The panel sits above the header (see
-   --z-index-cv), so the navbar is inert while this is up, but at 0.72 the
-   orange "get in touch" pill still showed through as a dimmed smear beside the
-   sheet, which reads as chrome the visitor is meant to be able to use. */
+/* Ink rather than blue: the table behind this is already deep blue, and a blue
+   wash over it reads as the contrast dropping rather than as the lights going
+   down. */
 .cv-scrim {
   position: fixed;
   inset: 0;
+  /* or it swallows the first click on the folder while it fades out; the folder
+     is inert for as long as the sheet is up */
   pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(4, 10, 20, 0.93) 0%, rgba(4, 10, 20, 0.96) 70%);
+  background: rgba(4, 10, 20, 0.82);
+
+  &-enter-active,
+  &-leave-active {
+    transition: opacity 0.3s var(--ease-smooth);
+  }
+
+  &-enter-from,
+  &-leave-to {
+    opacity: 0;
+  }
 }
 
 /* The document. Paper-coloured on purpose, this is the sheet that came out of
-   the desk, so it is the one surface on the site that is not HUD. */
+   the folder, so it is the one surface on the site that is not HUD. */
 .cv-sheet {
   position: relative;
+  outline: none;
   width: 100%;
   max-width: 52rem;
   margin: 0 auto;
@@ -193,35 +270,40 @@ onBeforeUnmount(() => {
   }
 }
 
+/* The header's round button, in the header's own seat. Fixed, so it is still
+   there when the sheet opens at its last section. */
 .cv-close {
-  position: absolute;
-  top: var(--space-sm);
-  right: var(--space-sm);
-  width: 2.25rem;
-  height: 2.25rem;
+  position: fixed;
+  z-index: 2;
+  top: calc((var(--height-header) - 44px) / 2);
+  right: var(--space-outer);
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: var(--stroke-sm) solid rgba(28, 28, 28, 0.25);
-  background: rgba(255, 255, 255, 0.7);
+  border: var(--stroke-sm) solid var(--color-cyan-400);
+  background: var(--color-dark-blue-500);
   cursor: pointer;
-  transition:
-    border-color 0.18s ease-in-out,
-    background-color 0.18s ease-in-out;
-  --icon-color: #1c1c1c;
+  transition: background-color 0.18s ease-in-out;
+  --icon-color: var(--color-white-400);
 
   /* The site has no dedicated close glyph; a plus turned 45deg is one, and it
      is already the icon every other dismiss on the page uses. */
   &-icon {
-    width: 0.7rem;
+    width: 0.8rem;
     transform: rotate(45deg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
   }
 
   @include mixins.hover {
     &:hover {
-      border-color: var(--color-cyan-400);
-      background: #ffffff;
+      background: var(--color-cyan-500);
     }
   }
 }
@@ -329,46 +411,6 @@ onBeforeUnmount(() => {
     display: grid;
     grid-template-columns: 1.45fr 1fr;
     gap: var(--space-xxs) var(--space-lg);
-  }
-}
-
-.cv-entry {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-
-  &-title {
-    font-size: var(--font-size-sm);
-    font-weight: 700;
-    line-height: var(--line-height-copy);
-    text-wrap: balance;
-  }
-
-  &-sub,
-  &-note {
-    font-size: var(--font-size-sm);
-    line-height: var(--line-height-copy);
-    color: #3a3a3a;
-  }
-
-  &-note {
-    padding-top: var(--space-xxs);
-  }
-}
-
-.cv-bullets {
-  margin: var(--space-xs) 0 0;
-  padding-left: 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xxs);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-copy);
-  color: #2a2a2a;
-
-  li {
-    list-style: disc;
   }
 }
 
