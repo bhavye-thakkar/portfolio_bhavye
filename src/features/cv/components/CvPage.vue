@@ -44,6 +44,9 @@ const props = defineProps<{ page: number }>();
           <p class="cv-entry-title">{{ entry.title }}</p>
           <p v-if="entry.subtitle">{{ entry.subtitle }}</p>
           <p v-if="entry.note">{{ entry.note }}</p>
+          <ul v-if="entry.scores?.length" class="cv-bullets cv-scores">
+            <li v-for="score in entry.scores" :key="score">{{ score }}</li>
+          </ul>
           <ul v-if="entry.bullets?.length" class="cv-bullets">
             <li v-for="bullet in entry.bullets" :key="bullet">{{ bullet }}</li>
           </ul>
@@ -69,7 +72,7 @@ const props = defineProps<{ page: number }>();
 
   @container (min-width: 600px) {
     gap: 14px;
-    padding: 30px 42px 14px;
+    padding: 26px 42px 12px;
     line-height: 1.27;
   }
 
@@ -163,6 +166,17 @@ const props = defineProps<{ page: number }>();
   li {
     list-style: disc;
   }
+}
+
+/* Not in the document's own face: its 9 and its slashed 0 are the same shape at
+   this size, and 7.95 was read as 7.05 (owner, 2026-12-20). */
+.cv-scores {
+  font-family: "Urbanist", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #1c1c1c;
 }
 
 /* at the foot of the page, whatever is on it */

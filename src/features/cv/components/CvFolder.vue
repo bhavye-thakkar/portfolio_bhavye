@@ -4,7 +4,12 @@ import { t } from "../../../i18n/utils/translate";
 import { cvFile, cvHeader, cvPages } from "../../../content/cv";
 import { ACTIONS_H, SPINE, layoutFor, pageWidthFor, pose, restState, stageHeight, step } from "../folder";
 import ArrowRightLong from "../../../components/icons/ArrowRightLong.vue";
+import Download from "../../../components/icons/Download.vue";
 import CvPage from "./CvPage.vue";
+import { TURN_MS, createSwipe, turnFrames } from "../../library/pageTurn";
+import { webglAvailable, webglSoftware } from "../../../three/core/webgl";
+
+import type { PageFont, TurnGL } from "../../library/bookTurnGL";
 
 /**
  * ─── THE FOLDER THE CV COMES IN ───────────────────────────────────────────
@@ -13,8 +18,10 @@ import CvPage from "./CvPage.vue";
  * its cover is seen, and opens by itself: the binder clip comes off, the cover
  * swings round its spine until it lands and the CV slides out. Where there is
  * room the open folder is the double page; where there is not, one page comes
- * out and there is a button for the other (`../folder.ts` decides, and has the
- * maths).
+ * out (`../folder.ts` decides, and has the maths). Click that one, or swipe it, or
+ * press the button or an arrow key, and it turns: over its left edge onto the
+ * open cover, the same bent and lit sheet as in the library's books
+ * (`bookTurnGL.ts`), or the same CSS turn where there is no WebGL.
  *
  * While it is shut it turns toward the pointer, a sheen crosses the plastic and
  * the clips catch the light. Open, it lies still: it is there to be read.
@@ -23,8 +30,17 @@ import CvPage from "./CvPage.vue";
  * everything is at rest; Vue only renders the layout and which page is up.
  */
 
+const px = (value: number) => `${value.toFixed(2)}px`;
+
 /** Long enough to take in the cover, short enough not to be waited for. */
 const OPENS_AFTER = 650;
+
+/** What the CV is set in, for the snapshot the turning sheet is made of. */
+const FONTS: PageFont[] = [
+  { family: "ProFontWindows", weight: 400, file: "pro-font-windows-400" },
+  { family: "ProFontWindows", weight: 700, file: "pro-font-windows-700" },
+  { family: "Urbanist", weight: 700, file: "urbanist-700" },
+];
 
 const uid = useId().replace(/\W/g, "");
 const open = ref(false);
@@ -40,12 +56,19 @@ const steelRef = ref<SVGLinearGradientElement | null>(null);
 const lightRef = ref<SVGFEDistantLightElement | null>(null);
 const glossRef = ref<SVGRectElement | null>(null);
 const pageRefs: (HTMLElement | null)[] = [];
+/** Two pages wide and hinged on the page's left edge: where the turning sheet is drawn. */
+const turnRef = ref<HTMLElement | null>(null);
 
 /** The screen, and the two pages as tall as their text makes them. */
 const size = reactive({ W: 0, H: 0, heights: cvPages.map(() => 0) });
 const layout = computed(() =>
   size.W && size.heights.every(Boolean) ? layoutFor(size.W, size.H, size.heights) : null,
 );
+
+/** Too narrow for a sheet: the page is set again at the screen's own width (`pageWidthFor`). */
+const phone = computed(() => !!layout.value && layout.value.pw < 600);
+/** The first page has been turned over, and lies on the cover. */
+const turned = computed(() => page.value > 0 && !!layout.value && !layout.value.double);
 
 const motion = restState(false);
 /** Where the pointer is (m), where the folder has turned to (t) and how fast (v), all -1..1. */
@@ -88,7 +111,11 @@ const paint = (atRest: boolean) => {
   P.pages.forEach((q, i) => {
     const el = pageRefs[i];
     if (!el) return;
-    el.style.transform = `translate(${(q.x - L.pw / 2).toFixed(1)}px,${(q.y - held[i]!).toFixed(1)}px) rotate(${q.r.toFixed(3)}deg) scale(${q.k.toFixed(4)})`;
+    // where the page's own left edge goes: at rest on a whole pixel, like the shell it is in
+    const edge = q.x - (L.pw * q.k) / 2;
+    const x = (settled ? Math.round(edge) : edge) - (L.pw * (1 - q.k)) / 2;
+    const y = q.y - held[i]!;
+    el.style.transform = `translate(${x.toFixed(2)}px,${settled ? Math.round(y) : y.toFixed(1)}px) rotate(${q.r.toFixed(3)}deg) scale(${q.k.toFixed(4)})`;
     // the first page lies on top, and both come out from under the cover once it is past upright
     el.style.zIndex = String((P.front ? 1 : 6) + (i === 0 ? 1 : 0));
     el.style.clipPath = q.cut ? `inset(-60px -60px ${q.cut.toFixed(1)}px)` : "";
@@ -126,13 +153,14 @@ const tick = () => {
   last = now;
 
   let still = true;
-  if (reduced.matches) Object.assign(motion, restState(open.value, page.value));
+  if (reduced.matches) Object.assign(motion, restState(open.value));
   else {
-    const landed = step(motion, open.value, page.value, ms);
+    const landed = step(motion, open.value, ms);
     still = stepTilt(ms) && landed;
   }
   paint(still);
   frame = still ? 0 : requestAnimationFrame(tick);
+  if (still && open.value) void readyTurn();
 };
 
 const wake = () => {
@@ -154,8 +182,36 @@ const openUp = () => {
 /** The dialog's scroller: on it the pages scroll, and to it the buttons stay fixed. */
 const scroller = () => rootRef.value?.closest<HTMLElement>(".cv-wrapper") ?? null;
 
+let gl: TurnGL | null = null;
+let glAsked = false;
+let gone = false;
+const turning = ref(false);
+const prepare = () => void gl?.prepare([0, 1]);
+
+/**
+ * The sheet is made once the folder lies open and still, so neither its set-up
+ * nor the snapshot of the page falls into the opening. A software rasteriser
+ * would draw it slower than the CSS turn.
+ */
+const readyTurn = async () => {
+  if (glAsked || !layout.value || layout.value.double) return;
+  glAsked = true;
+  if (reduced.matches || !webglAvailable || webglSoftware) return;
+  const { createTurnGL } = await import("../../library/bookTurnGL");
+  const faces = pageRefs[0]?.querySelectorAll<HTMLElement>(".cv-front, .cv-back");
+  if (gone || !turnRef.value || !faces) return;
+  try {
+    gl = createTurnGL(turnRef.value, [...faces], FONTS);
+    prepare();
+  } catch {
+    gl = null;
+  }
+};
+
 const turnTo = (next: number) => {
-  if (!open.value || layout.value?.double || next === page.value || !cvPages[next]) return;
+  const L = layout.value;
+  const sheet = pageRefs[0]?.querySelector<HTMLElement>(".cv-leaf");
+  if (!open.value || turning.value || !L || L.double || !sheet || next === page.value || !cvPages[next]) return;
   const box = scroller();
   // the new page starts at its top, and the old one leaves from where it was being read
   held[page.value] = box?.scrollTop ?? 0;
@@ -163,6 +219,33 @@ const turnTo = (next: number) => {
   if (box) box.scrollTop = 0;
   page.value = next;
   wake();
+  if (reduced.matches) return;
+
+  turning.value = true;
+  const done = () => {
+    turning.value = false;
+    prepare();
+  };
+  const over = next > 0;
+  if (turnRef.value) turnRef.value.style.top = px(L.top - held[0]!);
+  if (gl?.turn(sheet, 0, over, TURN_MS, done)) return;
+  sheet.animate(turnFrames(over), { duration: TURN_MS, fill: "backwards" }).onfinish = done;
+};
+
+const swipe = createSwipe((dir) => turnTo(page.value + dir));
+/** Not for a mouse: dragging it across the page selects the text. */
+const handlePointerDown = (event: PointerEvent) => {
+  if (event.pointerType !== "mouse") swipe.down(event);
+};
+
+const handleClick = (event: MouseEvent) => {
+  // it opens by itself; a click only hurries it
+  if (!open.value) return openUp();
+  const at = event.target as Element;
+  if (swipe.took() || !at.closest(".cv-page") || at.closest("a")) return;
+  // the end of selecting a line is not a tap on the page
+  if (getSelection()?.isCollapsed === false) return;
+  turnTo(page.value ? 0 : 1);
 };
 
 const handlePointerMove = (event: PointerEvent) => {
@@ -196,15 +279,24 @@ onMounted(() => {
 });
 
 // after the DOM has the new sizes, so a resize never shows one frame of the old pose
-watch(layout, () => paint(!frame), { flush: "post" });
+watch(
+  layout,
+  () => {
+    paint(!frame);
+    if (frame || !open.value) return;
+    void readyTurn();
+    prepare();
+  },
+  { flush: "post" },
+);
 
 onBeforeUnmount(() => {
+  gone = true;
+  gl?.dispose();
   clearTimeout(timer);
   observer?.disconnect();
   cancelAnimationFrame(frame);
 });
-
-const px = (value: number) => `${value.toFixed(2)}px`;
 
 const sizes = computed(() => {
   const L = layout.value;
@@ -227,7 +319,7 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   <div
     ref="rootRef"
     class="cv-folder"
-    :class="{ 'cv-folder-phone': layout && layout.pw < 600 }"
+    :class="{ 'cv-folder-phone': phone, 'cv-folder-single': layout && !layout.double }"
     :style="sizes"
     @pointermove="handlePointerMove"
   >
@@ -236,13 +328,15 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
     <div
       class="cv-folder-rig"
       :style="{ perspectiveOrigin: `50% ${size.H / 2}px`, visibility: layout ? 'visible' : 'hidden' }"
+      @click="handleClick"
+      @pointerdown="handlePointerDown"
+      @pointerup="swipe.up"
+      @pointercancel="swipe.cancel"
     >
-      <!-- It opens by itself; a click only hurries it. -->
       <div
         ref="shellRef"
         class="cv-folder-shell"
         :style="{ width: px(layout?.fw ?? 0), height: px(layout?.fh ?? 0) }"
-        @click="openUp"
       >
         <div class="cv-folder-back" aria-hidden="true"></div>
 
@@ -252,10 +346,17 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
             :key="i"
             :ref="(el) => (pageRefs[i] = el as HTMLElement | null)"
             class="cv-page"
+            :class="{ 'cv-page-turning': i === 0 && (turned || turning) }"
             :aria-label="t('cv-page-n-of-m', { n: String(i + 1), m: String(cvPages.length) })"
-            :inert="!open || (!layout?.double && page !== i)"
           >
-            <CvPage :page="i" />
+            <div class="cv-leaf" :style="{ transform: i === 0 && turned ? 'rotateY(-180deg)' : undefined }">
+              <div class="cv-front" :inert="!open || (!layout?.double && page !== i)">
+                <CvPage :page="i" />
+                <span class="flip-corner"></span>
+              </div>
+              <!-- printed on one side: what is seen of it once it has been turned -->
+              <div v-if="i === 0" class="cv-back" aria-hidden="true"></div>
+            </div>
           </section>
         </div>
 
@@ -415,6 +516,17 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
           </svg>
         </template>
       </div>
+
+      <div
+        v-if="layout"
+        ref="turnRef"
+        class="cv-turn"
+        :style="{
+          left: px(layout.W / 2 - layout.pw * layout.s * 1.5),
+          width: px(layout.pw * layout.s * 2),
+          height: px(layout.heights[0]! * layout.s),
+        }"
+      ></div>
     </div>
 
     <div class="cv-folder-actions" :style="{ height: `${ACTIONS_H}px` }">
@@ -433,20 +545,20 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
           @click="turnTo(page === 0 ? 1 : 0)"
         >
           <ArrowRightLong class="cv-folder-arrow" :class="{ 'cv-folder-arrow-back': page > 0 }" />
-          {{ page === 0 ? t("next-page") : t("previous-page") }}
+          {{ t(page === 0 ? (phone ? "next" : "next-page") : phone ? "back" : "previous-page") }}
         </button>
       </template>
       <a
         class="cv-folder-action cv-folder-action-ghost"
         :href="cvFile"
-        target="_blank"
-        rel="noopener noreferrer"
+        download
         data-sound="click"
         data-hoversound="hover"
-        :aria-label="t('open-the-pdf')"
+        :aria-label="t('download-cv')"
       >
+        <Download class="cv-folder-arrow" />
         <!-- beside the page buttons on a phone there is room for the word and no more -->
-        {{ layout && layout.pw < 600 ? "PDF" : t("open-the-pdf") }}
+        {{ t(phone ? "download" : "download-cv") }}
       </a>
     </div>
   </div>
@@ -716,11 +828,94 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   display: grid;
   container-type: inline-size;
   transform-origin: 50% 0;
+  /* the box stays where the page was when the page has been turned out of it, and
+     must not lie over the next one: only the sheet itself is there to be clicked */
+  pointer-events: none;
+}
+
+.cv-leaf {
+  position: relative;
+  display: grid;
+  transform-origin: 0 50%;
+}
+
+/* In three dimensions only while it is over, or on its way: there the browser
+   draws the page once and scales the picture, and lying still its type is soft. */
+.cv-page-turning {
+  /* the eye the turning sheet is drawn for (bookTurnGL.ts, DEPTH), over its hinge */
+  perspective: calc(var(--page-width) * 5.8);
+  perspective-origin: 0 50%;
+
+  .cv-leaf {
+    transform-style: preserve-3d;
+  }
+
+  .cv-front,
+  .cv-back {
+    backface-visibility: hidden;
+  }
+
+  .cv-back {
+    visibility: inherit;
+  }
+}
+
+.cv-front,
+.cv-back {
   border-radius: 4px;
   box-shadow:
     0 0 0 1px rgba(0, 36, 116, 0.16),
     0 10px 30px -10px rgba(0, 8, 36, 0.6);
-  cursor: auto;
+  pointer-events: auto;
+
+  /* one page at a time: the page itself is what turns */
+  .cv-folder-single & {
+    cursor: pointer;
+    /* sideways swipes are page turns; up and down still scroll */
+    touch-action: pan-y pinch-zoom;
+  }
+}
+
+.cv-front {
+  position: relative;
+  display: grid;
+}
+
+.cv-back {
+  position: absolute;
+  inset: 0;
+  /* not display: none, the sheet's snapshot needs its size */
+  visibility: hidden;
+  transform: rotateY(180deg);
+  background: linear-gradient(270deg, #e9e7e2, #f8f6f2 12%, #f8f6f2);
+}
+
+/* its corner lifts under the mouse, as in the library (the snapshot leaves it
+   out by this name) */
+.flip-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  background: linear-gradient(315deg, transparent 50%, #dcd9d2 50%, #ffffff 72%, #d5d1c8 100%);
+  filter: drop-shadow(-1px -1px 2px rgba(0, 8, 36, 0.3));
+  transition:
+    width 0.25s ease,
+    height 0.25s ease;
+
+  @include mixins.hover {
+    .cv-folder-single .cv-front:hover & {
+      width: 44px;
+      height: 44px;
+    }
+  }
+}
+
+.cv-turn {
+  position: absolute;
+  pointer-events: none;
 }
 
 /* ── the buttons ───────────────────────────────────────────────────────── */

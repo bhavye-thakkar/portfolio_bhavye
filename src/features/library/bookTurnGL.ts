@@ -1,13 +1,15 @@
 import * as THREE from "three";
+import { ease } from "./pageTurn";
 
 /**
  * The page turn of the reference magazine (the "Team Zine" artifact), ported:
  * while a sheet turns, its DOM leaf is hidden and a bent paper mesh made from
  * snapshots of its two faces turns in its place, lit by a warm key light,
- * casting a soft shadow onto the book. Everything else stays DOM (BookFlip.vue).
+ * casting a soft shadow onto the book. Everything else stays DOM (BookFlip.vue,
+ * and the CV's CvFolder.vue).
  *
- * Snapshots: each face is cloned with its computed styles inlined, the site's
- * Urbanist fonts embedded as data URLs, and drawn into a canvas through an SVG
+ * Snapshots: each face is cloned with its computed styles inlined, the fonts it
+ * is set in embedded as data URLs, and drawn into a canvas through an SVG
  * foreignObject. The cover is drawn from its <img>. Where any of that fails
  * (a browser that taints the canvas, no WebGL), `turn` returns false and the
  * caller falls back to its CSS turn.
@@ -18,32 +20,60 @@ const C = 36;
 const R = 8;
 /** Camera distance in page widths, the same as the leaves' CSS perspective (BookFlip.vue). */
 export const DEPTH = 5.8;
-const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
+/** The most the canvas draws: a phone's CV page is nearly two screens of sheet at full density. */
+const MAX_PIXELS = 2.5e6;
 
-/** The weights the pages are set in (BookFlip.vue: text 400, title 900). */
-const FONTS = [400, 900];
+export type PageFont = { family: string; weight: number; file: string };
+/** What the books are set in (BookFlip.vue: text 400, title 900). */
+const BOOK_FONTS: PageFont[] = [400, 900].map((weight) => ({ family: "Urbanist", weight, file: `urbanist-${weight}` }));
 const idle = (run: () => void) =>
   "requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 500 }) : setTimeout(run, 50);
-let fontCss: Promise<string> | null = null;
-const embedFonts = () =>
-  (fontCss ??= Promise.all(
-    FONTS.map(async (weight) => {
-      const blob = await (await fetch(`/fonts/urbanist-${weight}.woff2`)).blob();
-      const url = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.readAsDataURL(blob);
-      });
-      return `@font-face{font-family:"Urbanist";font-weight:${weight};src:url(${url}) format("woff2")}`;
-    }),
-  ).then((rules) => rules.join("")));
+const fontRules = new Map<string, Promise<string>>();
+const fontRule = ({ family, weight, file }: PageFont) => {
+  const have = fontRules.get(file);
+  if (have) return have;
+  const rule = (async () => {
+    const blob = await (await fetch(`/fonts/${file}.woff2`)).blob();
+    const url = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsDataURL(blob);
+    });
+    return `@font-face{font-family:"${family}";font-weight:${weight};src:url(${url}) format("woff2")}`;
+  })();
+  fontRules.set(file, rule);
+  return rule;
+};
+const embedFonts = async (fonts: PageFont[]) => (await Promise.all(fonts.map(fontRule))).join("");
+
+/**
+ * The styles a printed page is made of. All ~590 of an element's, which is what
+ * was copied at first, made a megabyte of one page of the CV and a 200 ms stall
+ * reading, writing and parsing it back.
+ */
+const SIDES = ["top", "right", "bottom", "left"];
+const CORNERS = ["top-left", "top-right", "bottom-right", "bottom-left"];
+const PRINTED = [
+  ...["display", "position", "box-sizing", "width", "height", "min-width", "min-height", "max-width", "max-height"],
+  ...SIDES,
+  ...SIDES.flatMap((side) => [`margin-${side}`, `padding-${side}`, `border-${side}-width`, `border-${side}-style`, `border-${side}-color`]),
+  ...CORNERS.map((corner) => `border-${corner}-radius`),
+  ...["background-color", "background-image", "background-size", "background-position", "background-repeat", "box-shadow", "opacity", "overflow-x", "overflow-y"],
+  ...["flex-direction", "flex-wrap", "flex-grow", "flex-shrink", "flex-basis", "order", "align-items", "align-content", "align-self", "justify-content", "justify-items", "justify-self", "row-gap", "column-gap"],
+  ...["grid-template-columns", "grid-template-rows", "grid-auto-flow", "grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end"],
+  ...["font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing", "word-spacing", "color", "text-align", "text-transform", "text-indent", "text-wrap-mode", "text-wrap-style", "white-space-collapse", "overflow-wrap", "word-break", "vertical-align"],
+  ...["text-decoration-line", "text-decoration-color", "text-decoration-style", "text-decoration-thickness", "text-underline-offset", "list-style-type", "list-style-position", "-webkit-font-smoothing"],
+];
 
 /** A deep copy whose every element carries its computed style inline. */
 const inlined = (src: Element): Element => {
   const out = src.cloneNode(false) as Element;
   const style = getComputedStyle(src);
   let css = "";
-  for (const name of style) css += `${name}:${style.getPropertyValue(name)};`;
+  for (const name of PRINTED) {
+    const value = style.getPropertyValue(name);
+    if (value) css += `${name}:${value};`;
+  }
   out.setAttribute("style", css);
   out.removeAttribute("class");
   for (const child of src.childNodes) {
@@ -60,7 +90,7 @@ const toCanvas = (w: number, h: number, scale: number) => {
   return canvas;
 };
 
-async function snapshot(face: HTMLElement, scale: number): Promise<HTMLCanvasElement> {
+async function snapshot(face: HTMLElement, scale: number, fonts: PageFont[]): Promise<HTMLCanvasElement> {
   const w = face.offsetWidth;
   const h = face.offsetHeight;
   const canvas = toCanvas(w, h, scale);
@@ -91,7 +121,7 @@ async function snapshot(face: HTMLElement, scale: number): Promise<HTMLCanvasEle
   const xml = new XMLSerializer().serializeToString(copy);
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${w} ${h}">` +
-    `<style>${await embedFonts()}</style><foreignObject x="0" y="0" width="${w}" height="${h}">${xml}</foreignObject></svg>`;
+    `<style>${await embedFonts(fonts)}</style><foreignObject x="0" y="0" width="${w}" height="${h}">${xml}</foreignObject></svg>`;
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await image.decode();
@@ -116,8 +146,8 @@ type Flip = {
 
 export type TurnGL = ReturnType<typeof createTurnGL>;
 
-/** `book` is the element the leaves are laid in; `faces` are its pages in reading order. */
-export function createTurnGL(book: HTMLElement, faces: HTMLElement[]) {
+/** `book` is the element the leaves are laid in, two pages wide; `faces` are its pages in reading order. */
+export function createTurnGL(book: HTMLElement, faces: HTMLElement[], fonts: PageFont[] = BOOK_FONTS) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { position: "absolute", zIndex: "90", pointerEvents: "none", display: "none" });
@@ -169,7 +199,7 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[]) {
     const ch = H + 2 * py;
     const D = DEPTH * W;
     Object.assign(canvas.style, { left: `${-px}px`, top: `${-py}px`, width: `${cw}px`, height: `${ch}px` });
-    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (cw * ch))));
     renderer.setSize(cw, ch, false);
     camera.fov = (2 * Math.atan(ch / 2 / D) * 180) / Math.PI;
     camera.aspect = cw / ch;
@@ -203,7 +233,7 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[]) {
     if (n === undefined || !face) return;
     busy = true;
     try {
-      const tex = new THREE.CanvasTexture(await snapshot(face, Math.min(2, window.devicePixelRatio || 1)));
+      const tex = new THREE.CanvasTexture(await snapshot(face, Math.min(2, window.devicePixelRatio || 1), fonts));
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       if (n % 2 && n !== faces.length - 1) {

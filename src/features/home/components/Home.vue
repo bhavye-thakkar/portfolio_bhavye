@@ -8,8 +8,8 @@ import Contact from "./Contact.vue";
 import Footer from "../../../components/Footer.vue";
 import SceneLabel from "../../../components/SceneLabel.vue";
 import { t } from "../../../i18n/utils/translate";
-import { cv } from "../../cv/state";
-import { cvBook } from "../../../three/objects/cv-document";
+import { cv, cvCovers } from "../../cv/state";
+import { cvOnDesk } from "../../../three/objects/cv-document";
 import { ref, onMounted, onUnmounted, watchEffect, computed, watch } from "vue";
 import { three } from "../../../three";
 import { animations } from "../../../animations";
@@ -246,13 +246,13 @@ watchEffect((onInvalidate) => {
   });
 });
 
-// No frames for a canvas under a project page, the library or the game: they
-// replace home entirely, and the shelves and the game want the main thread
-// (the game its own GPU time too).
+// No frames for a canvas under a project page, the library, the game or the open
+// CV: they cover home entirely, and the shelves and the game want the main thread
+// (the game, and the page turn in the CV, the GPU's time too).
 watch(
-  [projectVisible, libraryVisible, gameVisible],
-  ([project, library, game]) => {
-    renderer.setIsActive(!project && !library && !game);
+  [projectVisible, libraryVisible, gameVisible, cvCovers],
+  (covered) => {
+    renderer.setIsActive(!covered.some(Boolean));
   },
   { immediate: true },
 );
@@ -367,15 +367,16 @@ watch(isTransitioning, (active) => {
         <Contact id="contact" v-if="projectsLoaded" />
       </div>
       </main>
-      <!-- One label for the CV on both desks: it goes to whichever is on stage. -->
+      <!-- On the CV in the office only: on the home desk it was one label too
+           many (owner, 2026-12-20). -->
       <SceneLabel
-        v-if="!objectVisible && overlayId === null"
+        v-if="stageDark && !objectVisible && overlayId === null"
         below
-        :hologram="stageDark"
-        :box="cvBook.bounds"
-        @hint="cvBook.hint"
+        hologram
+        :box="cvOnDesk.bounds"
+        @hint="cvOnDesk.hint"
         @press="cv.open()"
-        >{{ t("see-my-cv") }}</SceneLabel
+        >{{ t("see-what-ive-done") }}</SceneLabel
       >
       <Footer :withSocial="false"></Footer>
     </Layout>

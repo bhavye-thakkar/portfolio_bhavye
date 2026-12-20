@@ -10,11 +10,11 @@
  * ── ONE DOCUMENT, SEEN ONE PAGE OR TWO AT A TIME ──────────────────────────
  *
  * The CV is two pages, the same two as the PDF (owner, 2026-12-20: not sections
- * on separate cards). Where both fit side by side at a size you can read, the
- * open folder IS the double page: the first page on the inside of the cover, the
- * second on the back. Where they do not, one page comes out over the folder and
- * the visitor turns to the next. Nothing is ever shrunk below `MIN_SCALE` to
- * make it fit; what is taller than the screen scrolls.
+ * on separate cards). Where the whole of it fits the screen at a size you can
+ * read, the open folder IS the double page: the first page on the inside of the
+ * cover, the second on the back. Where it does not, one page comes out over the
+ * folder and turns like a page of a library book (`CvFolder.vue`). Nothing is ever
+ * shrunk below `MIN_SCALE` to make it fit; what is taller than the screen scrolls.
  *
  * Checked by `scripts/cv-folder-check.ts`.
  */
@@ -26,10 +26,8 @@ export const PAGE_W = 740;
 /** The row of buttons at the bottom of the screen. */
 export const ACTIONS_H = 40;
 
-/** 14px type stays at 10px or more to have a whole page on the screen at once... */
+/** 14px type stays at 10px or more. */
 const MIN_SCALE = 0.72;
-/** ...and where it has to scroll anyway, two pages are only worth it at 11px. */
-const MIN_SCROLLING = 0.8;
 const MAX_SCALE = 1.1;
 /** Plastic showing round a page in the open folder. */
 const FRAME = 12;
@@ -60,7 +58,7 @@ export const layoutFor = (W: number, H: number, heights: number[]) => {
   // of the open folder's width, what one page and the plastic round it get
   const share = (1 - SPINE) / (2 - SPINE);
   const wide = ((W - CORNER * 2) * share - FRAME * 2) / pw;
-  const double = !reflow && wide >= ((free - FRAME * 2) / ph >= MIN_SCALE ? MIN_SCALE : MIN_SCROLLING);
+  const double = !reflow && wide >= MIN_SCALE && (free - FRAME * 2) / ph >= MIN_SCALE;
   const byWidth = double ? wide : (W - 40) / pw;
   const byHeight = (free - (double ? FRAME * 2 : 0)) / ph;
   // whole pages if they can be read whole; if they have to scroll anyway, at reading size
@@ -101,14 +99,11 @@ export type Motion = {
   /** 0 in the folder, 1 out. The first page lies on top. */
   pages: number[];
   vp: number[];
-  /** Which page of the single view is up, as it turns. */
-  turn: number;
-  vt: number;
 };
 
-export const restState = (open: boolean, page = 0): Motion => {
+export const restState = (open: boolean): Motion => {
   const v = open ? 1 : 0;
-  return { clip: v, vk: 0, cover: v, vc: 0, pages: [v, v], vp: [0, 0], turn: page, vt: 0 };
+  return { clip: v, vk: 0, cover: v, vc: 0, pages: [v, v], vp: [0, 0] };
 };
 
 /**
@@ -116,15 +111,12 @@ export const restState = (open: boolean, page = 0): Motion => {
  * clock: the clip comes off, then the cover swings and lands, then the pages
  * leave from the top of the stack. Returns true once everything is at rest.
  */
-export const step = (S: Motion, open: boolean, page: number, ms: number): boolean => {
+export const step = (S: Motion, open: boolean, ms: number): boolean => {
+  if (!open) return true;
   let left = Math.min(ms, 100) / 1000;
   while (left > 1e-6) {
     const dt = Math.min(left, 0.008);
     left -= dt;
-    S.vt += ((page - S.turn) * 70 - S.vt * 15) * dt;
-    S.turn += S.vt * dt;
-    if (!open) continue;
-
     // clip: critically damped slide
     S.vk += ((1 - S.clip) * 110 - S.vk * 19) * dt;
     S.clip += S.vk * dt;
@@ -146,15 +138,12 @@ export const step = (S: Motion, open: boolean, page: number, ms: number): boolea
     });
   }
   const still =
-    Math.abs(S.turn - page) < 0.001 &&
-    Math.abs(S.vt) < 0.01 &&
-    (!open ||
-      (Math.abs(S.clip - 1) < 0.002 &&
-        Math.abs(S.vk) < 0.02 &&
-        S.cover === 1 &&
-        S.vc === 0 &&
-        S.pages.every((p, i) => Math.abs(p - 1) <= 0.001 && Math.abs(S.vp[i]!) <= 0.01)));
-  if (still) Object.assign(S, restState(open, page));
+    Math.abs(S.clip - 1) < 0.002 &&
+    Math.abs(S.vk) < 0.02 &&
+    S.cover === 1 &&
+    S.vc === 0 &&
+    S.pages.every((p, i) => Math.abs(p - 1) <= 0.001 && Math.abs(S.vp[i]!) <= 0.01);
+  if (still) Object.assign(S, restState(true));
   return still;
 };
 
@@ -177,8 +166,7 @@ export const pose = (L: Layout, S: Motion) => {
   const pages = L.heights.map((h, i) => {
     const p = S.pages[i]!;
     const from = TUCKED[i]!;
-    const turn = L.double ? 0 : i === 0 ? S.turn : 0;
-    const x = L.double ? (i === 0 ? inside : back) : L.W / 2 - bx - turn * (L.W / 2 + L.pw * L.s * 0.6);
+    const x = L.double ? (i === 0 ? inside : back) : L.W / 2 - bx;
     const y = L.double ? FRAME : L.top - by;
     const fromX = back + from.x * L.fw;
     // a sliding page swings a little against its direction of travel and straightens as it stops

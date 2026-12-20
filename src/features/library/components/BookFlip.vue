@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../../../i18n/utils/translate";
 import { coverSrc, coverSrcset, backCoverSrc, shelfOf, type Book } from "../../../content/library";
 import { webglAvailable, webglSoftware } from "../../../three/core/webgl";
+import { TURN_MS, createSwipe, turnFrames } from "../pageTurn";
 import type { TurnGL } from "../bookTurnGL";
 
 /**
@@ -32,10 +33,8 @@ import type { TurnGL } from "../bookTurnGL";
 const props = defineProps<{ book: Book; open: boolean }>();
 
 const LEAVES = 4;
-/** A page's turn, and the boards' (heavier, a little slower). */
-const TURN_MS = 1100;
+/** The boards are heavier than a page (TURN_MS), and a little slower. */
 const EDGE_MS = 1350;
-const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 
 const shelf = shelfOf(props.book.slug);
 const bookRef = ref<HTMLElement | null>(null);
@@ -100,20 +99,10 @@ function step(dir: 1 | -1) {
     return;
   }
 
-  // The CSS turn: 36 eased steps of a rotation that bends (skew) and lifts (tilt) mid-way.
-  const from = turned ? 0 : -180;
-  const span = turned ? -180 : 180;
-  const bend = turned ? -1 : 1;
-  const frames: Keyframe[] = [];
-  for (let q = 0; q <= 36; q++) {
-    const e = ease(q / 36);
-    const w = Math.sin(Math.PI * e);
-    frames.push({ transform: `rotateY(${(from + span * e).toFixed(2)}deg) skewY(${(bend * w * 1.5).toFixed(2)}deg) rotateX(${(w * 0.6).toFixed(2)}deg)` });
-  }
   leaf.classList.add("moving");
   leaf.style.setProperty("--dur", `${dur}ms`);
   leaf.style.zIndex = String(40 + (turned ? 10 - i : i + 1));
-  const anim = leaf.animate(frames, { duration: dur, easing: "linear", fill: "backwards" });
+  const anim = leaf.animate(turnFrames(turned), { duration: dur, easing: "linear", fill: "backwards" });
   anims.set(leaf, anim);
   // past the vertical it belongs to the other stack
   later(() => anims.get(leaf) === anim && (leaf.style.zIndex = String(40 + (turned ? i + 1 : 10 - i))), dur / 2);
@@ -131,28 +120,10 @@ function step(dir: 1 | -1) {
   };
 }
 
-/** A sideways swipe turns a page as well: left for the next, right for the previous. */
-let swipeFrom: { x: number; y: number } | null = null;
-let swiped = false;
-function onPointerDown(event: PointerEvent) {
-  swipeFrom = { x: event.clientX, y: event.clientY };
-  swiped = false;
-}
-function onPointerUp(event: PointerEvent) {
-  if (!swipeFrom) return;
-  const dx = event.clientX - swipeFrom.x;
-  const dy = event.clientY - swipeFrom.y;
-  swipeFrom = null;
-  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  swiped = true; // the click that may follow is the swipe, not a tap
-  step(dx < 0 ? 1 : -1);
-}
+const swipe = createSwipe(step);
 
 function onClick(event: MouseEvent) {
-  if (swiped) {
-    swiped = false;
-    return;
-  }
+  if (swipe.took()) return;
   const rect = bookRef.value?.getBoundingClientRect();
   if (!rect) return;
   step(event.clientX < rect.left + rect.width / 2 && k.value > 0 ? -1 : 1);
@@ -224,9 +195,9 @@ onBeforeUnmount(() => {
       :data-k="k"
       :class="{ 'flip-book-end': k === LEAVES }"
       @click="onClick"
-      @pointerdown="onPointerDown"
-      @pointerup="onPointerUp"
-      @pointercancel="swipeFrom = null"
+      @pointerdown="swipe.down"
+      @pointerup="swipe.up"
+      @pointercancel="swipe.cancel"
     >
       <span class="flip-stack flip-stack-l" :style="{ width: `${Math.max(0, k - 1) * 3}px` }"></span>
       <span class="flip-stack flip-stack-r" :style="{ width: `${Math.max(0, LEAVES - 1 - k) * 3}px` }"></span>

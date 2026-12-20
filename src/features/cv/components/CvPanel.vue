@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { t } from "../../../i18n/utils/translate";
-import { cv } from "../state";
+import { cv, cvCovers, cvReading } from "../state";
 import { lenis } from "../../../composables/useScroll";
 import Plus from "../../../components/icons/Plus.vue";
 import CvFolder from "./CvFolder.vue";
@@ -19,7 +19,7 @@ import CvFolder from "./CvFolder.vue";
  *     Lenis still swallows wheel events and the CV would not scroll either, and
  *     `styles/index.scss` locks the page itself while it is up.
  *   · `data-scene-blocker`, or the pointer keeps hovering and clicking scene
- *     objects straight through it, including the book that opened it.
+ *     objects straight through it, including the CV that opened it.
  *   · Focus moves here on open and goes back on close, and Escape closes it,
  *     because it is modal.
  *   · NO second header. `App.vue` mounts exactly one `<Header>`; this covers it
@@ -36,6 +36,9 @@ const handleKeydown = (event: KeyboardEvent) => {
   else if (event.key === "ArrowLeft") folderRef.value?.turnBy(-1);
 };
 
+/** A little longer than the wrapper's fade (--transition-route-duration). */
+const covered = setTimeout(() => (cvCovers.value = cvReading.value), 600);
+
 onMounted(async () => {
   lenis.value?.stop();
   window.addEventListener("keydown", handleKeydown);
@@ -44,6 +47,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  clearTimeout(covered);
   window.removeEventListener("keydown", handleKeydown);
   lenis.value?.start();
   if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });

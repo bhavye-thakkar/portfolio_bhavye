@@ -3,7 +3,7 @@ import { ref } from "vue";
 /**
  * ─── IS THE CV UP ─────────────────────────────────────────────────────────
  *
- * One click on the book on the desk, or on its label, and the CV is there. It
+ * One click on the CV on the desk, or on its label, and it is there. It
  * used to stop half way, with the prop open on the desk and a bar offering to
  * read it or put it back; the owner had that out (2026-12-20).
  *
@@ -21,12 +21,15 @@ import { ref } from "vue";
  * import it without pulling Vue components into the scene graph.
  */
 export const cvReading = ref(false);
+/** It has faded all the way in: nothing of the room is to be seen, so the room need not be drawn. */
+export const cvCovers = ref(false);
 
 export const cv = {
   open: () => {
     cvReading.value = true;
   },
   close: () => {
+    cvCovers.value = false;
     cvReading.value = false;
   },
 };

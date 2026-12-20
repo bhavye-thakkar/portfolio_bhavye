@@ -69,6 +69,8 @@ export interface CvEntry {
   /** A second line under the subtitle, e.g. the app a hackathon produced. */
   note?: string;
   bullets?: string[];
+  /** Marks, set so that no figure in them can be taken for another. */
+  scores?: string[];
 }
 
 export interface CvSection {
@@ -125,7 +127,7 @@ export const cvSections: CvSection[] = [
       {
         title: "GUJARAT Technological university (GTU) | 2022– 2026",
         subtitle: "Bachelor in Computer Engineering (BE)",
-        bullets: ["CGPA: 7.95 / 10", "SGPA: 10 / 10 in the final semester"],
+        scores: ["CGPA: 7.95 / 10", "SGPA: 10 / 10 in the final semester"],
       },
     ],
   },

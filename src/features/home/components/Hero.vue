@@ -8,6 +8,7 @@ import Link from "../../../components/Link.vue";
 import { roomObjects } from "../../../content/objects";
 import SceneLabel from "../../../components/SceneLabel.vue";
 import { hotspots3D } from "../../../three/objects/room/hotspots";
+import { cv } from "../../cv/state";
 </script>
 
 <template>
@@ -51,6 +52,10 @@ import { hotspots3D } from "../../../three/objects/room/hotspots";
       <Link to="/library" class="hero-objects-link" data-cursor="circle-black" data-sound="click" data-hoversound="hover">{{
         t("open-the-library")
       }}</Link>
+      <!-- The CV on the desk (three/objects/cv-document.ts). -->
+      <button type="button" class="hero-objects-link" data-cursor="circle-black" data-sound="click" data-hoversound="hover" @click="cv.open()">
+        {{ t("open-the-cv") }}
+      </button>
     </nav>
 
     <!-- The pointer's way in to the books; the keyboard's is the link above. -->
@@ -85,6 +90,7 @@ import { hotspots3D } from "../../../three/objects/room/hotspots";
     width: 1px;
     height: 1px;
     padding: 0;
+    border: 0;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
