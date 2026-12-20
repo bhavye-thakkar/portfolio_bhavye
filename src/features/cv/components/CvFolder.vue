@@ -3,10 +3,10 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, useId, watch } fro
 import { t } from "../../../i18n/utils/translate";
 import { cvFile, cvHeader, cvPages } from "../../../content/cv";
 import { ACTIONS_H, SPINE, layoutFor, pageWidthFor, pose, restState, stageHeight, step } from "../folder";
-import ArrowRightLong from "../../../components/icons/ArrowRightLong.vue";
+import ArrowRight from "../../../components/icons/ArrowRight.vue";
 import Download from "../../../components/icons/Download.vue";
 import CvPage from "./CvPage.vue";
-import { TURN_MS, createSwipe, turnFrames } from "../../library/pageTurn";
+import { TURN_MS, createSwipe, turnFrames, vanishFrames } from "../../library/pageTurn";
 import { webglAvailable, webglSoftware } from "../../../three/core/webgl";
 
 import type { PageFont, TurnGL } from "../../library/bookTurnGL";
@@ -18,10 +18,12 @@ import type { PageFont, TurnGL } from "../../library/bookTurnGL";
  * its cover is seen, and opens by itself: the binder clip comes off, the cover
  * swings round its spine until it lands and the CV slides out. Where there is
  * room the open folder is the double page; where there is not, one page comes
- * out (`../folder.ts` decides, and has the maths). Click that one, or swipe it, or
- * press the button or an arrow key, and it turns: over its left edge onto the
- * open cover, the same bent and lit sheet as in the library's books
- * (`bookTurnGL.ts`), or the same CSS turn where there is no WebGL.
+ * out (`../folder.ts` decides, and has the maths). Click that one, swipe it with a
+ * finger or with two on a trackpad, press the arrow beside it or an arrow key, and
+ * it turns over its left edge: the same bent and lit sheet as in the library's
+ * books (`bookTurnGL.ts`), or the same CSS turn where there is no WebGL. It is
+ * gone once it is over. Left lying on the cover it was a grey strip down the side
+ * of the screen (owner, 2026-12-20).
  *
  * While it is shut it turns toward the pointer, a sheen crosses the plastic and
  * the clips catch the light. Open, it lies still: it is there to be read.
@@ -39,7 +41,6 @@ const OPENS_AFTER = 650;
 const FONTS: PageFont[] = [
   { family: "ProFontWindows", weight: 400, file: "pro-font-windows-400" },
   { family: "ProFontWindows", weight: 700, file: "pro-font-windows-700" },
-  { family: "Urbanist", weight: 700, file: "urbanist-700" },
 ];
 
 const uid = useId().replace(/\W/g, "");
@@ -67,7 +68,7 @@ const layout = computed(() =>
 
 /** Too narrow for a sheet: the page is set again at the screen's own width (`pageWidthFor`). */
 const phone = computed(() => !!layout.value && layout.value.pw < 600);
-/** The first page has been turned over, and lies on the cover. */
+/** The first page has been turned over, and is out of the way. */
 const turned = computed(() => page.value > 0 && !!layout.value && !layout.value.double);
 
 const motion = restState(false);
@@ -228,14 +229,36 @@ const turnTo = (next: number) => {
   };
   const over = next > 0;
   if (turnRef.value) turnRef.value.style.top = px(L.top - held[0]!);
-  if (gl?.turn(sheet, 0, over, TURN_MS, done)) return;
-  sheet.animate(turnFrames(over), { duration: TURN_MS, fill: "backwards" }).onfinish = done;
+  if (gl?.turn(sheet, 0, over, TURN_MS, done, true)) return;
+  pageRefs[0]?.animate(vanishFrames(over), { duration: TURN_MS });
+  sheet.animate(turnFrames(over), { duration: TURN_MS }).onfinish = done;
 };
 
 const swipe = createSwipe((dir) => turnTo(page.value + dir));
 /** Not for a mouse: dragging it across the page selects the text. */
 const handlePointerDown = (event: PointerEvent) => {
   if (event.pointerType !== "mouse") swipe.down(event);
+};
+
+/**
+ * Two fingers sideways on a trackpad come as wheel events, and go on coming after
+ * the fingers have left it: one page a swipe, and the next once the stream is quiet.
+ */
+let pushed = 0;
+let spent = false;
+let quiet: ReturnType<typeof setTimeout> | undefined;
+const handleWheel = (event: WheelEvent) => {
+  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+  event.preventDefault(); // or the browser takes it for its own back and forward
+  clearTimeout(quiet);
+  quiet = setTimeout(() => {
+    pushed = 0;
+    spent = false;
+  }, 150);
+  pushed += event.deltaX;
+  if (spent || Math.abs(pushed) < 40) return;
+  spent = true;
+  turnTo(page.value + Math.sign(pushed));
 };
 
 const handleClick = (event: MouseEvent) => {
@@ -292,6 +315,7 @@ watch(
 
 onBeforeUnmount(() => {
   gone = true;
+  clearTimeout(quiet);
   gl?.dispose();
   clearTimeout(timer);
   observer?.disconnect();
@@ -312,6 +336,16 @@ const sizes = computed(() => {
   };
 });
 
+/** Beside the page where there is table to put them on, and otherwise down in the corners, off the text. */
+const ARROW = 44;
+const arrows = computed(() => {
+  const L = layout.value;
+  if (!L || L.double) return null;
+  const beside = (L.W - L.pw * L.s) / 2;
+  const fits = beside >= ARROW + 16;
+  return { low: !fits, inset: px(fits ? Math.max(8, beside - ARROW - 16) : 12) };
+});
+
 defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
 </script>
 
@@ -322,6 +356,7 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
     :class="{ 'cv-folder-phone': phone, 'cv-folder-single': layout && !layout.double }"
     :style="sizes"
     @pointermove="handlePointerMove"
+    @wheel="handleWheel"
   >
     <div class="cv-folder-table" aria-hidden="true"></div>
 
@@ -346,15 +381,15 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
             :key="i"
             :ref="(el) => (pageRefs[i] = el as HTMLElement | null)"
             class="cv-page"
-            :class="{ 'cv-page-turning': i === 0 && (turned || turning) }"
+            :class="{ 'cv-page-turning': i === 0 && turning, 'cv-page-over': i === 0 && turned && !turning }"
             :aria-label="t('cv-page-n-of-m', { n: String(i + 1), m: String(cvPages.length) })"
           >
-            <div class="cv-leaf" :style="{ transform: i === 0 && turned ? 'rotateY(-180deg)' : undefined }">
+            <div class="cv-leaf">
               <div class="cv-front" :inert="!open || (!layout?.double && page !== i)">
                 <CvPage :page="i" />
                 <span class="flip-corner"></span>
               </div>
-              <!-- printed on one side: what is seen of it once it has been turned -->
+              <!-- printed on one side: what is seen of it as it goes over -->
               <div v-if="i === 0" class="cv-back" aria-hidden="true"></div>
             </div>
           </section>
@@ -529,36 +564,37 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
       ></div>
     </div>
 
+    <template v-if="arrows">
+      <button
+        v-for="by in [-1, 1]"
+        :key="by"
+        type="button"
+        class="cv-arrow"
+        :class="{ 'cv-arrow-back': by < 0, 'cv-arrow-low': arrows.low }"
+        :style="{ [by < 0 ? 'left' : 'right']: arrows.inset }"
+        :aria-label="t(by < 0 ? 'previous-page' : 'next-page')"
+        :aria-disabled="!cvPages[page + by]"
+        data-sound="click"
+        data-hoversound="hover"
+        @click="turnTo(page + by)"
+      >
+        <ArrowRight class="cv-arrow-icon" />
+      </button>
+      <p class="visually-hidden cv-folder-live" aria-live="polite">
+        {{ t("cv-page-n-of-m", { n: String(page + 1), m: String(cvPages.length) }) }}
+      </p>
+    </template>
+
     <div class="cv-folder-actions" :style="{ height: `${ACTIONS_H}px` }">
-      <template v-if="layout && !layout.double">
-        <p class="cv-folder-count" aria-live="polite">
-          <span class="visually-hidden">{{
-            t("cv-page-n-of-m", { n: String(page + 1), m: String(cvPages.length) })
-          }}</span>
-          <span aria-hidden="true">{{ page + 1 }}/{{ cvPages.length }}</span>
-        </p>
-        <button
-          type="button"
-          class="cv-folder-action"
-          data-sound="click"
-          data-hoversound="hover"
-          @click="turnTo(page === 0 ? 1 : 0)"
-        >
-          <ArrowRightLong class="cv-folder-arrow" :class="{ 'cv-folder-arrow-back': page > 0 }" />
-          {{ t(page === 0 ? (phone ? "next" : "next-page") : phone ? "back" : "previous-page") }}
-        </button>
-      </template>
       <a
-        class="cv-folder-action cv-folder-action-ghost"
+        class="cv-folder-action"
         :href="cvFile"
         download
         data-sound="click"
         data-hoversound="hover"
-        :aria-label="t('download-cv')"
       >
-        <Download class="cv-folder-arrow" />
-        <!-- beside the page buttons on a phone there is room for the word and no more -->
-        {{ t(phone ? "download" : "download-cv") }}
+        <Download class="cv-folder-download" />
+        {{ t("download-cv") }}
       </a>
     </div>
   </div>
@@ -839,7 +875,11 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   transform-origin: 0 50%;
 }
 
-/* In three dimensions only while it is over, or on its way: there the browser
+.cv-page-over {
+  visibility: hidden;
+}
+
+/* In three dimensions only while it is on its way: there the browser
    draws the page once and scales the picture, and lying still its type is soft. */
 .cv-page-turning {
   /* the eye the turning sheet is drawn for (bookTurnGL.ts, DEPTH), over its hinge */
@@ -936,21 +976,68 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   }
 }
 
-.cv-folder-count {
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-sm);
-  border-radius: var(--radius-sm);
-  background: var(--color-dark-blue-400);
-  font-size: var(--font-size-sm);
-}
-
-.cv-folder-arrow {
+.cv-folder-download {
   width: 18px;
   --icon-color: currentColor;
+}
 
-  &-back {
+/* One each side of the page, in the close button's own dress. */
+.cv-arrow {
+  position: fixed;
+  z-index: 1;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: var(--stroke-sm) solid var(--color-cyan-400);
+  background: var(--color-dark-blue-500);
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease-in-out,
+    opacity 0.18s ease-in-out;
+  --icon-color: var(--color-white-400);
+  --stroke-width: 3px;
+
+  /* no room beside the page: level with the download, off the text */
+  &-low {
+    top: auto;
+    bottom: 8px;
+    margin-top: 0;
+  }
+
+  &-icon {
+    width: 16px;
+  }
+
+  &-back &-icon {
     transform: rotate(180deg);
+  }
+
+  /* not `disabled`: the arrow just pressed would lose the keyboard's focus */
+  &[aria-disabled="true"] {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* dimmed, it lets the text under it through */
+  &-low[aria-disabled="true"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  @include mixins.hover {
+    &:not([aria-disabled="true"]):hover {
+      background: var(--color-cyan-500);
+    }
   }
 }
 
@@ -975,11 +1062,6 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
 
   @include mixins.mq("sm") {
     font-size: var(--font-size-sm);
-  }
-
-  &-ghost {
-    background: var(--color-dark-blue-400);
-    color: var(--ice);
   }
 
   &:focus-visible {

@@ -9,6 +9,12 @@ export const TURN_MS = 1100;
 
 export const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 
+/**
+ * How much of a sheet is still seen, `over` being 0 lying as it was to 1 turned: for
+ * a page with nowhere to lie once it is turned, it fades from the upright on.
+ */
+export const vanishing = (over: number) => (over > 0.5 ? 1 - (over * 2 - 1) ** 1.5 : 1);
+
 /** The CSS turn, where there is no sheet to bend: 36 eased steps of a rotation that bends (skew) and lifts (tilt) mid-way. */
 export const turnFrames = (turned: boolean): Keyframe[] => {
   const from = turned ? 0 : -180;
@@ -22,6 +28,10 @@ export const turnFrames = (turned: boolean): Keyframe[] => {
     };
   });
 };
+
+/** The same turn's `vanishing`. For the element round the leaf: opacity on the leaf itself flattens its two faces into one. */
+export const vanishFrames = (turned: boolean): Keyframe[] =>
+  Array.from({ length: 37 }, (_, q) => ({ opacity: vanishing(turned ? ease(q / 36) : 1 - ease(q / 36)) }));
 
 /** A sideways swipe turns a page: left for the next, right for the previous. Up and down stay the page's scroll. */
 export const createSwipe = (turn: (dir: 1 | -1) => void) => {

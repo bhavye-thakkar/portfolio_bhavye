@@ -168,14 +168,11 @@ const props = defineProps<{ page: number }>();
   }
 }
 
-/* Not in the document's own face: its 9 and its slashed 0 are the same shape at
-   this size, and 7.95 was read as 7.05 (owner, 2026-12-20). */
+/* Larger than the text round them, in the same face: at 14px its 9 closes up into
+   its slashed 0, and 7.95 was read as 7.05 (owner, 2026-12-20). */
 .cv-scores {
-  font-family: "Urbanist", system-ui, sans-serif;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 18px;
   line-height: 1.15;
-  letter-spacing: 0.02em;
   color: #1c1c1c;
 }
 

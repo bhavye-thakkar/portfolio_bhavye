@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ease } from "./pageTurn";
+import { ease, vanishing } from "./pageTurn";
 
 /**
  * The page turn of the reference magazine (the "Team Zine" artifact), ported:
@@ -141,6 +141,7 @@ type Flip = {
   dur: number;
   start: number;
   z0: number;
+  vanish: boolean;
   done: () => void;
 };
 
@@ -306,6 +307,14 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[], fonts: Pag
     return sheet;
   };
 
+  /** The sheet at the angle `th`; how much it lifts, and so how deep its shadow is, is what comes back. */
+  const draw = (f: Flip, th: number) => {
+    bend(f.sheet.geo, th, f.dir, f.z0);
+    const seen = f.vanish ? vanishing(th / Math.PI) : 1;
+    f.sheet.front.material.opacity = f.sheet.back.material.opacity = seen;
+    return Math.sin(th) * seen;
+  };
+
   const drop = (f: Flip) => {
     scene.remove(f.sheet.front, f.sheet.back);
     f.leaf.style.visibility = "";
@@ -317,9 +326,7 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[], fonts: Pag
     let lift = 0;
     flips = flips.filter((f) => {
       const p = Math.max(0, Math.min(1, (now - f.start) / f.dur));
-      const th = f.from + (f.to - f.from) * ease(p);
-      bend(f.sheet.geo, th, f.dir, f.z0);
-      lift = Math.max(lift, Math.sin(th));
+      lift = Math.max(lift, draw(f, f.from + (f.to - f.from) * ease(p)));
       if (p < 1) return true;
       drop(f);
       return false;
@@ -342,8 +349,11 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[], fonts: Pag
 
   return {
     prepare,
-    /** Turn leaf `i` (faces 2i and 2i+1) over. False when the textures are not ready: use the CSS turn. */
-    turn(leaf: HTMLElement, i: number, flipped: boolean, dur: number, done: () => void) {
+    /**
+     * Turn leaf `i` (faces 2i and 2i+1) over; `vanish`, and it is gone by the time
+     * it lies. False when the textures are not ready: use the CSS turn.
+     */
+    turn(leaf: HTMLElement, i: number, flipped: boolean, dur: number, done: () => void, vanish = false) {
       const front = textures.get(2 * i);
       const back = textures.get(2 * i + 1);
       if (dead || !front || !back || !has(2 * i) || !has(2 * i + 1) || !fit()) return false;
@@ -360,11 +370,12 @@ export function createTurnGL(book: HTMLElement, faces: HTMLElement[], fonts: Pag
         dur,
         start: performance.now(),
         z0: 0.5 + flips.length * 0.4,
+        vanish,
         done,
       };
       scene.add(sheet.front, sheet.back);
       flips.push(f);
-      bend(sheet.geo, f.from, f.dir, f.z0);
+      draw(f, f.from);
       canvas.style.display = "block";
       renderer.render(scene, camera);
       leaf.style.visibility = "hidden";
