@@ -7,19 +7,6 @@ Newest first. Entries before 2026-12-06 were written from the git history.
 
 ## 2026-12-18
 
-- The 404 page is now the game: an unknown address plays the Toybox Drive
-  yard with its letters reading 404 over NOT FOUND, a line that the page does
-  not exist and a link home. Vercel still answers it with a 404 status from
-  `dist/404.html` and the title is still "Page not found", so nothing about
-  indexing changes; `NotFound.vue` is gone.
-- Offline: the service worker sends a navigation that fails to
-  `/game?offline&from=<page>` (the yard reads OFFLINE, Try again returns to
-  the page); `usePwa.ts` warms the game's code after the first visit, and the
-  worker now matches cached files ignoring `Vary` (a host that answers
-  `Vary: Origin` made every cached module and font miss offline).
-- The hero's left monitor plays the game on a canvas in the site's colours
-  (no new page or link for crawlers; the screen is a 3D hotspot to /game).
-
 - /project/monday: both clips re-made to explain themselves, with a caption on
   every beat: a 37-second tour of the whole app (the file drop, Home's
   Verified tasks, Ctrl+Space from any app, a watched Claude Code session,

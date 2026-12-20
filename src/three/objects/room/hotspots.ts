@@ -7,7 +7,6 @@ import { sceneWeights } from "../../../animations/scenes";
 import { lerp } from "../../../utils/math";
 import { getRoomMaterial } from "../../common/materials";
 import { orchid } from "./orchid";
-import { desktops } from "./desktops";
 
 import type { ClickableBox3 } from "../../types";
 
@@ -42,8 +41,6 @@ type Hotspot = {
   measure: (box: Box3) => void;
   hover: number;
   apply: (hover: number) => void;
-  /** Instead of a plain route change (the game's screen dives into the game first). */
-  open?: () => void;
 };
 
 const router = useRouter();
@@ -68,8 +65,7 @@ const add = (hotspot: Omit<Hotspot, "hover">) => {
     // hit, but the guard is cheap and the failure mode, navigating to an
     // object page from halfway down the site, is bad.
     if (sceneWeights.hero < HERO_VISIBLE) return;
-    if (hotspot.open) hotspot.open();
-    else router.push(hotspot.to);
+    router.push(hotspot.to);
   };
   box.hoverSound = "hover";
   raycast.boxesToCheck.push(box);
@@ -157,23 +153,6 @@ const init = (frame: Mesh | undefined, shelf: Mesh | undefined) => {
       apply: (hover) => {
         frameMaterial?.color.lerpColors(frameBase, frameLit, hover);
       },
-    });
-  }
-
-  // The left monitor plays the game (room/desktops.ts); a click dives into it.
-  const screen = desktops.gameScreen();
-  if (screen) {
-    add({
-      slug: "game",
-      to: "/game",
-      inspect: false,
-      box: new Box3() as ClickableBox3,
-      measure: (box) => {
-        screen.mesh.updateWorldMatrix(true, false);
-        box.copy(screen.local).applyMatrix4(screen.mesh.matrixWorld).expandByScalar(0.04);
-      },
-      apply: desktops.setGameHover,
-      open: () => desktops.dive(() => router.push("/game")),
     });
   }
 

@@ -446,59 +446,6 @@ const glyph = (ch: string) => {
     case "E":
       poly(s, [0, 0, 7.4, 0, 7.4, 2.5, 2.8, 2.5, 2.8, 3.8, 6.6, 3.8, 6.6, 6.2, 2.8, 6.2, 2.8, 7.5, 7.4, 7.5, 7.4, 10, 0, 10]);
       break;
-    // The 404 and offline yards (Game.vue) spell more than the name: the same stems (2.8) and bars (2.5).
-    case "F":
-      poly(s, [0, 0, 2.8, 0, 2.8, 3.8, 6.6, 3.8, 6.6, 6.2, 2.8, 6.2, 2.8, 7.5, 7.4, 7.5, 7.4, 10, 0, 10]);
-      break;
-    case "L":
-      poly(s, [0, 0, 7.2, 0, 7.2, 2.5, 2.8, 2.5, 2.8, 10, 0, 10]);
-      break;
-    case "I":
-      poly(s, [0, 0, 2.8, 0, 2.8, 10, 0, 10]);
-      break;
-    case "T":
-      poly(s, [2.8, 0, 5.6, 0, 5.6, 7.5, 8.4, 7.5, 8.4, 10, 0, 10, 0, 7.5, 2.8, 7.5]);
-      break;
-    case "N":
-      poly(s, [0, 0, 2.8, 0, 2.8, 5.2, 5.5, 0, 8.3, 0, 8.3, 10, 5.5, 10, 5.5, 4.8, 2.8, 10, 0, 10]);
-      break;
-    case "O":
-    case "0": {
-      // the zero is the O drawn narrower
-      const rx = ch === "O" ? 4.4 : 3.7;
-      s.absellipse(rx, 5, rx, 5, 0, Math.PI * 2, false, 0);
-      hole().absellipse(rx, 5, rx - 2.7, 2.5, 0, Math.PI * 2, true, 0);
-      break;
-    }
-    case "U":
-      s.moveTo(0, 10);
-      s.lineTo(0, 4.2);
-      s.absellipse(4.15, 4.2, 4.15, 4.2, Math.PI, Math.PI * 2, false, 0);
-      s.lineTo(8.3, 10);
-      s.lineTo(5.5, 10);
-      s.lineTo(5.5, 4.2);
-      s.absellipse(4.15, 4.2, 1.35, 1.6, 0, Math.PI, true, 0);
-      s.lineTo(2.8, 10);
-      s.closePath();
-      break;
-    case "D": {
-      s.moveTo(0, 0);
-      s.lineTo(3.6, 0);
-      s.absellipse(3.6, 5, 4.6, 5, -Math.PI / 2, Math.PI / 2, false, 0);
-      s.lineTo(0, 10);
-      s.closePath();
-      const bowl = hole();
-      bowl.moveTo(2.8, 2.5);
-      bowl.lineTo(3.6, 2.5);
-      bowl.absellipse(3.6, 5, 2.0, 2.5, -Math.PI / 2, Math.PI / 2, false, 0);
-      bowl.lineTo(2.8, 7.5);
-      bowl.closePath();
-      break;
-    }
-    case "4":
-      poly(s, [4.4, 0, 7.1, 0, 7.1, 2.2, 8.4, 2.2, 8.4, 4.6, 7.1, 4.6, 7.1, 10, 4.6, 10, 0, 4.6, 0, 2.2, 4.4, 2.2]);
-      poly(hole(), [2.2, 4.6, 4.4, 4.6, 4.4, 7.2]);
-      break;
     default:
       return null;
   }
@@ -557,14 +504,12 @@ const SUN = "#ffd6a8";
 const CREAM = "#fff3e4";
 const LETTER_FACE = "#fbeeff";
 const LETTER_SIDE = "#b596ff";
-/** Rows of letters, back row first: `size` scales the 10-unit-tall letterforms, `z` is the row's depth. */
-export type YardRows = { text: string; size: number; z: number }[];
-const NAME: YardRows = [{ text: "BHAVYE", size: 0.16, z: 0 }];
+const WORD = "BHAVYE";
 
 /** The capture hook QA turns on before mount (`window.__tbProbe = true`). */
 type Probe = { car: Car; world: World; info: THREE.WebGLInfo; paused: boolean; step: (ms: number) => string };
 
-export const mountToybox = (root: HTMLElement, rows: YardRows = NAME): (() => void) => {
+export const mountToybox = (root: HTMLElement): (() => void) => {
   const host = root.querySelector<HTMLElement>(".tb-gl");
   if (!host) return () => {};
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -881,46 +826,35 @@ export const mountToybox = (root: HTMLElement, rows: YardRows = NAME): (() => vo
   const bodies: Body[] = [];
   const linked: { body: Body; mesh: THREE.Object3D }[] = [];
   const letters: { body: Body; face: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial }[] = [];
+  const GL = 0.16;
+  const lgeos = Array.from(WORD).map((ch) => {
+    const shape = glyph(ch);
+    if (!shape) return null;
+    const g = new THREE.ExtrudeGeometry(shape, { depth: 2.6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.42, bevelSegments: 3, curveSegments: 12 });
+    g.scale(GL, GL, GL);
+    g.computeBoundingBox();
+    g.center();
+    return keep(g);
+  });
+  const GAP = 0.2;
+  const rowW = lgeos.reduce((s, g) => s + (g?.boundingBox ? g.boundingBox.max.x - g.boundingBox.min.x : 0), 0) + GAP * (lgeos.length - 1);
   const STAGGER = [0.12, -0.16, 0.1, -0.12, 0.2, -0.1];
   const TILT = [0.07, -0.05, 0.06, -0.07, 0.05, -0.06];
-  const laid = rows.map(({ text, size }) => {
-    const gap = size * 1.25;
-    const geos = Array.from(text).map((ch) => {
-      const shape = glyph(ch);
-      if (!shape) return null; // a space
-      const g = new THREE.ExtrudeGeometry(shape, { depth: 2.6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.42, bevelSegments: 3, curveSegments: 12 });
-      g.scale(size, size, size);
-      g.computeBoundingBox();
-      g.center();
-      return keep(g);
-    });
-    const width = geos.reduce((w, g) => w + (g?.boundingBox ? g.boundingBox.max.x - g.boundingBox.min.x : size * 4), 0) + gap * (geos.length - 1);
-    return { geos, gap, width };
-  });
-  const rowW = Math.max(...laid.map((r) => r.width));
-  const message = rows !== NAME;
-  let li = 0;
-  laid.forEach(({ geos, gap, width }, r) => {
-    let lx = -width / 2;
-    for (const g of geos) {
-      if (!g?.boundingBox) {
-        lx += rows[r]!.size * 4 + gap;
-        continue;
-      }
-      const bb = g.boundingBox;
-      const h: V = [(bb.max.x - bb.min.x) / 2, (bb.max.y - bb.min.y) / 2, (bb.max.z - bb.min.z) / 2];
-      const face = keep(new THREE.MeshStandardMaterial({ color: LETTER_FACE, roughness: 0.6 }));
-      const side = keep(new THREE.MeshStandardMaterial({ color: LETTER_SIDE, roughness: 0.7 }));
-      const mesh = new THREE.Mesh(g, [face, side]);
-      mesh.castShadow = mesh.receiveShadow = true;
-      scene.add(mesh);
-      const body = box([lx + h[0], h[1], rows[r]!.z + STAGGER[li % 6]!], h, 2.2, LETTER, TILT[li % 6]!, true);
-      bodies.push(body);
-      linked.push({ body, mesh });
-      letters.push({ body, face, side });
-      lx += h[0] * 2 + gap;
-      li++;
-    }
+  let lx = -rowW / 2;
+  lgeos.forEach((g, i) => {
+    if (!g?.boundingBox) return;
+    const bb = g.boundingBox;
+    const h: V = [(bb.max.x - bb.min.x) / 2, (bb.max.y - bb.min.y) / 2, (bb.max.z - bb.min.z) / 2];
+    const face = keep(new THREE.MeshStandardMaterial({ color: LETTER_FACE, roughness: 0.6 }));
+    const side = keep(new THREE.MeshStandardMaterial({ color: LETTER_SIDE, roughness: 0.7 }));
+    const mesh = new THREE.Mesh(g, [face, side]);
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
+    const body = box([lx + h[0], h[1], STAGGER[i % 6]!], h, 2.2, LETTER, TILT[i % 6]!, true);
+    bodies.push(body);
+    linked.push({ body, mesh });
+    letters.push({ body, face, side });
+    lx += h[0] * 2 + GAP;
   });
 
   /* ---------- crates ---------- */
@@ -1272,9 +1206,6 @@ export const mountToybox = (root: HTMLElement, rows: YardRows = NAME): (() => vo
     EL = ((46 + 14 * tall) * Math.PI) / 180;
     // a three-quarter yaw slides the name sideways in a tall frame, so stand square there
     YAWC = (clamp((camera.aspect - 0.8) * 1.5) * 10 * Math.PI) / 180;
-    // A message yard (404, offline) has more letters, in two rows on the 404: on a phone, whose lower half is
-    // the page's copy, they stand higher in the frame.
-    HOME.z = 0.2 + (message ? 1.9 * tall : 0);
     const tanH = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
     const frac = camera.aspect >= 1.2 ? 0.66 : 0.78 + 0.04 * tall;
     // squarish frames also fit the demo loop across, so the car never drags the name
@@ -1298,8 +1229,7 @@ export const mountToybox = (root: HTMLElement, rows: YardRows = NAME): (() => vo
   fit();
   const placeCamera = (dt: number, t: number) => {
     // narrow frames hold the whole name and let the car roam more
-    // a message has to be read whole, so its yard follows the car less (the edge guard below still applies)
-    const fx = clamp((camera.aspect - 0.6) * 0.5, 0.08, 0.45) * (message ? 0.3 : 1);
+    const fx = clamp((camera.aspect - 0.6) * 0.5, 0.08, 0.45);
     camGoal.set(HOME.x + (car.x - HOME.x) * fx, HOME.y, HOME.z + (car.z - HOME.z) * 0.45);
     // keep the car itself comfortably inside the frame
     probeCam.position.set(camGoal.x + Math.sin(YAWC) * Math.cos(EL) * dist, camGoal.y + Math.sin(EL) * dist, camGoal.z + Math.cos(YAWC) * Math.cos(EL) * dist);

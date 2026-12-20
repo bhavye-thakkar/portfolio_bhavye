@@ -22,11 +22,10 @@
  *
  * ── THE THREE STRATEGIES ──────────────────────────────────────────────────
  *
- *   NAVIGATION      network first; a stale HTML shell served while online
- *                   would pin an old build's script tags forever, which is the
- *                   one thing worth a round trip. Offline, every page lands on
- *                   the game, like Chrome's dino (2026-12-18), which boots from
- *                   the cached shell (the app is an SPA: one document, any route).
+ *   NAVIGATION      network first, cached shell as the fallback. The app is an
+ *                   SPA, so every route is the same document; a stale HTML
+ *                   shell served while online would pin an old build's script
+ *                   tags forever, which is the one thing worth a round trip.
  *   BUILD OUTPUT    cache first. `/assets/` and `/chunks/` are content-hashed
  *                   by Vite, so a given URL's bytes never change and a
  *                   revalidation could only ever confirm what we have. Fonts,
@@ -154,25 +153,22 @@ const put = async (request, response) => {
   return response;
 };
 
-const networkFirst = async (request) => {
+const networkFirst = async (request, fallback) => {
   try {
     return await put(request, await fetch(request));
   } catch {
-    const cached = await caches.match(request, MATCH);
+    const cached = await caches.match(request);
     if (cached) return cached;
+    if (fallback) {
+      const shell = await caches.match(fallback);
+      if (shell) return shell;
+    }
     throw new Error("offline and uncached");
   }
 };
 
-/**
- * A same-origin file is the same file whoever asks. Some hosts answer `Vary: Origin` (vite preview does), and a
- * module script or a font asks with an Origin header the warm-up's plain fetch (usePwa.ts) did not send: matched
- * strictly, every one of them missed and the offline game could not boot (2026-12-18).
- */
-const MATCH = { ignoreVary: true };
-
 const cacheFirst = async (request) => {
-  const cached = await caches.match(request, MATCH);
+  const cached = await caches.match(request);
   if (cached) return cached;
   return put(request, await fetch(request));
 };
@@ -193,19 +189,9 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => put(request, response))
-        .catch(async () => {
-          // Offline, like Chrome's dino (owner, 2026-12-18): whatever page was asked for, the visit lands on the
-          // game, which says it is offline and offers Try again back to that page (Game.vue). usePwa.ts warms the
-          // game's code into this cache after the first visit, and the cached shell boots it.
-          if (url.pathname.replace(/\/+$/, "") !== "/game") {
-            const to = new URL(`/game?offline&from=${encodeURIComponent(url.pathname + url.search)}`, self.location.origin);
-            return Response.redirect(to.href, 302);
-          }
-          const shell = (await caches.match(request)) || (await caches.match("/"));
-          return shell || new Response(OFFLINE_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
-        }),
+      networkFirst(request, "/").catch(
+        () => new Response(OFFLINE_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } }),
+      ),
     );
     return;
   }
