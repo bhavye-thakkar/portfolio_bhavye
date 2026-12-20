@@ -91,19 +91,6 @@ export const cvHeader = {
 /** The file the "Open the full CV" action opens. Lives in `public/cv/`. */
 export const cvFile = "/cv/Bhavye-Thakkar-CV.pdf";
 
-/**
- * How the document is dealt out: the folder holds four pages, and each one
- * carries these sections of `cvSections` (by index) and opens the CV at the
- * first of them. The titles and details are captions, short enough for a print
- * on a phone; every name in them is in the sections below.
- */
-export const cvPages = [
-  { title: "Experience", detail: "Notionmind, Unispace", sections: [0] },
-  { title: "Education", detail: "GTU, 4 certificates", sections: [1, 2] },
-  { title: "Projects", detail: "Python, Flutter", sections: [3] },
-  { title: "Hackathons", detail: "Indore, Ahmedabad", sections: [4] },
-];
-
 export const cvSections: CvSection[] = [
   {
     label: "Professional Experience",
@@ -199,3 +186,6 @@ export const cvSections: CvSection[] = [
     ],
   },
 ];
+
+/** The two pages, broken where the PDF breaks: experience, education and certificates, then projects and hackathons. */
+export const cvPages: CvSection[][] = [cvSections.slice(0, 3), cvSections.slice(3)];

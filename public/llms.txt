@@ -175,10 +175,9 @@ made.
 
 ## CV
 
-The full CV as published by the author. In the site it is the blue folder
+The full CV as published by the author. In the site it is the book
 lying on the desk in the hero scene and on the Experience workstation: clicking
-it opens the folder, and a prompt brings it up with the readable copy on its
-four pages.
+it, or its "See my CV" label, opens a folder with the CV's two pages to read.
 
 - [Curriculum Vitae (PDF)](https://bhavye.vercel.app/cv/Bhavye-Thakkar-CV.pdf)
 

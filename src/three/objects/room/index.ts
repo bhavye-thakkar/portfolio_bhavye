@@ -24,9 +24,8 @@ const chairScrollRotation = new Euler();
  *
  * It is on the hero desk as well as the Experience one because the CV should
  * not be gated behind eleven screens of scroll: this is the first thing on the
- * page, and the same folder and the same panel. The two are
- * never on screen at once, `hero` and `experience` are mutually exclusive
- * scene weights.
+ * page, and the same book opening the same CV. The two are never on screen at
+ * once, `hero` and `experience` are mutually exclusive scene weights.
  *
  * The position is in ROOM-LOCAL space, and it was measured rather than picked:
  * the desk surface is at y 1.5 (the mouse sits at 1.50 and the speaker at
@@ -35,9 +34,8 @@ const chairScrollRotation = new Euler();
  * A child of the room group, because the hero timeline yaws that group as the
  * page scrolls.
  *
- * Full size, the same as the Experience one: an A4 folder next to a mouse is
- * exactly the right size, and from the hero camera it is only about a hundred
- * pixels wide, so every bit of size goes toward it reading as a CV.
+ * Full size, the same as the Experience one: an A4 book next to a mouse is
+ * exactly the right size.
  */
 let cvDocument: ReturnType<typeof createCvDocument> | null = null;
 

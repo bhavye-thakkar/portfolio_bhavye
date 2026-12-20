@@ -30,7 +30,6 @@ import ObjectDetail from "./features/objects/components/ObjectDetail.vue";
 import ExperienceDetail from "./features/experience/components/ExperienceDetail.vue";
 import Library from "./features/library/components/Library.vue";
 import BookDetail from "./features/library/components/BookDetail.vue";
-import CvPrompt from "./features/cv/components/CvPrompt.vue";
 import { cvReading } from "./features/cv/state";
 import ProjectBackground from "./features/projects/components/ProjectBackground.vue";
 import { useClickSound } from "./features/sounds/composables/useClickSounds";
@@ -218,10 +217,6 @@ const { isTouch } = useAgent();
       <CvPanel v-if="cvReading" />
     </Transition>
   </div>
-
-  <!-- The bar that appears while the CV is lifted in the scene. Always
-       mounted: it is also where the CV store is wired to the scene graph. -->
-  <CvPrompt />
 
   <!-- overlay page -->
   <ProjectBackground />
@@ -445,17 +440,14 @@ const { isTouch } = useAgent();
   }
 }
 
-/* The CV: the folder, and the reading sheet over it. Its own scroller, the CV
-   is longer than a viewport on every size, and the page behind it must not move
-   while it is being read. */
+/* The CV, in its folder. Its own scroller, for the screens a whole page does not
+   fit on; the page behind it must not move while it is being read. */
 .cv-wrapper {
   position: fixed;
   inset: 0;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 0 var(--space-outer);
   z-index: var(--z-index-cv);
   visibility: hidden;
   pointer-events: none;

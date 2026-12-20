@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import { cv, cvStage } from "../features/cv/state";
+import { cv, cvReading } from "../features/cv/state";
 import Lenis from "lenis";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ref, shallowRef, onMounted, onUnmounted, watch } from "vue";
@@ -63,7 +63,7 @@ export const useScroll = () => {
     if (location.search.includes("qa=1")) {
       const qa = window as unknown as Record<string, unknown>;
       qa.__lenis = lenis.value;
-      qa.__cv = { cvStage, cv };
+      qa.__cv = { cvReading, cv };
       qa.__gsap = gsap;
       // Story poses are driven by an IntersectionObserver, which never fires in
       // a headless or inactive tab; this is the only way to reach a chapter

@@ -6,6 +6,10 @@ import Experience from "./Experience.vue";
 import Projects from "./Projects.vue";
 import Contact from "./Contact.vue";
 import Footer from "../../../components/Footer.vue";
+import SceneLabel from "../../../components/SceneLabel.vue";
+import { t } from "../../../i18n/utils/translate";
+import { cv } from "../../cv/state";
+import { cvBook } from "../../../three/objects/cv-document";
 import { ref, onMounted, onUnmounted, watchEffect, computed, watch } from "vue";
 import { three } from "../../../three";
 import { animations } from "../../../animations";
@@ -363,6 +367,16 @@ watch(isTransitioning, (active) => {
         <Contact id="contact" v-if="projectsLoaded" />
       </div>
       </main>
+      <!-- One label for the CV on both desks: it goes to whichever is on stage. -->
+      <SceneLabel
+        v-if="!objectVisible && overlayId === null"
+        below
+        :hologram="stageDark"
+        :box="cvBook.bounds"
+        @hint="cvBook.hint"
+        @press="cv.open()"
+        >{{ t("see-my-cv") }}</SceneLabel
+      >
       <Footer :withSocial="false"></Footer>
     </Layout>
   </div>

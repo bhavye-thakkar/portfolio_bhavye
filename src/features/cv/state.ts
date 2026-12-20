@@ -1,19 +1,11 @@
-import { computed, ref } from "vue";
+import { ref } from "vue";
 
 /**
- * ─── THE CV'S THREE STATES ────────────────────────────────────────────────
+ * ─── IS THE CV UP ─────────────────────────────────────────────────────────
  *
- *   closed   the CV's folder lies shut on the desk
- *   open     the folder has opened and the CV in it tipped up to face the
- *            camera. This is a PHYSICAL state: it happens in the 3D scene, at
- *            desk scale, with the camera where it was. A small prompt offers
- *            to read it.
- *   reading  the readable panel is up over the scene.
- *
- * The middle one is the whole point. The first version went straight from a
- * click to a full-screen document, which meant the prop was a button with a
- * nice animation playing behind a modal nobody could see. Now the click opens
- * the folder and nothing else; reading is a second, deliberate step.
+ * One click on the book on the desk, or on its label, and the CV is there. It
+ * used to stop half way, with the prop open on the desk and a bar offering to
+ * read it or put it back; the owner had that out (2026-12-20).
  *
  * ── WHY THIS IS A MODULE REF AND NOT A ROUTE ──────────────────────────────
  *
@@ -28,32 +20,13 @@ import { computed, ref } from "vue";
  * It lives in its own module rather than in a component so the 3D scene can
  * import it without pulling Vue components into the scene graph.
  */
-export type CvStage = "closed" | "open" | "reading";
-
-export const cvStage = ref<CvStage>("closed");
-
-/** The folder is open in the scene in both of the non-closed states. */
-export const cvDocumentOpen = computed(() => cvStage.value !== "closed");
-export const cvPromptVisible = computed(() => cvStage.value === "open");
-export const cvReading = computed(() => cvStage.value === "reading");
+export const cvReading = ref(false);
 
 export const cv = {
-  /** Clicking the prop: shut opens it, open reads it. */
-  activate: () => {
-    cvStage.value = cvStage.value === "closed" ? "open" : "reading";
-  },
   open: () => {
-    if (cvStage.value === "closed") cvStage.value = "open";
+    cvReading.value = true;
   },
-  read: () => {
-    cvStage.value = "reading";
-  },
-  /** Closing the reader leaves the folder open where the visitor left it. */
   close: () => {
-    if (cvStage.value === "reading") cvStage.value = "open";
-  },
-  /** All the way back: the folder shuts on the desk. */
-  dismiss: () => {
-    cvStage.value = "closed";
+    cvReading.value = false;
   },
 };
