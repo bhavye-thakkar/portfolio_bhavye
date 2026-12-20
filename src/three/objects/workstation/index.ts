@@ -656,7 +656,9 @@ const init = () => {
    */
   cvDocument = createCvDocument({
     position: [1.52, DESK_TOP, -0.8],
-    yaw: 0.26,
+    // Turned to the two chapter cameras (they stand at 0.53 to 0.67 from here),
+    // over his right shoulder; that is also how it would lie for him to read.
+    yaw: 0.58,
     isOnStage: () => sceneWeights.experience > 0.5,
     shadow: true,
   });

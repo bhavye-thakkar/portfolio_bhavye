@@ -5,11 +5,11 @@ import { cv, cvDocumentOpen, cvPromptVisible } from "../state";
 import { setCvDocumentsOpen } from "../../../three/objects/cv-document";
 
 /**
- * ─── THE BAR THAT APPEARS WHILE THE CV IS LIFTED ──────────────────────────
+ * ─── THE BAR THAT APPEARS WHILE THE CV IS OPEN ON THE DESK ────────────────
  *
- * The middle state needs an affordance or it is a dead end: the sheet is
- * tipped up off the desk and there is nothing to say the visitor can read it,
- * or put it back down.
+ * The middle state needs an affordance or it is a dead end: the folder is open
+ * on the desk and there is nothing to say the visitor can read what is in it,
+ * or shut it again.
  *
  * It is a bar rather than a label projected next to the prop, because there are
  * two documents in two different scenes with two different cameras, and a
@@ -20,14 +20,14 @@ import { setCvDocumentsOpen } from "../../../three/objects/cv-document";
  * ── AND IT OWNS THE HAND-OVER TO THE SCENE ────────────────────────────────
  *
  * This component is always mounted, so it is where the store meets the scene
- * graph: one watcher drives every document's lift animation off
+ * graph: one watcher drives every document's opening off
  * `cvDocumentOpen`. The reader used to do that, which meant the animation only
  * ran while a modal was covering it.
  */
 watch(
   cvDocumentOpen,
   (isOpen) => {
-    setCvDocumentsOpen(isOpen ? 1 : 0, isOpen ? 0.95 : 0.6);
+    setCvDocumentsOpen(isOpen ? 1 : 0, isOpen ? 1.3 : 0.9);
   },
   { immediate: true },
 );

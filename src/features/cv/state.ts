@@ -3,8 +3,8 @@ import { computed, ref } from "vue";
 /**
  * ─── THE CV'S THREE STATES ────────────────────────────────────────────────
  *
- *   closed   the CV lies flat on its pile on the desk
- *   open     the top sheet has lifted off the pile and tipped up to face the
+ *   closed   the CV's folder lies shut on the desk
+ *   open     the folder has opened and the CV in it tipped up to face the
  *            camera. This is a PHYSICAL state: it happens in the 3D scene, at
  *            desk scale, with the camera where it was. A small prompt offers
  *            to read it.
@@ -12,8 +12,8 @@ import { computed, ref } from "vue";
  *
  * The middle one is the whole point. The first version went straight from a
  * click to a full-screen document, which meant the prop was a button with a
- * nice animation playing behind a modal nobody could see. Now the click picks
- * the sheet up and nothing else; reading is a second, deliberate step.
+ * nice animation playing behind a modal nobody could see. Now the click opens
+ * the folder and nothing else; reading is a second, deliberate step.
  *
  * ── WHY THIS IS A MODULE REF AND NOT A ROUTE ──────────────────────────────
  *
@@ -32,7 +32,7 @@ export type CvStage = "closed" | "open" | "reading";
 
 export const cvStage = ref<CvStage>("closed");
 
-/** The sheet is lifted in the scene in both of the non-closed states. */
+/** The folder is open in the scene in both of the non-closed states. */
 export const cvDocumentOpen = computed(() => cvStage.value !== "closed");
 export const cvPromptVisible = computed(() => cvStage.value === "open");
 export const cvReading = computed(() => cvStage.value === "reading");
@@ -48,11 +48,11 @@ export const cv = {
   read: () => {
     cvStage.value = "reading";
   },
-  /** Closing the reader leaves the sheet lifted where the visitor left it. */
+  /** Closing the reader leaves the folder open where the visitor left it. */
   close: () => {
     if (cvStage.value === "reading") cvStage.value = "open";
   },
-  /** All the way back: the sheet settles onto the pile. */
+  /** All the way back: the folder shuts on the desk. */
   dismiss: () => {
     cvStage.value = "closed";
   },

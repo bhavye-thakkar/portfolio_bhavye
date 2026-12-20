@@ -24,7 +24,7 @@ const chairScrollRotation = new Euler();
  *
  * It is on the hero desk as well as the Experience one because the CV should
  * not be gated behind eleven screens of scroll: this is the first thing on the
- * page, and the same prop, the same cyan tab and the same panel. The two are
+ * page, and the same folder and the same panel. The two are
  * never on screen at once, `hero` and `experience` are mutually exclusive
  * scene weights.
  *
@@ -35,11 +35,9 @@ const chairScrollRotation = new Euler();
  * A child of the room group, because the hero timeline yaws that group as the
  * page scrolls.
  *
- * Full size, the same as the Experience one. The envelope this replaced was
- * scaled to 0.85 here because an envelope the size of a mouse mat looked
- * wrong; a CV is an A4 sheet, and A4 next to a mouse is exactly the right
- * size. From the hero camera the flat sheet is a strip a few dozen pixels
- * wide, so every bit of size goes toward it reading as a document.
+ * Full size, the same as the Experience one: an A4 folder next to a mouse is
+ * exactly the right size, and from the hero camera it is only about a hundred
+ * pixels wide, so every bit of size goes toward it reading as a CV.
  */
 let cvDocument: ReturnType<typeof createCvDocument> | null = null;
 
@@ -83,8 +81,8 @@ const init = () => {
   // one reads as a smudge rather than as contact.
   cvDocument = createCvDocument({
     position: [0.35, 1.5, 2.05],
-    yaw: 0.34,
-    scale: 1,
+    // the hero camera stands at 2.28 from here: a touch off square, as if put down
+    yaw: 2.4,
     isOnStage: () => sceneWeights.hero > 0.5,
     // The room draws in the opaque pass; anything transparent has to come after
     // it or the desk paints over the prop.
