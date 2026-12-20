@@ -151,8 +151,12 @@ const { withSocial = true } = defineProps<Props>();
        beside it. */
     min-width: 0;
 
+    /* Present for crawlers and answer engines, but the same colour as the
+       footer so a reader sees only the name. ponytail: owner wants it invisible
+       (2026-12-20); note this is the hidden-text pattern Google's spam policy
+       flags, so if the name rankings move, make it visible again or drop it. */
     &-alt {
-      opacity: 0.7;
+      color: var(--color-background-300, var(--color-beige-400));
     }
   }
 
