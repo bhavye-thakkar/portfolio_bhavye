@@ -5,6 +5,11 @@ Search Console change can be traced to a cause (owner's checklist: "note down
 what you changed and when"). Dates are commit dates; the hash is the commit.
 Newest first. Entries before 2026-12-06 were written from the git history.
 
+## 2026-12-22
+
+- /experience/unispace: names the Unispace Group and Medhaansh at Shela
+  Extension.
+
 ## 2026-12-20
 
 - Home: the title says "3D Portfolio" (60 characters), the About line says

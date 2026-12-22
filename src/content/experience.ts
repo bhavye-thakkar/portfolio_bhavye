@@ -176,7 +176,7 @@ export const experiences: ExperienceEntry[] = [
         label: "What is Unispace?",
         headline: "Unispace is a real estate developer based in Ahmedabad, known for plotted developments and weekend homes around the city.",
         body: [
-          "Its projects include Inverness at Aalloa Hills and at Chekhla, and Raambaug and Marrakesh at Sanand.",
+          "It is also known as the Unispace Group. Its projects include Inverness at Aalloa Hills and at Chekhla, Medhaansh at Shela Extension, and Raambaug and Marrakesh at Sanand.",
           "It is not the global office design firm of the same name, unispace.com.",
         ],
       },
