@@ -5,20 +5,20 @@ import { sources } from "../sources";
 
 import type { Texture } from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
-
-const isProd = import.meta.env.PROD;
+import type { Source } from "../sources";
 
 type ResourceType = Texture | GLTF;
 
 class Resources extends EventEmitter<{
   ready: void;
-  progress: number;
 }> {
-  toLoad = sources.length;
+  /** Everything the first view is made of is in. */
   isReady = false;
-  loaded = 0;
+  private allIn = () => {};
+  /** Resolves when the rest is in too. */
+  complete = new Promise<void>((resolve) => (this.allIn = resolve));
   items: Record<string, any> = {};
-  /** Names of sources whose download failed: absent from `items`, counted as done. */
+  /** Names of sources whose download failed: absent from `items`. */
   failed = new Set<string>();
 
   loaders: {
@@ -35,71 +35,44 @@ class Resources extends EventEmitter<{
     };
   }
 
-  /**
-   * All at once. These used to come in two waves, the loader's 3D avatar's
-   * model and textures first, while he was drawn by WebGL; he is a sheet of
-   * pre-rendered frames in index.html now, and the room needs every file
-   * before it boots, so nothing gains from waiting on anything else.
-   */
   private started = false;
 
-  /** Starts the room's downloads once; Home.vue decides when (see there). */
+  /**
+   * Starts the room's downloads once; Home.vue decides when (see there).
+   * The first view's files at once, and only then the contact scene's: until the
+   * room can be built the page shows a still of it, and on a slow line (90 KB/s)
+   * 120 KB for the bottom of the page kept that still up more than a second longer.
+   */
   startLoading() {
     if (this.started || this.isReady) return;
     this.started = true;
-    sources.forEach((source) => this.loadSource(source));
+    const load = (later: boolean) =>
+      Promise.all(sources.filter((source: Source) => !!source.later === later).map((source) => this.loadSource(source)));
+    void load(false)
+      .then(() => {
+        this.isReady = true;
+        this.emit("ready");
+        return load(true);
+      })
+      .then(() => this.allIn());
   }
 
-  loadSource(source: (typeof sources)[number]) {
+  private async loadSource(source: Source) {
     // A request that fails (a 404 after a bad deploy, a dropped connection, a
-    // blocked host) used to be silent: the counter never reached the total,
-    // "ready" never fired, and the loader sat over the page for good. Now it
-    // is counted as done without an item; the scene boot reads the gap and
-    // reports a failed scene instead of a stuck one (three/index.ts).
-    const fail = (error: unknown) => {
+    // blocked host) used to be silent: "ready" never fired, and the loader sat
+    // over the page for good. Now it is done without an item; the scene boot
+    // reads the gap and reports a failed scene instead of a stuck one (three/index.ts).
+    try {
+      const item: ResourceType =
+        source.type === "gltfModel"
+          ? await this.loaders.gltfLoader.loadAsync(source.path)
+          : await this.loaders.textureLoader.loadAsync(source.path);
+      if (source.type === "texture") (item as Texture).colorSpace = SRGBColorSpace;
+      this.items[source.name] = item;
+    } catch (error) {
       this.failed.add(source.name);
       console.warn(`[Resources] ${source.name} failed to load from ${source.path}`, error);
-      this.sourceLoaded(source, null);
-    };
-    if (source.type === "gltfModel") {
-      this.loaders.gltfLoader.load(
-        source.path,
-        (file) => {
-          this.sourceLoaded(source, file);
-        },
-        undefined,
-        fail,
-      );
-    } else if (source.type === "texture") {
-      this.loaders.textureLoader.load(
-        source.path,
-        (file: Texture) => {
-          file.colorSpace = SRGBColorSpace;
-          this.sourceLoaded(source, file);
-        },
-        undefined,
-        fail,
-      );
     }
-  }
-
-  sourceLoaded(source: { name: string; type: string; path: string }, file: ResourceType | null) {
-    if (file) this.items[source.name] = file;
-
-    this.loaded++;
-
-    this.emit("progress", this.loaded / this.toLoad);
-
-    if (this.loaded === this.toLoad) {
-      this.isReady = true;
-      this.emit("ready");
-      this.log("All resources loaded");
-    }
-  }
-
-  log(message: string) {
-    if (isProd) return;
-    console.log(`[Resources] ${message}`);
   }
 }
 

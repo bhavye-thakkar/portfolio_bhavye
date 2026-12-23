@@ -302,7 +302,7 @@ watchEffect((onInvalidate) => {
   &-card {
     border: var(--stroke-sm) solid var(--color-cyan-400);
     border-radius: var(--radius-md);
-    background: linear-gradient(to bottom, var(--color-hologram-top) 0%, var(--color-hologram-bottom) 100%);
+    background: var(--color-hologram);
     display: flex;
     flex-direction: column;
     gap: var(--space-xxs);
@@ -419,7 +419,7 @@ watchEffect((onInvalidate) => {
     pointer-events: auto;
     border: var(--stroke-sm) solid var(--color-cyan-400);
     border-radius: var(--radius-md);
-    background: linear-gradient(to bottom, var(--color-hologram-top) 0%, var(--color-hologram-bottom) 100%);
+    background: var(--color-hologram);
     display: flex;
     align-items: stretch;
     gap: var(--space-md);

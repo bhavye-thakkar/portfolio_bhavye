@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { scene } from "./scene";
 import { renderTarget } from "./renderTarget";
 import { camera } from "./camera";
-import { sceneWeights } from "../../animations/scenes";
+import { sceneWeights, stageHold } from "../../animations/scenes";
 import { colors } from "../common/colors";
 import { threeSizes } from "../utils/sizes";
 import { webglAvailable, webglSoftware, markSceneFailed, sceneFailed, sceneLive } from "./webgl";
@@ -26,11 +26,12 @@ let isActive = false;
  * visitor reads a DOM section, and it is also what the project page transition
  * competed with: the card grid is exactly where that click happens.
  *
- * The margin wakes the renderer a quarter of a screen before the canvas
- * scrolls in, so it never shows a stale frame on the way back into view.
+ * No section has any weight there, and the weights are this frame's: the first
+ * frame that shows the canvas again is drawn (see `contactOnStage`, scenes.ts).
+ * While a page holds the stage they are frozen, and it is always in view.
  */
-let onScreen = true;
-let onScreenObserver: IntersectionObserver | null = null;
+const onScreen = () =>
+  stageHold.value || sceneWeights.hero + sceneWeights.about + sceneWeights.experience + sceneWeights.contact > 0;
 
 /** Set once, the first time this renderer draws; see `sceneLive` in ./webgl. */
 let drawn = false;
@@ -63,16 +64,6 @@ const init = (_canvas: HTMLCanvasElement | null) => {
 
   canvas?.addEventListener("webglcontextlost", onContextLost);
   canvas?.addEventListener("webglcontextrestored", onContextRestored);
-
-  if (canvas && "IntersectionObserver" in window) {
-    onScreenObserver = new IntersectionObserver(
-      (entries) => {
-        onScreen = entries[entries.length - 1]?.isIntersecting ?? true;
-      },
-      { rootMargin: "25% 0px" },
-    );
-    onScreenObserver.observe(canvas);
-  }
 
   gsap.ticker.add(tick);
   threeSizes.on("resize", resize);
@@ -118,7 +109,7 @@ const draw = () => {
     visible = shouldBeVisible;
   }
 
-  if (!instance || !shouldBeVisible || !onScreen) return;
+  if (!instance || !shouldBeVisible || !onScreen()) return;
 
   // The Experience scene keeps the same grid-floor backdrop, so it needs the
   // render target refreshed too, its camera moves through three beats.
@@ -168,9 +159,6 @@ const destroy = () => {
   drawn = false;
   instance.dispose();
   gsap.ticker.remove(tick);
-  onScreenObserver?.disconnect();
-  onScreenObserver = null;
-  onScreen = true;
   instance = null;
   visible = true;
 };

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { t } from "../../../i18n/utils/translate";
 import { cvFile, cvHeader, cvPages } from "../../../content/cv";
 import { ACTIONS_H, SPINE, layoutFor, pageWidthFor, pose, restState, stageHeight, step } from "../folder";
@@ -25,8 +25,14 @@ import type { PageFont, TurnGL } from "../../library/bookTurnGL";
  * gone once it is over. Left lying on the cover it was a grey strip down the side
  * of the screen (owner, 2026-12-20).
  *
- * While it is shut it turns toward the pointer, a sheen crosses the plastic and
- * the clips catch the light. Open, it lies still: it is there to be read.
+ * While it is shut it turns toward the pointer, and a sheen crosses the plastic as
+ * it opens. Open, it lies still: it is there to be read.
+ *
+ * The plastic, the clips, the mark and the table are PICTURES (`src/assets/cv`).
+ * Drawn live, in gradients, SVG strokes and filters, they made Chrome build about
+ * fifty paint programs in the frame the folder first appeared, and the whole
+ * browser stood still for 1.3 to 1.8 s: a click on the CV that seemed to do
+ * nothing. Keep gradients, blurs and SVG filters out of here.
  *
  * The frame loop writes styles straight to the elements and stops itself when
  * everything is at rest; Vue only renders the layout and which page is up.
@@ -43,7 +49,6 @@ const FONTS: PageFont[] = [
   { family: "ProFontWindows", weight: 700, file: "pro-font-windows-700" },
 ];
 
-const uid = useId().replace(/\W/g, "");
 const open = ref(false);
 /** The page that is up in the single view. */
 const page = ref(0);
@@ -52,10 +57,7 @@ const rootRef = ref<HTMLElement | null>(null);
 const shellRef = ref<HTMLElement | null>(null);
 const coverRef = ref<HTMLElement | null>(null);
 const faceRef = ref<HTMLElement | null>(null);
-const binderRef = ref<SVGSVGElement | null>(null);
-const steelRef = ref<SVGLinearGradientElement | null>(null);
-const lightRef = ref<SVGFEDistantLightElement | null>(null);
-const glossRef = ref<SVGRectElement | null>(null);
+const binderRef = ref<HTMLImageElement | null>(null);
 const pageRefs: (HTMLElement | null)[] = [];
 /** Two pages wide and hinged on the page's left edge: where the turning sheet is drawn. */
 const turnRef = ref<HTMLElement | null>(null);
@@ -103,8 +105,6 @@ const paint = (atRest: boolean) => {
   shell.style.transform = !settled
     ? `translate(${cx}px,${cy}px) rotateX(${(-ty * turn).toFixed(3)}deg) rotateY(${(tx * turn).toFixed(3)}deg) translate(${(P.bx - cx).toFixed(2)}px,${(P.by - cy).toFixed(2)}px) scale(${P.zoom.toFixed(4)})`
     : `translate(${Math.round(P.bx)}px,${Math.round(P.by)}px)`;
-  shell.style.setProperty("--light-x", `${(50 + tx * 40).toFixed(1)}%`);
-  shell.style.setProperty("--light-y", `${(38 + ty * 34).toFixed(1)}%`);
   shell.style.setProperty("--flash", P.flash.toFixed(3));
   cover.style.transform = `translateX(${P.fold.toFixed(2)}px) rotateY(${(-P.angle).toFixed(2)}deg)`;
   if (faceRef.value) faceRef.value.style.opacity = P.front ? "1" : "0";
@@ -125,10 +125,6 @@ const paint = (atRest: boolean) => {
   if (binderRef.value) {
     binderRef.value.style.transform = `translate(${P.clip.x.toFixed(2)}px,${P.clip.y.toFixed(2)}px) rotate(${P.clip.r.toFixed(2)}deg)`;
   }
-  // the metal follows the light
-  steelRef.value?.setAttribute("gradientTransform", `rotate(${(18 + tx * 50 + ty * 24).toFixed(1)} .5 .5)`);
-  lightRef.value?.setAttribute("azimuth", (235 + tx * 70).toFixed(1));
-  glossRef.value?.setAttribute("x", (86 + tx * 9).toFixed(1));
 };
 
 /** The tilt rides on a spring too, so the folder has some weight when the pointer moves. */
@@ -406,149 +402,30 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
               </div>
               <div class="cv-folder-foot">
                 <p>{{ cvHeader.address }}</p>
-                <svg class="cv-folder-mark" viewBox="0 0 124 70" aria-hidden="true">
-                  <defs>
-                    <linearGradient :id="`${uid}-chrome`" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stop-color="#ffffff" />
-                      <stop offset=".42" stop-color="#81bdd8" />
-                      <stop offset=".56" stop-color="#e1f5ff" />
-                      <stop offset="1" stop-color="#34bfff" />
-                    </linearGradient>
-                    <filter
-                      :id="`${uid}-liquid`"
-                      x="-8%"
-                      y="-30%"
-                      width="116%"
-                      height="160%"
-                      color-interpolation-filters="sRGB"
-                    >
-                      <feTurbulence type="fractalNoise" baseFrequency="0.016 0.03" numOctaves="2" seed="4" result="n" />
-                      <feDisplacementMap
-                        in="SourceGraphic"
-                        in2="n"
-                        scale="14"
-                        xChannelSelector="R"
-                        yChannelSelector="G"
-                        result="d"
-                      />
-                      <feGaussianBlur in="d" stdDeviation="1.5" result="b" />
-                      <feColorMatrix
-                        in="b"
-                        type="matrix"
-                        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6"
-                        result="goo"
-                      />
-                      <feGaussianBlur in="goo" stdDeviation="1.6" result="h" />
-                      <feSpecularLighting
-                        in="h"
-                        surfaceScale="4"
-                        specularConstant="1.25"
-                        specularExponent="18"
-                        lighting-color="#ffffff"
-                        result="s"
-                      >
-                        <feDistantLight ref="lightRef" azimuth="235" elevation="44" />
-                      </feSpecularLighting>
-                      <feComposite in="s" in2="goo" operator="in" result="sp" />
-                      <feComposite in="goo" in2="sp" operator="arithmetic" k1="0" k2="0.78" k3="0.7" k4="0" />
-                    </filter>
-                  </defs>
-                  <text
-                    x="62"
-                    y="60"
-                    text-anchor="middle"
-                    font-size="76"
-                    font-weight="900"
-                    fill="none"
-                    :stroke="`url(#${uid}-chrome)`"
-                    stroke-width="5"
-                    stroke-linejoin="round"
-                    :filter="`url(#${uid}-liquid)`"
-                  >
-                    CV
-                  </text>
-                </svg>
+                <img class="cv-folder-mark" src="../../../assets/cv/mark.webp" width="329" height="186" alt="" />
               </div>
-              <svg
+              <img
                 class="cv-folder-paperclip"
-                viewBox="0 0 24 94"
-                :style="{ height: px(layout.fh * 0.17), top: px(layout.fh * -0.022) }"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient
-                    ref="steelRef"
-                    :id="`${uid}-steel`"
-                    x1="0"
-                    y1="0"
-                    x2="1"
-                    y2="0"
-                    gradientTransform="rotate(18 .5 .5)"
-                  >
-                    <stop offset="0" stop-color="#81bdd8" />
-                    <stop offset=".3" stop-color="#ffffff" />
-                    <stop offset=".5" stop-color="#5f8fb5" />
-                    <stop offset=".72" stop-color="#e1f5ff" />
-                    <stop offset="1" stop-color="#4c7aa6" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M9 26V72a4.5 4.5 0 0 0 9 0V12a8 8 0 0 0-16 0V80a10 10 0 0 0 20 0V30"
-                  fill="none"
-                  :stroke="`url(#${uid}-steel)`"
-                  stroke-width="2.1"
-                  stroke-linecap="round"
-                />
-              </svg>
+                src="../../../assets/cv/paperclip.webp"
+                alt=""
+                :style="{ height: px(layout.fh * 0.1915), top: px(layout.fh * -0.0328), marginLeft: px(layout.fh * -0.0108) }"
+              />
             </div>
           </div>
 
           <div class="cv-folder-spine" :style="{ width: `${SPINE * 100}%` }" aria-hidden="true"></div>
 
-          <svg
+          <img
             ref="binderRef"
             class="cv-folder-binder"
-            viewBox="0 0 120 64"
+            src="../../../assets/cv/binder.webp"
+            alt=""
             :style="{
-              width: px(layout.clipW),
-              left: px(layout.fw - layout.clipW * (104 / 120)),
-              top: px(layout.fh * 0.415 - layout.clipW * (32 / 120)),
+              width: px(layout.clipW * 1.2134),
+              left: px(layout.fw - layout.clipW * (104 / 120 + 0.1067)),
+              top: px(layout.fh * 0.415 - layout.clipW * (32 / 120 + 0.1067)),
             }"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient :id="`${uid}-wire`" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#ffffff" />
-                <stop offset=".5" stop-color="#7aa3c4" />
-                <stop offset="1" stop-color="#e1f5ff" />
-              </linearGradient>
-              <linearGradient :id="`${uid}-binder`" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#ffa441" />
-                <stop offset=".35" stop-color="#ff8400" />
-                <stop offset="1" stop-color="#d96c00" />
-              </linearGradient>
-              <linearGradient :id="`${uid}-gloss`" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
-                <stop offset=".5" stop-color="#ffffff" stop-opacity=".5" />
-                <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
-              </linearGradient>
-              <clipPath :id="`${uid}-body`">
-                <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" />
-              </clipPath>
-            </defs>
-            <path
-              d="M80 15C60 19 46 27 31 23.5a9 9 0 1 0 0 17C46 37 60 45 80 49"
-              fill="none"
-              :stroke="`url(#${uid}-wire)`"
-              stroke-width="2.6"
-              stroke-linecap="round"
-            />
-            <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" :fill="`url(#${uid}-binder)`" />
-            <g :clip-path="`url(#${uid}-body)`">
-              <rect ref="glossRef" x="86" y="5" width="9" height="54" :fill="`url(#${uid}-gloss)`" />
-            </g>
-            <path d="M76 5v54" stroke="#a85300" stroke-width="1.4" />
-          </svg>
+          />
         </template>
       </div>
 
@@ -602,9 +479,7 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
 
 <style scoped lang="scss">
 .cv-folder {
-  --tint: var(--color-cyan-400);
   --ice: var(--color-text-cyan-400);
-  --deep: #001a5a;
 
   position: relative;
   min-height: 100%;
@@ -614,30 +489,16 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
 }
 
 /* The hologram room's floor seen from straight above: the same glow from
-   below, the same grid with a dot on every crossing. */
+   below, the same grid with a dot on every crossing. The grid is one tile, and
+   the first picture is the table again over it, thinning toward the bottom:
+   that is what lets the grid fade in without a mask. */
 .cv-folder-table {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(52% 46% at 50% 47%, color-mix(in srgb, var(--tint) 16%, transparent), transparent 72%),
-    radial-gradient(90% 62% at 50% 108%, color-mix(in srgb, var(--color-cyan-500) 85%, transparent), transparent 72%),
-    radial-gradient(120% 110% at 50% 40%, var(--color-dark-blue-400) 30%, #00103c 100%);
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle, color-mix(in srgb, var(--tint) 70%, transparent) 1.2px, transparent 1.8px),
-      linear-gradient(color-mix(in srgb, var(--tint) 16%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in srgb, var(--tint) 16%, transparent) 1px, transparent 1px);
-    background-size: 96px 96px;
-    background-position:
-      calc(50% + 48px) 48.5px,
-      50% 0.5px,
-      calc(50% + 0.5px) 0;
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), #000 85%);
-  }
+    url("../../../assets/cv/table-fade.webp") 0 0 / 100% 100%,
+    url("../../../assets/cv/grid.png") calc(50% + 48px) 48px / 96px 96px,
+    #002474 url("../../../assets/cv/table.webp") 0 0 / 100% 100%;
 }
 
 .cv-folder-rig {
@@ -654,8 +515,6 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
 }
 
 .cv-folder-shell {
-  --light-x: 50%;
-  --light-y: 38%;
   --flash: 0;
 
   position: absolute;
@@ -677,16 +536,18 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   inset: 0;
   z-index: 1;
   border-radius: 3px var(--radius-md) var(--radius-md) 3px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--tint) 46%, var(--deep)),
-    #00308a 34%,
-    #00246e 70%,
-    color-mix(in srgb, var(--tint) 52%, var(--deep))
-  );
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--tint) 60%, transparent),
-    0 40px 80px -30px rgba(0, 8, 36, 0.85);
+  background: #00246e url("../../../assets/cv/back.webp") 0 0 / 100% 100%;
+  box-shadow: inset 0 0 0 1px rgba(52, 191, 255, 0.6);
+
+  /* On its own, with four corners alike: a soft shadow round unlike ones is a
+     blur Chrome has to work out in five more passes. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    box-shadow: 0 40px 80px -30px rgba(0, 8, 36, 0.85);
+  }
 }
 
 .cv-folder-cover {
@@ -697,38 +558,8 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   right: 0;
   transform-origin: 0 50%;
   border-radius: 2px var(--radius-md) var(--radius-md) 2px;
-  background:
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--tint) 30%, transparent),
-      transparent 9%,
-      transparent 93%,
-      color-mix(in srgb, var(--tint) 26%, transparent)
-    ),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--tint) 50%, rgba(0, 53, 133, 0.5)),
-      rgba(0, 53, 133, 0.92) 18%,
-      rgba(0, 30, 98, 0.96) 56%,
-      rgba(0, 50, 126, 0.92) 80%,
-      color-mix(in srgb, var(--tint) 60%, rgba(0, 53, 133, 0.7))
-    );
-  backdrop-filter: blur(7px) saturate(1.15);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--tint) 75%, transparent),
-    inset 0 0 46px color-mix(in srgb, var(--tint) 20%, transparent);
-
-  /* the frosting */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
-    opacity: 0.11;
-    mix-blend-mode: overlay;
-    pointer-events: none;
-  }
+  background: #0b2d78 url("../../../assets/cv/cover.webp") 0 0 / 100% 100%;
+  box-shadow: inset 0 0 0 1px rgba(52, 191, 255, 0.75);
 }
 
 .cv-folder-sheen {
@@ -736,14 +567,9 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background:
-    linear-gradient(100deg, transparent 22%, rgba(225, 245, 255, var(--flash)) 50%, transparent 78%),
-    radial-gradient(
-      60% 46% at var(--light-x) var(--light-y),
-      rgba(160, 222, 255, 0.28),
-      rgba(160, 222, 255, 0.06) 46%,
-      transparent 70%
-    );
+  background: url("../../../assets/cv/sheen.webp") 0 0 / 100% 100%;
+  /* the picture is the streak at its brightest, a `--flash` of 0.2 (folder.ts) */
+  opacity: calc(var(--flash) * 5);
 }
 
 .cv-folder-spine {
@@ -754,18 +580,7 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   bottom: 0;
   border-radius: 3px 0 0 3px;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(240, 250, 255, 0.92),
-    rgba(150, 215, 250, 0.62) 30%,
-    rgba(225, 245, 255, 0.74) 34%,
-    rgba(110, 200, 250, 0.5) 63%,
-    rgba(215, 241, 255, 0.6) 67%,
-    rgba(52, 191, 255, 0.36)
-  );
-  box-shadow:
-    inset 1px 0 0 rgba(250, 254, 255, 0.8),
-    -10px 0 26px -12px rgba(52, 191, 255, 0.5);
+  background: url("../../../assets/cv/spine.webp") 0 0 / 100% 100%;
 }
 
 /* ── what is printed on it ─────────────────────────────────────────────── */
@@ -816,8 +631,7 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
 .cv-folder-mark {
   flex: 0 0 40%;
   min-width: 0;
-  overflow: visible;
-  font-family: "Urbanist", system-ui, sans-serif;
+  height: auto;
 }
 
 /* ── the metal ─────────────────────────────────────────────────────────── */
@@ -825,19 +639,16 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   position: absolute;
   left: 5.6%;
   width: auto;
-  overflow: visible;
+  max-width: none;
   pointer-events: none;
-  filter: drop-shadow(0 2px 2px rgba(0, 8, 36, 0.45));
 }
 
 .cv-folder-binder {
   position: absolute;
   z-index: 9;
   max-inline-size: none;
-  overflow: visible;
   pointer-events: none;
-  transform-origin: 80% 50%;
-  filter: drop-shadow(0 6px 8px rgba(0, 8, 36, 0.5));
+  transform-origin: 74.7% 50%;
 }
 
 /* ── the pages: paper-coloured on purpose, the one surface here that is not
@@ -927,7 +738,7 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   /* not display: none, the sheet's snapshot needs its size */
   visibility: hidden;
   transform: rotateY(180deg);
-  background: linear-gradient(270deg, #e9e7e2, #f8f6f2 12%, #f8f6f2);
+  background: #f8f6f2;
 }
 
 /* its corner lifts under the mouse, as in the library (the snapshot leaves it
@@ -939,16 +750,15 @@ defineExpose({ turnBy: (by: number) => turnTo(page.value + by) });
   width: 0;
   height: 0;
   pointer-events: none;
-  background: linear-gradient(315deg, transparent 50%, #dcd9d2 50%, #ffffff 72%, #d5d1c8 100%);
-  filter: drop-shadow(-1px -1px 2px rgba(0, 8, 36, 0.3));
+  background: url("../../../assets/cv/corner.webp") 0 0 / 100% 100%;
   transition:
     width 0.25s ease,
     height 0.25s ease;
 
   @include mixins.hover {
     .cv-folder-single .cv-front:hover & {
-      width: 44px;
-      height: 44px;
+      width: 50px;
+      height: 50px;
     }
   }
 }

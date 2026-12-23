@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { resources } from "./utils/resources";
 import { defineAsyncComponent, ref, watch } from "vue";
 import Header from "./components/Header.vue";
 import { useTranslations } from "./i18n/composables/useTranslations";
@@ -42,7 +43,10 @@ import { experienceClosing, gameClosing, libraryClosing, projectClosing } from "
 // chunks of their own rather than part of the first download. The story,
 // project and object pages stay eager, they are always mounted and drive the
 // 3D stage's transitions from their watchers.
-const CvPanel = defineAsyncComponent(() => import("./features/cv/components/CvPanel.vue"));
+const loadCvPanel = () => import("./features/cv/components/CvPanel.vue");
+const CvPanel = defineAsyncComponent(loadCvPanel);
+// After the room's own files, so a click on the CV has nothing left to wait for.
+void resources.complete.then(loadCvPanel).catch(() => {});
 const NoWebgl = defineAsyncComponent(() => import("./components/NoWebgl.vue"));
 // The game is its own chunk too: only /game and an unknown address (the 404 is the game) load it.
 const Game = defineAsyncComponent(() => import("./features/game/components/Game.vue"));

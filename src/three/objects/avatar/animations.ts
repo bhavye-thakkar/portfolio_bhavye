@@ -3,11 +3,12 @@ import { avatarHologram } from "./hologram";
 import { AnimationAction, AnimationMixer, LoopOnce, LoopPingPong, LoopRepeat } from "three";
 import gsap from "gsap";
 import { resources } from "../../../utils/resources";
-import { sceneWeights } from "../../../animations/scenes";
+import { sceneWeights, STAGE_FOLLOW } from "../../../animations/scenes";
 import { face } from "./face";
 import { sleepingSprite } from "../contact/sleeping-sprite";
 import { playSound } from "../../../features/sounds/utils/sounds";
 import { isFeatureEnabled } from "../../../utils/features";
+import { damp } from "../../../utils/math";
 import { stopSnoreRepetition } from "../../../features/sounds/core/contact";
 import { createGaitClip } from "./gait";
 import { goodbye } from "./goodbye";
@@ -172,10 +173,14 @@ const setWeight = (key: string, weight: number) => {
   if (hologramAction) hologramAction.weight = weight;
 };
 
+/** `avatar.seated`, at the speed of a person sitting down (see STAGE_FOLLOW). */
+let seat = 0;
+
 const updateIntro = () => {
   // Experience sits him back down: `seated` overrides the standing t-idle that
   // About leaves latched on for the rest of the page.
-  const standing = avatar.tIdleIntensity.value * (1 - avatar.seated.value);
+  seat = damp(seat, avatar.seated.value, STAGE_FOLLOW, gsap.ticker.deltaRatio());
+  const standing = avatar.tIdleIntensity.value * (1 - seat);
 
   setWeight("desktop-idle", (1 - standing) * (1 - wavingStrength.value));
   setWeight("left-desktop", (1 - standing) * (1 - wavingStrength.value));

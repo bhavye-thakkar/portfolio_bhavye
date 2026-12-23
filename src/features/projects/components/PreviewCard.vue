@@ -3,12 +3,14 @@ import Link from "../../../components/Link.vue";
 import Notch from "../../../components/Notch.vue";
 import ArrowRightLong from "../../../components/icons/ArrowRightLong.vue";
 import gsap from "gsap";
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ButtonRound from "../../../components/ButtonRound.vue";
 import { t } from "../../../i18n/utils/translate";
 import { social } from "../../../content/social";
 import Plus from "../../../components/icons/Plus.vue";
+import { sceneFailed, sceneLive, webglAvailable } from "../../../three/core/webgl";
+import { projectId } from "../../../composables/useRouteObserver";
 
 import type { ProjectPreview } from "../../../content/types";
 
@@ -19,6 +21,12 @@ const imageRef = ref<HTMLImageElement | null>(null);
 const props = defineProps<{
   preview?: ProjectPreview;
 }>();
+
+/**
+ * The covers are far below the first screen, and on a slow line they kept the
+ * room from it: until it is live they load only when scrolled near.
+ */
+const roomFirst = computed(() => webglAvailable && !sceneLive.value && !sceneFailed.value && projectId.value === null);
 
 onMounted(async () => {
   if (
@@ -87,6 +95,7 @@ onUnmounted(() => {
           <img
             :src="props.preview.thumbnail"
             :alt="props.preview.title"
+            :loading="roomFirst ? 'lazy' : 'eager'"
             fetchpriority="low"
             class="preview-card-image"
             ref="imageRef"

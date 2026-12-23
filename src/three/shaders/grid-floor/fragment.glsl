@@ -6,6 +6,7 @@ uniform vec3 uLineColor;
 uniform float uOpacity;
 uniform float uTime;
 uniform float uProgress;
+uniform float uShadow;
 
 #define CELLS 18.0
 #define LINE_WIDTH 0.01
@@ -41,7 +42,7 @@ void main() {
     vec2 center = vec2(0.5);
     float centerDist = distance(vUv, center);
     float centerAlpha = smoothstep(0.075, 0.059, centerDist);
-    centerAlpha *= 0.4;
+    centerAlpha *= 0.4 * uShadow;
 
     vec3 finalColor = mix(uColor, uLineColor, pattern);
     finalColor = mix(finalColor, SHADOW_COLOR, centerAlpha);

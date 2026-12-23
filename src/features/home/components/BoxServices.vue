@@ -248,7 +248,7 @@ const handleListScroll = () => {
   &-content {
     border: var(--stroke-sm) solid var(--color-cyan-400);
     border-radius: var(--radius-md);
-    background: linear-gradient(to bottom, var(--color-hologram-top) 0%, var(--color-hologram-bottom) 100%);
+    background: var(--color-hologram);
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
@@ -284,7 +284,8 @@ const handleListScroll = () => {
        away at the end of the list instead of popping. */
     --skills-fade: 20px;
 
-    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--skills-fade)), transparent 100%);
+    /* a picture whose last seventh fades out, slid down by the same amount at the end of the list */
+    mask: url("../../../assets/hologram/fade.png") 0 0 / 100% calc(100% + 20px - var(--skills-fade)) no-repeat;
     transition: --skills-fade 0.25s var(--ease-power2-out);
 
     &-end {

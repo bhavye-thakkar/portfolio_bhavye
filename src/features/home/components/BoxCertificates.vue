@@ -392,7 +392,7 @@ const setCardRef = (el: unknown, index: number) => {
      * glass with a scanline raster across it and light caught along its top
      * edge. Three layers, all cheap:
      *
-     *   background   the existing hologram gradient, unchanged
+     *   background   the hologram blue every panel has
      *   ::before     the raster + the edge illumination, always on
      *   ::after      a single bright line that sweeps the card on entrance
      *
@@ -408,10 +408,8 @@ const setCardRef = (el: unknown, index: number) => {
       will-change: transform, opacity, clip-path;
       border: var(--stroke-sm) solid var(--color-cyan-400);
       border-radius: var(--radius-md);
-      background: linear-gradient(to bottom, var(--color-hologram-top) 0%, var(--color-hologram-bottom) 100%);
-      box-shadow:
-        inset 0 1px 0 rgba(190, 235, 255, 0.35),
-        inset 0 0 18px rgba(52, 191, 255, 0.14);
+      background: var(--color-hologram);
+      box-shadow: inset 0 1px 0 rgba(190, 235, 255, 0.35);
       display: flex;
       flex-direction: column;
       gap: var(--space-xxs);
@@ -433,14 +431,8 @@ const setCardRef = (el: unknown, index: number) => {
         z-index: -1;
         pointer-events: none;
         background:
-          linear-gradient(to bottom, rgba(120, 220, 255, 0.16) 0%, transparent 38%),
-          repeating-linear-gradient(
-            to bottom,
-            rgba(120, 220, 255, 0.07) 0px,
-            rgba(120, 220, 255, 0.07) 1px,
-            transparent 1px,
-            transparent 3px
-          );
+          url("../../../assets/hologram/light.png") 0 0 / 100% 38% no-repeat,
+          url("../../../assets/hologram/scanlines.png");
       }
 
       /* The reveal's leading edge. `--scan` is tweened 0 -> 1 by the same
@@ -456,7 +448,7 @@ const setCardRef = (el: unknown, index: number) => {
         pointer-events: none;
         left: calc(var(--scan) * 100%);
         transform: translateX(-100%);
-        background: linear-gradient(to right, rgba(120, 220, 255, 0) 0%, rgba(150, 235, 255, 0.55) 100%);
+        background: url("../../../assets/hologram/sweep.png") 0 0 / 100% 100%;
         opacity: calc(1 - var(--scan));
       }
     }
@@ -552,7 +544,7 @@ const setCardRef = (el: unknown, index: number) => {
       justify-content: center;
       padding: 7px;
       border-radius: 50%;
-      background: radial-gradient(circle at 50% 35%, rgba(52, 191, 255, 0.28), rgba(0, 40, 90, 0.4));
+      background: rgba(26, 115, 172, 0.34);
       border: var(--stroke-sm) solid var(--color-cyan-400);
       box-shadow:
         0 0 0 1px rgba(52, 191, 255, 0.18),

@@ -19,10 +19,12 @@ import roomTexture from "./assets/textures/room.webp";
 import roomShadowTexture from "./assets/textures/room-shadow.webp";
 import hologramPlaneTexture from "./assets/textures/hologram-plane.webp";
 
-type Source = {
+export type Source = {
   name: string;
   type: "gltfModel" | "texture";
   path: string;
+  /** Not in the first view: downloads once the room is in (utils/resources.ts). */
+  later?: true;
 };
 
 export const sources = [
@@ -30,11 +32,11 @@ export const sources = [
   { name: "avatar-model", type: "gltfModel", path: avatarModel },
   { name: "lab-model", type: "gltfModel", path: labModel },
   { name: "room-model", type: "gltfModel", path: roomModel },
-  { name: "contact-model", type: "gltfModel", path: contactModel },
+  { name: "contact-model", type: "gltfModel", path: contactModel, later: true },
 
   //textures
-  { name: "contact-texture", type: "texture", path: contactTexture },
-  { name: "contact-shadow-texture", type: "texture", path: contactShadowTexture },
+  { name: "contact-texture", type: "texture", path: contactTexture, later: true },
+  { name: "contact-shadow-texture", type: "texture", path: contactShadowTexture, later: true },
   { name: "desktops-texture", type: "texture", path: desktopsTexture },
   { name: "diffuse-map", type: "texture", path: diffuseMap },
   { name: "face-texture", type: "texture", path: faceTexture },
@@ -48,4 +50,4 @@ export const sources = [
   { name: "numbers-bitmap", type: "texture", path: numbersBitmap },
   { name: "room-texture", type: "texture", path: roomTexture },
   { name: "room-shadow-texture", type: "texture", path: roomShadowTexture },
-] as const satisfies Source[];
+] satisfies Source[];

@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import { sizes } from "../utils/sizes";
-import { smoothstep } from "../utils/math";
-import { sceneWeights, stageHold } from "./scenes";
+import { damp, smoothstep } from "../utils/math";
+import { sceneWeights, sceneWeightsInOut, stageHold, STAGE_FOLLOW } from "./scenes";
 import { points } from "./waypoints-data";
 import { Vector3 } from "three";
 
@@ -9,6 +9,8 @@ import type { SceneKey } from "./types";
 
 const position = new Vector3();
 const focus = new Vector3();
+const nextPosition = new Vector3();
+const nextFocus = new Vector3();
 
 /**
  * ── A PUSH ALONG THE SOLVED SIGHT LINE ────────────────────────────────────
@@ -100,10 +102,18 @@ const tick = () => {
   const finalPos = weightedAverage(positions, weights);
   const finalFocus = weightedAverage(focuses, weights);
 
-  position.set(finalPos.x, finalPos.y, finalPos.z);
-  focus.set(finalFocus.x, finalFocus.y, finalFocus.z);
+  nextPosition.set(finalPos.x, finalPos.y, finalPos.z);
+  nextFocus.set(finalFocus.x, finalFocus.y, finalFocus.z);
 
-  if (dolly.value !== 0) position.lerp(focus, dolly.value);
+  if (dolly.value !== 0) nextPosition.lerp(nextFocus, dolly.value);
+
+  // Only from Experience on, where he and the desk stand still: on the way from
+  // the hero to About the room and he move with the scroll, and a camera behind
+  // it would frame them wrong. It fades in over About's hand-over.
+  const step = damp(0, 1, STAGE_FOLLOW, gsap.ticker.deltaRatio());
+  const loose = smoothstep(sceneWeightsInOut.experience.in * 2);
+  position.lerp(nextPosition, 1 - loose * (1 - step));
+  focus.lerp(nextFocus, 1 - loose * (1 - step));
 };
 
 const destroy = () => {

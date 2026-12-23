@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { sceneWeightsInOut } from "../../../animations/scenes";
 import { aboutProgress } from "../../../animations/transitions/about";
 import { lab } from "../lab";
+import { avatarHologram } from "../avatar/hologram";
 
 let mesh: Mesh | null = null;
 let geometry: PlaneGeometry | null = null;
@@ -17,6 +18,7 @@ const uniforms = {
   uOpacity: { value: 0 },
   uTime: { value: 0 },
   uProgress: { value: 0 },
+  uShadow: { value: 1 },
 };
 
 const init = () => {
@@ -48,6 +50,8 @@ const tick = () => {
   mesh.material.uniforms.uOpacity!.value = 0.2 + 0.8 * sceneWeightsInOut.about.in;
   mesh.material.uniforms.uTime!.value = gsap.ticker.time;
   mesh.material.uniforms.uProgress!.value = aboutProgress.value;
+  // It is his: once Experience's exit has scanned him away nobody casts it.
+  mesh.material.uniforms.uShadow!.value = 1 - avatarHologram.dissolve.value;
 
   mesh.position.copy(lab.group.position);
   mesh.position.y = -0.4;

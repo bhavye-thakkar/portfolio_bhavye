@@ -98,7 +98,8 @@ async function snapshot(face: HTMLElement, scale: number, fonts: PageFont[]): Pr
   const w = face.offsetWidth;
   const h = face.offsetHeight;
   const canvas = toCanvas(w, h, scale);
-  const g = canvas.getContext("2d")!;
+  // drawn by the processor: on the graphics card every shade and letter in it is a paint program built with the page standing still
+  const g = canvas.getContext("2d", { willReadFrequently: true })!;
 
   const img = face.querySelector("img");
   if (img) {

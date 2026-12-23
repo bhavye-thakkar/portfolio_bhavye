@@ -43,10 +43,8 @@ import loopPortrait from "../../../assets/hero/loop-portrait.mp4";
 import { experiences } from "../../../content/experience";
 import { sectionHeightVh } from "../../../animations/transitions/experience";
 import { aboutHeightVh } from "../../../animations/transitions/about";
+import { contactOnStage } from "../../../animations/scenes";
 
-const introRef = ref<HTMLElement | null>(null);
-const stickyObserver = ref<IntersectionObserver | null>(null);
-const scrolledPastIntro = ref(false);
 const projectsLoaded = ref(false);
 const contactRef = ref<HTMLElement | null>(null);
 const contactBottom = ref<number>(0);
@@ -113,13 +111,7 @@ watch([loopRef, stageDark, stagePast], ([video, dark, past]) => {
   else void video.play().catch(() => {});
 });
 
-const handleIntersection = (entries: IntersectionObserverEntry[]) => {
-  scrolledPastIntro.value = entries[0]?.isIntersecting ?? false;
-};
-
-const isStickyVisible = computed(() => {
-  return scrolledPastIntro.value || !projectsLoaded.value;
-});
+const isStickyVisible = computed(() => !contactOnStage.value || !projectsLoaded.value);
 
 const updateContactBottomOffset = () => {
   if (!contactRef.value) return;
@@ -228,17 +220,6 @@ else {
 }
 
 onMounted(() => {
-  // Start from where the intro really is, not from `false`: the observer's first
-  // report waits for a rendered frame, and if the projects finish loading
-  // before it (a starved main thread), isStickyVisible flips false for a
-  // moment and the full-screen canvas jumps to its contact position. The
-  // likely cause of PageSpeed's CLS 1.0 on the canvas (2026-12-06, run 2);
-  // not reproduced in 4 throttled local loads.
-  const intro = (introRef.value as HTMLElement).getBoundingClientRect();
-  scrolledPastIntro.value = intro.bottom >= 0 && intro.top <= window.innerHeight;
-  stickyObserver.value = new IntersectionObserver(handleIntersection);
-  stickyObserver.value.observe(introRef.value as HTMLElement);
-
   if (threeCanvasRef.value && !threeInitialized.value) {
     three.init(threeCanvasRef.value);
     threeInitialized.value = true;
@@ -249,8 +230,6 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  stickyObserver.value?.disconnect();
-  stickyObserver.value = null;
   portraitQuery.removeEventListener("change", updateOrientation);
 
   three.destroy();
@@ -335,7 +314,7 @@ watch(isTransitioning, (active) => {
            geometry, the scroll offsets every ScrollTrigger is measured
            against have to stay exactly where they were. -->
       <main class="home-main">
-      <div class="intro-wrapper" ref="introRef">
+      <div class="intro-wrapper">
         <div
           class="intro-sticky"
           :class="{ 'intro-sticky-visible': isStickyVisible }"
@@ -380,7 +359,7 @@ watch(isTransitioning, (active) => {
             <Experience :spacer-ref="experienceSpacerRef" />
           </div>
         </div>
-        <Hero class="intro-hero" id="hero" />
+        <Hero class="intro-hero" id="hero" :still="showPoster && !stageDark && !stagePast" />
         <div class="intro-wrapper-spacer"></div>
         <div
           class="about-spacer"

@@ -591,6 +591,10 @@ onBeforeUnmount(() => {
     cursor: grabbing;
   }
 
+  /* The shading of the shelf and the books is tiny pictures of what were
+     gradients: each gradient, on each shape, was a paint program Chrome built with
+     the page standing still, 0.6 s of it as the library opened. */
+
   /* The shelf's top, behind the books' bases: lit at its front edge, falling
      into the books' shade toward the back. */
   &::before {
@@ -601,7 +605,7 @@ onBeforeUnmount(() => {
     right: 0;
     top: calc(var(--shelf-air) + var(--book-h) - var(--surface-h));
     height: var(--surface-h);
-    background: linear-gradient(to top, var(--color-beige-500), var(--color-beige-700));
+    background: url("../../../assets/library/shelf.png") 0 0 / 100% 100%;
     pointer-events: none;
   }
 
@@ -614,7 +618,7 @@ onBeforeUnmount(() => {
     right: 0;
     top: calc(var(--shelf-air) + var(--book-h));
     height: var(--board-h);
-    background: linear-gradient(to bottom, rgb(214, 198, 174), var(--shelf-line));
+    background: url("../../../assets/library/board.png") 0 0 / 100% 100%;
     border-top: var(--stroke-sm) solid rgba(45, 42, 36, 0.16);
     box-shadow: 0 10px 14px -6px rgba(45, 42, 36, 0.28);
     pointer-events: none;
@@ -662,7 +666,7 @@ onBeforeUnmount(() => {
   right: 8%;
   bottom: 0;
   height: calc(var(--book-h) * 0.09);
-  background: radial-gradient(70% 100% at 36% 100%, rgba(45, 42, 36, 0.42), rgba(45, 42, 36, 0) 70%);
+  background: url("../../../assets/library/shadow.png") 0 0 / 100% 100%;
   pointer-events: none;
 }
 
@@ -695,9 +699,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border-radius: 3px 1px 1px 3px;
   color: var(--spine-ink);
-  background:
-    linear-gradient(to right, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.14) 24%, rgba(255, 255, 255, 0.06) 60%, rgba(0, 0, 0, 0.26)),
-    var(--spine-color);
+  background: var(--spine-color) url("../../../assets/library/spine.png") 0 0 / 100% 100%;
   box-shadow:
     inset 1px 0 0 rgba(255, 255, 255, 0.2),
     inset -1px 0 0 rgba(0, 0, 0, 0.32),
@@ -738,9 +740,11 @@ onBeforeUnmount(() => {
   transform: rotateX(90deg);
   backface-visibility: hidden;
   background:
-    linear-gradient(to top, rgba(74, 58, 36, 0) 0%, rgba(74, 58, 36, 0.3) 100%),
-    repeating-linear-gradient(to right, rgba(110, 88, 58, 0.16) 0 1px, transparent 1px 3px),
-    linear-gradient(to right, var(--spine-color) 0 1.5px, var(--paper) 1.5px calc(100% - 1.5px), var(--spine-color) calc(100% - 1.5px));
+    url("../../../assets/library/pages-shade.png") 0 0 / 100% 100%,
+    var(--paper) url("../../../assets/library/pages.png");
+  box-shadow:
+    inset 1.5px 0 0 var(--spine-color),
+    inset -1.5px 0 0 var(--spine-color);
 }
 
 /* The front cover, hinged at the spine's right edge and standing back into
@@ -765,10 +769,7 @@ onBeforeUnmount(() => {
     content: "";
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(to right, rgba(0, 0, 0, 0.34) 0, rgba(0, 0, 0, 0) 6%),
-      linear-gradient(105deg, rgba(255, 255, 255, 0.14) 0 18%, rgba(255, 255, 255, 0) 34%),
-      linear-gradient(to right, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3));
+    background: url("../../../assets/library/cover.png") 0 0 / 100% 100%;
     pointer-events: none;
   }
 }

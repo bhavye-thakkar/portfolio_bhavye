@@ -9,6 +9,9 @@ import { roomObjects } from "../../../content/objects";
 import SceneLabel from "../../../components/SceneLabel.vue";
 import { hotspots3D } from "../../../three/objects/room/hotspots";
 import { cv } from "../../cv/state";
+
+/** `still`: a picture stands in for the room (Home.vue, showPoster), and nothing in a picture can be clicked. */
+defineProps({ still: Boolean });
 </script>
 
 <template>
@@ -36,8 +39,9 @@ import { cv } from "../../cv/state";
          WebGL canvas, which is nothing at all to a keyboard or a screen
          reader. These are the same two destinations as real links: skipped
          over silently by a mouse user, announced in the tab order, and
-         drawn on screen the moment one of them takes focus. -->
-    <nav class="hero-objects" :aria-label="t('in-the-room')">
+         drawn on screen the moment one of them takes focus. While a picture
+         stands in for the room they lie over the things they open. -->
+    <nav class="hero-objects" :class="{ 'hero-objects-still': still }" :aria-label="t('in-the-room')">
       <Link
         v-for="object in roomObjects"
         :key="object.slug"
@@ -71,6 +75,8 @@ import { cv } from "../../cv/state";
 </template>
 
 <style scoped lang="scss">
+@use "sass:list";
+
 /* Off-screen rather than `display: none` or `visibility: hidden`, both of
    which take an element out of the tab order entirely, which would leave the
    two objects reachable by mouse only. On focus it comes back on screen as a
@@ -109,6 +115,63 @@ import { cv } from "../../cv/state";
       font-weight: 700;
       /* The ring is the outline (it follows the radius), so it reads as focus to any tool that checks for one. */
       outline: var(--stroke-md) solid var(--color-text-400);
+    }
+  }
+}
+
+/* The room as a picture: each link over its own object, as in the live room. The
+   picture is `object-fit: cover`, so this is that sum again: `--px` is one of its
+   pixels on the screen, and a spot is x, y, width and height in the 1600 x 900
+   still, then in the 900 x 1600 one (src/assets/hero). In the nav's order. */
+$spots: (
+  (885 112 100 148, 235 692 108 172),
+  (1440 332 160 175, 860 940 60 170),
+  (812 160 72 95, 140 740 94 120),
+  (768 540 118 56, 120 1208 140 88)
+);
+
+.hero-objects-still {
+  --px: max(var(--svw) * 100 / 1600, var(--lvh) * 100 / 900);
+  --mid-x: 800;
+  --mid-y: 450;
+
+  position: fixed;
+  inset: 0;
+  padding: calc(var(--height-header) + var(--space-sm)) var(--space-outer);
+  overflow: hidden; /* the painting runs off a phone's edge, and would widen the page with it */
+  pointer-events: none;
+
+  @media (orientation: portrait) {
+    --px: max(var(--svw) * 100 / 900, var(--lvh) * 100 / 1600);
+    --mid-x: 450;
+    --mid-y: 800;
+  }
+
+  .hero-objects-link:not(:focus-visible) {
+    left: calc(50% + (var(--x) - var(--mid-x)) * var(--px));
+    top: calc(50% + (var(--y) - var(--mid-y)) * var(--px));
+    width: calc(var(--w) * var(--px));
+    height: calc(var(--h) * var(--px));
+    clip-path: none;
+    pointer-events: auto;
+    background: none;
+    color: transparent;
+    cursor: pointer;
+  }
+
+  @each $wide, $tall in $spots {
+    .hero-objects-link:nth-child(#{list.index($spots, ($wide, $tall))}) {
+      --x: #{list.nth($wide, 1)};
+      --y: #{list.nth($wide, 2)};
+      --w: #{list.nth($wide, 3)};
+      --h: #{list.nth($wide, 4)};
+
+      @media (orientation: portrait) {
+        --x: #{list.nth($tall, 1)};
+        --y: #{list.nth($tall, 2)};
+        --w: #{list.nth($tall, 3)};
+        --h: #{list.nth($tall, 4)};
+      }
     }
   }
 }

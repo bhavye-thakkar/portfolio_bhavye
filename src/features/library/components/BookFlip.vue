@@ -319,7 +319,7 @@ onBeforeUnmount(() => {
   top: 0.6%;
   bottom: 0.6%;
   width: 0;
-  background: repeating-linear-gradient(90deg, #f3eada 0 2px, #c9bba3 2px 3px);
+  background: url("../../../assets/library/edges.png");
   transition: width var(--shift, 1100ms) cubic-bezier(0.65, 0, 0.35, 1);
 
   &-l {
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
     position: absolute;
     inset: 0 auto 0 0;
     width: 7%;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.05) 60%, rgba(255, 255, 255, 0.08));
+    background: url("../../../assets/library/hinge.png") 0 0 / 100% 100%;
     pointer-events: none;
   }
 }
@@ -489,12 +489,12 @@ onBeforeUnmount(() => {
 
 .flip-front .flip-corner {
   right: 0;
-  background: linear-gradient(315deg, transparent 50%, #efe4cf 50%, #fbf4e6 72%, #e2d4bb 100%);
+  background: url("../../../assets/library/corner-right.png") 0 0 / 100% 100%;
 }
 
 .flip-back .flip-corner {
   left: 0;
-  background: linear-gradient(45deg, transparent 50%, #efe4cf 50%, #fbf4e6 72%, #e2d4bb 100%);
+  background: url("../../../assets/library/corner-left.png") 0 0 / 100% 100%;
 }
 
 @media (hover: hover) {

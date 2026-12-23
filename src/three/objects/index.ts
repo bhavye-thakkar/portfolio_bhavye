@@ -9,6 +9,7 @@ import { sleepingSprite } from "./contact/sleeping-sprite";
 import { workstation } from "./workstation";
 import { renderer } from "../core/renderer";
 import { resources } from "../../utils/resources";
+import { sources, type Source } from "../../sources";
 
 /**
  * ─── STAGED INIT ──────────────────────────────────────────────────────────
@@ -44,37 +45,54 @@ const initHero = () => {
 
 let deferId = 0;
 
-const initDeferred = () => {
+/**
+ * Every file texture still on its way to the GPU. Contact's 1024px atlas decoded
+ * and uploaded on the frame Contact first scrolled in, the longest stall of a
+ * first scroll (172 ms on an 8x-slowed phone profile, gone on the second). After
+ * the groups: their inits set flipY and colour space, which an upload bakes in.
+ * One a frame: all of them in one was the longest task of the build after the hero.
+ */
+const uploads = (later: boolean) =>
+  sources
+    .filter((source: Source) => source.type === "texture" && !!source.later === later)
+    .map(({ name }) => () => {
+      if (resources.items[name]) renderer.getInstance().initTexture(resources.items[name]);
+    });
+
+const initDeferred = async () => {
   const runId = ++deferId;
-  const stages: (() => unknown)[] = [
+  /** One stage a frame; false once the scene was torn down. */
+  const run = async (stages: (() => unknown)[]) => {
+    for (const stage of stages) {
+      await new Promise(requestAnimationFrame);
+      if (runId !== deferId) return false;
+      stage();
+    }
+    return true;
+  };
+
+  const built = await run([
     () => {
       gridFloor.init();
       darkPlane.init();
     },
     () => lab.init(),
     () => workstation.init(),
+    ...uploads(false),
+    () => renderer.compile().catch(() => {}),
+  ]);
+
+  // The bottom of the page: its files are the last to arrive (sources.ts).
+  await resources.complete;
+  if (!built || resources.failed.size) return;
+  await run([
     () => {
       contact.init();
       sleepingSprite.init();
     },
-    // Every file texture still on its way to the GPU. Contact's 1024px atlas decoded
-    // and uploaded on the frame Contact first scrolled in, the longest stall of a
-    // first scroll (172 ms on an 8x-slowed phone profile, gone on the second). After
-    // the groups: their inits set flipY and colour space, which an upload bakes in.
-    // One a frame: all of them in one was the longest task of the build after the hero.
-    ...Object.values(resources.items)
-      .filter((item) => item?.isTexture)
-      .map((item) => () => renderer.getInstance().initTexture(item)),
+    ...uploads(true),
     () => renderer.compile().catch(() => {}),
-  ];
-
-  let index = 0;
-  const step = () => {
-    if (runId !== deferId) return;
-    stages[index++]!();
-    if (index < stages.length) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  ]);
 };
 
 const destroy = () => {

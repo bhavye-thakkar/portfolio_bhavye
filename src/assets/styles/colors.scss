@@ -36,4 +36,8 @@
   /* Nearly solid: at 0.6 the pale desk and floor showed through, and the cards'
      cyan text came down to 2:1 on a phone. */
   --color-hologram-bottom: rgba(0, 56, 122, 0.93);
+  /* The panels. Flat, not a gradient between the two above: nobody could tell, and
+     every gradient, on every new kind of shape, is a paint program Chrome builds
+     while the page stands still (100 to 250 ms each, on the first scroll). */
+  --color-hologram: rgba(0, 54, 128, 0.97);
 }

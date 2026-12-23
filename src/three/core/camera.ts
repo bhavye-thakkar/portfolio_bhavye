@@ -137,6 +137,12 @@ const tick = () => {
   } else {
     instance.lookAt(waypoints.focus);
   }
+
+  // The group hangs in the backdrop scene (renderTarget/index.ts), so drawing the
+  // main scene does not refresh it, and Contact has no backdrop: on a touch screen,
+  // where no hover raycast does it either, the first frame of Contact was drawn
+  // from the new place in the old direction.
+  parallaxGroup.updateMatrixWorld();
 };
 
 const resize = () => {

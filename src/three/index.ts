@@ -26,7 +26,7 @@ const init = (_canvas: HTMLCanvasElement) => {
 
       objects.initHero();
       raycast.init();
-      objects.initDeferred();
+      void objects.initDeferred();
     } catch (error) {
       // A model that did not arrive (utils/resources.ts counts the failure and
       // lets "ready" fire) reaches here as a throw out of initHero. A half-built
