@@ -66,7 +66,7 @@ defineProps<{
     @include mixins.tap-area;
     text-decoration: none;
     transition: opacity 0.15s ease-in-out;
-    opacity: 0.75;
+    opacity: 0.9;
 
     @include mixins.hover {
       &:hover {
@@ -87,8 +87,7 @@ defineProps<{
 
   /* On a project page, over the light layout */
   &-light {
-    color: var(--color-text-400);
-    opacity: 0.8;
+    color: var(--color-text-300);
   }
 }
 </style>

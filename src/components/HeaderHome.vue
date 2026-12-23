@@ -189,7 +189,11 @@ onMounted(() => {
     text-transform: uppercase;
 
     &-active {
-      color: var(--color-white-400);
+      color: var(--color-black-400);
+
+      .header-home-links-dark & {
+        color: var(--color-white-400);
+      }
     }
   }
 }

@@ -602,7 +602,7 @@ const setCardRef = (el: unknown, index: number) => {
     }
 
     &-year {
-      color: var(--color-cyan-400);
+      color: var(--color-text-cyan-400);
       font-size: var(--font-size-sm);
       white-space: nowrap;
 
@@ -616,7 +616,7 @@ const setCardRef = (el: unknown, index: number) => {
     }
 
     &-note {
-      color: var(--color-text-cyan-300);
+      color: var(--color-text-cyan-400);
       font-size: var(--font-size-sm);
 
       @include mixins.landscape {

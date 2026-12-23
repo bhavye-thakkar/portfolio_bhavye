@@ -281,6 +281,7 @@ onBeforeUnmount(releaseInput);
 
   &-inner {
     position: relative;
+    isolation: isolate;
     width: 100%;
     max-width: var(--breakpoint-xxxl);
     margin: 0 auto;
@@ -293,6 +294,27 @@ onBeforeUnmount(releaseInput);
       max-width: 46rem;
       margin: 0;
       padding-left: max(var(--space-outer), calc((100vw - var(--breakpoint-xxxl)) / 2 + var(--space-outer)));
+    }
+
+    /* The scrim above is fixed to the screen, so in portrait it only protects
+       the copy where it starts. This one is part of the column: it sits behind
+       the way back, leaves the object clear, and comes up with the copy. */
+    @media (orientation: portrait) {
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(
+          to bottom,
+          rgb(var(--panel-veil) / 0.76) 0,
+          rgb(var(--panel-veil) / 0.72) 84px,
+          rgb(var(--panel-veil) / 0) 150px,
+          rgb(var(--panel-veil) / 0) calc(16vh + 20px),
+          rgb(var(--panel-veil) / 0.8) calc(16vh + 130px)
+        );
+      }
     }
   }
 }
@@ -450,6 +472,11 @@ html[data-software-gl] .object-panel-starry-night .object-panel-air {
    two separate things rather than one stacked block. */
 .object-breadcrumbs {
   margin-top: var(--space-md);
+
+  /* The breadcrumbs' own dark colours are the X-ray's cyan. */
+  .object-topbar & {
+    color: var(--panel-ink-dim);
+  }
 }
 
 .object-masthead {

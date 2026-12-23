@@ -52,14 +52,8 @@ const props = defineProps<{
     }
   }
 
-  &-active {
-    &::after {
-      opacity: 0 !important;
-    }
-  }
-
   @include mixins.hover {
-    &:hover {
+    &:hover:not(.header-link-active) {
       color: var(--color-white-400);
 
       &::after {

@@ -80,7 +80,7 @@ useScrollMotion(rootRef, (root) => {
 
   &-content {
     text-wrap: pretty;
-    max-width: 68ch;
+    max-width: 60ch;
     /* a checksum or a path has no break point of its own and would overflow a phone */
     overflow-wrap: anywhere;
 

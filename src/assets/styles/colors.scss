@@ -22,7 +22,7 @@
 
   --color-white-400: #ffffff;
 
-  --color-cyan-500: #0086bb;
+  --color-cyan-500: #007eb0;
   --color-cyan-400: rgb(52, 191, 255);
 
   --color-text-cyan-400: #e1f5ff;
@@ -33,5 +33,7 @@
   --color-dark-blue-400: #002474;
 
   --color-hologram-top: rgb(0, 53, 133);
-  --color-hologram-bottom: rgba(0, 82, 145, 0.6);
+  /* Nearly solid: at 0.6 the pale desk and floor showed through, and the cards'
+     cyan text came down to 2:1 on a phone. */
+  --color-hologram-bottom: rgba(0, 56, 122, 0.93);
 }

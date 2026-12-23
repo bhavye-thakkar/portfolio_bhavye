@@ -18,6 +18,15 @@ html {
   letter-spacing: 0.02em;
   /* Permanently on screen so a short route does not shift the layout sideways. */
   overflow-y: scroll !important;
+  /* The page's own colours: on a PC in dark mode the browser drew a black bar
+     down the side of the cream. */
+  scrollbar-color: var(--color-text-300) var(--color-background-400);
+
+  /* The blue stage on home, and the story pages. */
+  &:has(.experience-wrapper-visible),
+  &:has(.header-home:not(.header-home-isProjectPage) .header-home-links-dark) {
+    scrollbar-color: var(--color-cyan-500) var(--color-dark-blue-400);
+  }
 
   --vh: 1vh;
   --dvh: 1vh;

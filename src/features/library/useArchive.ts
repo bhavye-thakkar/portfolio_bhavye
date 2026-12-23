@@ -92,9 +92,9 @@ export const metrics = (vw: number, vh: number) => {
   // the books are the page. The masthead and the counter take the rest.
   // Landscape: whatever is left once the header, the masthead, the air above
   // the books (page edges and the group labels), the board and the counter
-  // have taken their ~455px, so the page fits the screen and the wheel is the
+  // have taken their ~472px, so the page fits the screen and the wheel is the
   // shelf's rather than the page's.
-  const bookH = portrait ? Math.round(clamp(vh * 0.5, 280, 460)) : Math.round(clamp(vh - 455, 280, 520));
+  const bookH = portrait ? Math.round(clamp(vh * 0.5, 280, 460)) : Math.round(clamp(vh - 472, 280, 520));
   const gap = 4;
   return { bookH, gap };
 };
@@ -345,12 +345,12 @@ export const createArchive = (options: { reducedMotion: () => boolean; onCurrent
     if (paused) return;
     const lines = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? trackW : 1;
     const vertical = Math.abs(event.deltaY) >= Math.abs(event.deltaX);
-    // A vertical wheel is the page's when the page has somewhere to scroll
-    // (a short window, a phone held sideways): taking it would trap the
-    // visitor above the third shelf. Sideways wheel and trackpad swipes, drag
-    // and the arrow keys still move the shelves; when the page fits, the
-    // vertical wheel moves them too.
-    if (vertical && document.documentElement.scrollHeight > window.innerHeight + 2) return;
+    // A vertical wheel is the page's while the page has somewhere left to go
+    // that way (a short window, a phone held sideways), then the shelf's: so it
+    // never traps the visitor, and the page's own hint ("scroll") stays true.
+    const { scrollHeight } = document.documentElement;
+    const pageLeft = event.deltaY > 0 ? scrollHeight - window.innerHeight - window.scrollY : window.scrollY;
+    if (vertical && pageLeft > 2) return;
     const delta = (vertical ? event.deltaY : event.deltaX) * lines;
     if (!delta) return;
     event.preventDefault();

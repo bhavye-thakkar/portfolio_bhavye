@@ -330,8 +330,8 @@ onBeforeUnmount(() => {
       background: linear-gradient(
         to right,
         rgba(0, 14, 40, 0.95) 0%,
-        rgba(0, 14, 40, 0.92) 44%,
-        rgba(0, 14, 40, 0.45) 66%,
+        rgba(0, 14, 40, 0.92) 52%,
+        rgba(0, 14, 40, 0.5) 72%,
         rgba(0, 14, 40, 0.12) 100%
       );
     }
@@ -339,10 +339,24 @@ onBeforeUnmount(() => {
 
   &-inner {
     position: relative;
+    isolation: isolate;
     width: 100%;
     max-width: var(--breakpoint-xxxl);
     margin: 0 auto;
     padding: 0 var(--space-outer);
+
+    /* The scrim is fixed to the screen; in portrait the copy scrolls out of it
+       and over his face. This one comes up with the copy. */
+    @media (orientation: portrait) {
+      &::before {
+        content: "";
+        position: absolute;
+        inset: calc(var(--height-header) + 30vh - 120px) 0 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(to bottom, rgba(0, 14, 40, 0), rgba(0, 14, 40, 0.6) 120px);
+      }
+    }
   }
 }
 

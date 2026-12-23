@@ -283,10 +283,14 @@ watchEffect((onInvalidate) => {
     /* Portrait stacks this over the scene rather than over the blue, and the
        desk under it is nearly the same value as #e1f5ff. The card behind the
        rest of the copy does this job; the eyebrow has to carry its own. */
-    text-shadow: 0 1px 6px rgba(0, 14, 40, 0.85);
+    width: fit-content;
+    padding: 2px var(--space-xs);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-hologram-top);
 
     @include mixins.landscape {
-      text-shadow: none;
+      padding: 0;
+      background: none;
       font-size: var(--font-size-title-xxs);
     }
 

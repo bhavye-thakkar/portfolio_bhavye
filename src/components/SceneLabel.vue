@@ -131,7 +131,9 @@ onBeforeUnmount(() => {
 
   &-on {
     opacity: 1;
-    visibility: visible;
+    /* Not `visible`: that shows it even while home is hidden under another
+       page, and it lay across a project's first paragraph. */
+    visibility: inherit;
     transition:
       opacity 0.4s var(--ease-smooth) 0.2s,
       visibility 0s;
