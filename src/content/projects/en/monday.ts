@@ -40,14 +40,13 @@ import type { ProjectContent } from "../../types";
  * art and share image are composition/cover.html. Left out on purpose: the
  * chat screens (the owner's own messages) and the "*_high" AI-limits renders.
  *
- * THE DOWNLOAD is Monday's published 0.3.5 package, byte for byte the file in
- * E:\monday\releases (its signed manifest checked), served from
- * public/downloads; replace the file on a new version. Phones never see the
+ * THE DOWNLOAD is Monday 0.4.0 (2026-12-23), on the GitHub Releases page of
+ * bhavye-thakkar/monday: at 117 MB it is over GitHub's 100 MB for a file in
+ * a repository. On a new version change `msi`, `note` and the text below. Phones never see the
  * button (ProjectHero.vue). THE PHONE APP (2026-11-30) is the companion's
  * release-signed APK, byte for byte E:\monday\releases\phone's
  * monday-companion-0.4.0+6030.apk, since 2026-12-23 (no hash, fingerprint or key of any kind
- * on the page: owner, 2026-12-12). It pairs by 12 digits, which the 0.3.5
- * package (8 digits) does not know: the copy says so until a newer package is up:
+ * on the page: owner, 2026-12-12). It pairs with Monday 0.4.0, not with the 0.3.5 package:
  * the "Download for Android" button, on phones too. Only the desktop app is MIT-licensed
  * (app/LICENSE.md), so the copy never calls the whole repository open source.
  */
@@ -56,10 +55,10 @@ export default {
   theme: "dark",
   tags: ["python", "qt", "fastapi", "sqlite"],
   videoBorder: false,
-  msi: "/downloads/Monday-0.3.5.msi",
+  msi: "https://github.com/bhavye-thakkar/monday/releases/download/v0.4.0/Monday-0.4.0.msi",
   apk: "/downloads/monday-companion-0.4.0.apk",
   source: "https://github.com/bhavye-thakkar/monday",
-  note: "Version 0.3.5, 78 MB, for 64-bit Windows (built and tested on Windows 11). Needs Python 3.14 (64-bit) from python.org. The installer is not code-signed yet, so Windows SmartScreen warns before it runs.",
+  note: "Version 0.4.0, 117 MB, for 64-bit Windows (built and tested on Windows 11). Nothing else has to be installed first. The installer is not code-signed yet, so Windows SmartScreen warns before it runs.",
   description:
     "Monday is a local-first AI assistant for Windows that works the computer it runs on.<br/><br/>Monday opens apps, drives its own browser, runs commands and watches the coding agents on the PC, all from a notch at the top of the screen. Plain code decides what may run, risky steps wait for your Approve, and the screen only ever shows what really happened.",
   components: [
@@ -192,7 +191,7 @@ export default {
       type: "text",
       props: {
         title: "Download and run",
-        text: "The download is Monday 0.3.5, a 78 MB installer for Windows. It adds Start menu and desktop shortcuts, upgrades an older version in place and refuses to downgrade. It needs Python 3.14 (64-bit) from python.org, and says so if Python is missing.<br/><br/>The package carries no history or personal data, and the AI features need at least one AI provider set up on the PC, such as Ollama. Playwright, the voice tools, Hermes Agent and the coding agents are installed separately. The installer is not code-signed yet, so SmartScreen warns about an unknown publisher. For this version I checked the signed release file, the installer's tables and its contents; it has not yet been installed on a second PC.<br/><br/>The source code is public on GitHub: the desktop app under the MIT licence, and the phone companion.<br/><br/>The phone app is Monday Companion 0.4.0 for Android 10 or newer, an 18 MB APK (monday-companion-0.4.0.apk). It is a remote for Monday on your PC, not an assistant of its own, and it needs a newer Monday than the 0.3.5 installer above: for now, that is the source code on GitHub. Install the app (Android asks you to allow installs from your browser), then pair it with the 12-digit code Monday shows in Settings → Phone. From the phone you can send Monday tasks, watch and use the PC's screen, write on it with the phone's keyboard, and download the PC's files. Its later versions come from your own PC: Settings → Files and updates → Check the PC.",
+        text: "The download is Monday 0.4.0, a 117 MB installer for Windows, from its GitHub releases page. It adds Start menu and desktop shortcuts, upgrades an older version in place and refuses to downgrade. It brings its own Python, so nothing else has to be installed first. Voice typing, meeting notes, a natural voice and the camera are larger parts that Monday fetches when you ask for them.<br/><br/>The package carries no history or personal data, and the AI features need at least one AI provider set up on the PC, such as Ollama. Hermes Agent, the driver that lets an AI work through any screen, and the coding agents are installed separately. The installer is not code-signed yet, so SmartScreen warns about an unknown publisher: choose More info, then Run anyway. For this version I checked the package's contents and ran it with nothing but Windows' own files and its own; it has not yet been installed on a second PC.<br/><br/>The source code is public on GitHub: the desktop app under the MIT licence, and the phone companion.<br/><br/>The phone app is Monday Companion 0.4.0 for Android 10 or newer, an 18 MB APK (monday-companion-0.4.0.apk). It is a remote for Monday on your PC, not an assistant of its own, and it needs Monday 0.4.0 or newer on the PC. Install the app (Android asks you to allow installs from your browser), then pair it in Monday's Settings → Phone, by scanning the picture there or typing its 12-digit code. From the phone you can send Monday tasks, watch and use the PC's screen, write on it with the phone's keyboard, and download the PC's files. Its later versions come from your own PC: Settings → Files and updates → Check the PC.",
       },
     },
   ],
