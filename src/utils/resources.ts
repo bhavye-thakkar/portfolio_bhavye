@@ -1,4 +1,3 @@
-import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
 import { SRGBColorSpace, TextureLoader } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import EventEmitter from "./EventEmitter";
@@ -25,7 +24,6 @@ class Resources extends EventEmitter<{
   loaders: {
     gltfLoader: GLTFLoader;
     textureLoader: TextureLoader;
-    fontLoader: FontLoader;
   };
 
   constructor() {
@@ -34,7 +32,6 @@ class Resources extends EventEmitter<{
     this.loaders = {
       gltfLoader: new GLTFLoader(),
       textureLoader: new TextureLoader(),
-      fontLoader: new FontLoader(),
     };
   }
 

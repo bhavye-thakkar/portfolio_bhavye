@@ -175,18 +175,54 @@ const updateCursor = () => {
  * whichever comes first; on every other route, at once, as before. (A fixed
  * 8 s after load started them mid-page on slow 4G, and a clip further down
  * took 21 s sharing the line with them, 2026-12-12.)
+ *
+ * ── AND WHEN IT IS BUILT UNDER SUCH A PAGE ────────────────────────────────
+ *
+ * Building the room out of them is a run of long tasks on a slow phone, and it
+ * used to start the moment the files were in, mid-scroll as often as not. It
+ * waits until the visitor has kept still for a while. Holding it for the way out
+ * instead was tried (2026-12-23) and is worse: the same tasks land on the home
+ * page just as it is scrolled and tapped. A visitor who leaves before a quiet
+ * moment came gets it once the closing sheet has landed (660 ms,
+ * ProjectBackground.vue); inside the click it froze the page with the sheet on it.
  */
+const stillness = () =>
+  new Promise<void>((resolve) => {
+    const listening = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const wait = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        listening.abort();
+        resolve();
+      }, 1500);
+    };
+    for (const type of ["scroll", "pointermove", "pointerdown", "keydown"])
+      addEventListener(type, wait, { capture: true, passive: true, signal: listening.signal });
+    wait();
+  });
+
 if (projectId.value === null && !libraryActive.value && !gameActive.value) resources.startLoading();
 else {
   const stopWatching = watch([projectId, libraryActive, gameActive], ([project, library, game]) => {
     if (project !== null || library || game) return;
     stopWatching();
     resources.startLoading();
+    // Back into a story page there is no sheet, and the room is the page.
+    if (overlayId.value) three.bootNow();
+    // From the second frame: the first lays home out again, which on a slow phone takes as long as the sheet does.
+    else requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(three.bootNow, 700)));
   });
   // ponytail: the 2 s lets the page's content mount and queue its media first; a page slower than that shares the line again.
   // Never under the game: the room's files parse and its boot runs long tasks
   // on the main thread the car drives on. There they wait for the way out.
-  const later = () => setTimeout(() => mediaIdle().then(() => !gameActive.value && resources.startLoading()), 2000);
+  const later = () =>
+    setTimeout(async () => {
+      await mediaIdle();
+      if (gameActive.value) return;
+      resources.once("ready", () => stillness().then(() => !gameActive.value && three.bootNow()));
+      resources.startLoading();
+    }, 2000);
   if (document.readyState === "complete") later();
   else addEventListener("load", later, { once: true });
 }

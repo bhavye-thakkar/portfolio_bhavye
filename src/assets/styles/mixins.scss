@@ -58,3 +58,17 @@ $media-direction: min;
     @content;
   }
 }
+
+/* A finger's worth of tap area (40px tall) around a small text link, without
+   moving anything: the link's own box and look stay as they are. */
+@mixin tap-area {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 50% -6px auto;
+    height: 40px;
+    transform: translateY(-50%);
+  }
+}

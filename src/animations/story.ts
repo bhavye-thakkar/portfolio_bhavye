@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import { ref, nextTick } from "vue";
+import { ref, nextTick, watch } from "vue";
 import { Vector3 } from "three";
 import { sceneWeights, sceneWeightsInOut, stageHold } from "./scenes";
 import { waypoints } from "./waypoints";
@@ -10,7 +10,7 @@ import { workstation } from "../three/objects/workstation";
 import { screens } from "../three/objects/workstation/screens";
 import { animations } from "../three/objects/avatar/animations";
 import { face } from "../three/objects/avatar/face";
-import { resources } from "../utils/resources";
+import { sceneLive } from "../three/core/webgl";
 import { sizes } from "../utils/sizes";
 
 import type { StoryChapterKey } from "../content/experience";
@@ -368,14 +368,13 @@ const applyBeat = (pose: Pose, duration: number) => {
   if (beatClip === pose.clip) return;
 
   // A cold deep link asks for the opening chapter's clip before the avatar
-  // model has downloaded, and `play` is a no-op until it has. Recording
+  // exists, and `play` is a no-op until he does. Recording
   // `beatClip` anyway would mark a beat that never ran as done, so the chapter
   // would sit in the plain idle for good, the same class of bug the camera
-  // pose had. Wait for the model instead, then run it.
+  // pose had. Wait for the room's first frame instead, then run it: not for its
+  // files, which can be in long before it is built (three/index.ts, bootNow).
   if (!animations.actions.size) {
-    resources.once("ready", () => {
-      if (isActive) applyBeat(pose, 0.6);
-    });
+    watch(sceneLive, () => isActive && applyBeat(pose, 0.6), { once: true });
     return;
   }
 

@@ -41,35 +41,32 @@ export const useProjectTransition = () => {
   // remembers what was opened misses it and the page blinks off instead of
   // fading. The id's own before/after is right either way.
   watch(experienceId, (newId, oldId) => {
-    if (oldId !== null && newId === null) experienceClosing.value = true;
+    experienceClosing.value = oldId !== null && newId === null;
   });
 
   watch(projectId, (newId, oldId) => {
-    if (oldId !== null && newId === null) projectClosing.value = true;
+    projectClosing.value = oldId !== null && newId === null;
   });
 
-  watch(libraryActive, (active, wasActive) => {
-    if (wasActive && !active) libraryClosing.value = true;
+  watch(libraryActive, (active) => {
+    libraryClosing.value = !active;
   });
 
-  watch(gameActive, (active, wasActive) => {
-    if (wasActive && !active) gameClosing.value = true;
+  watch(gameActive, (active) => {
+    gameClosing.value = !active;
   });
 
   watch(overlayId, (newId, oldId, onInvalidate) => {
-    // if neither entering nor leaving a detail route → do nothing
-    const entering = oldId === null && newId !== null;
-    const leaving = oldId !== null && newId === null;
-
-    if (!entering && !leaving) return;
-
     // clear old timeout
     if (timeout) {
       clearTimeout(timeout);
       timeout = null;
     }
 
-    isTransitioning.value = true;
+    // Page to page (a project's footer to the library, and Back) the new page is
+    // up at once and only the old one fades. It still needs the timer: without
+    // it the old page stayed "closing", and came back at opacity 0.
+    isTransitioning.value = newId === null || oldId === null;
 
     // The projectId watcher above has already run for this change, so
     // `projectClosing` is set by now on the way out of a project.

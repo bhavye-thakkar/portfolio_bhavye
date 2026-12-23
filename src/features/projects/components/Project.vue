@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { projectId, projectVisible, recentProjectId } from "../../../composables/useRouteObserver";
+import { overlayId, projectId, projectVisible, recentProjectId } from "../../../composables/useRouteObserver";
 import { isTransitioning, projectClosing } from "../../../composables/useProjectTransition";
 import { ref, watch, watchEffect } from "vue";
 import { projectModules } from "../../../content/projects";
@@ -36,15 +36,6 @@ watch(
   { immediate: true },
 );
 
-watch(
-  [projectId, isTransitioning, locale],
-  () => {
-    if (!projectId.value || isTransitioning.value) return;
-    lenis.value?.scrollTo(0, { immediate: true });
-  },
-  { immediate: true },
-);
-
 /**
  * How far the page was read, kept from Lenis's own scroll events while it is
  * open. `window.scrollY` cannot be trusted at the moment of leaving: on the
@@ -52,6 +43,9 @@ watch(
  * before our route watcher runs, and clamps it to this page's height.
  */
 let readTo = 0;
+let readSlug = projectId.value;
+/** Where the page opens. Not `readTo`: Lenis reports home's offset into that as it restarts. */
+let openAt = 0;
 const trackScroll = () => {
   if (projectVisible.value && lenis.value) readTo = lenis.value.scroll;
 };
@@ -64,12 +58,34 @@ watchEffect((onInvalidate) => {
 
 // `pre` flush: the offset has to be on the root before the wrapper turns
 // `fixed` in the same update, or the page shows its top for one frame.
-watch(projectId, (id, previous) => {
+watch([projectId, overlayId], ([id], [previous, pageBefore]) => {
   if (previous && !id) {
     document.documentElement.style.setProperty("--project-exit-scroll", `${readTo}px`);
   }
-  if (id) readTo = 0;
+  if (!id) return;
+  // Straight back from the library (this page's footer opens it): the same spot.
+  openAt = !previous && pageBefore && id === readSlug ? readTo : 0;
+  readSlug = id;
 });
+
+const place = (top: number) => {
+  if (!projectVisible.value) return;
+  lenis.value?.scrollTo(top, { immediate: true });
+  window.scrollTo(0, top); // Lenis clamps to the height it last measured, the library's
+  readTo = top;
+};
+
+// The page always sets itself up at the top: GSAP throws when a one-off trigger
+// (Text.vue) is created already scrolled past. This runs after the DOM update but
+// before the new blocks mount; the frame callback after them, still before a paint.
+watch(
+  [projectId, isTransitioning, locale],
+  () => {
+    place(0);
+    if (openAt) requestAnimationFrame(() => place(openAt));
+  },
+  { flush: "post" },
+);
 </script>
 
 <template>

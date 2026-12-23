@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { holdHome as holdHomeTriggers, releaseHome as releaseHomeTriggers } from "../../../composables/useHomeHold";
+import { holdHome, releaseHome } from "../../../composables/useHomeHold";
 import { projectId, recentProjectId } from "../../../composables/useRouteObserver";
-import { lenis } from "../../../composables/useScroll";
 import { preloaderVisible } from "../../../composables/usePreloader";
 import { previews } from "../../../content/projects/previews";
 import { locale } from "../../../i18n/store";
@@ -54,7 +53,6 @@ const setArt = (slug: string) => {
   return !!src;
 };
 
-let homeScroll: number | null = null;
 let loaded: ProjectPreview[] = [];
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -178,17 +176,14 @@ const placeArt = ({ rect, radius }: Card) => {
  * Only triggers outside the project page are held, its own media and text
  * triggers are created after this and stay live.
  */
-// The hold itself lives in composables/useHomeHold.ts, shared with the
-// library page; this page keeps its own triggers (inside `.project-wrapper`) live.
-const holdHome = () => holdHomeTriggers(".project-wrapper");
-const releaseHome = releaseHomeTriggers;
+// The hold itself lives in composables/useHomeHold.ts, shared with the library.
+const OWN = ".project-wrapper";
 
 const enter = (slug: string) => {
   stop();
-  holdHome();
   // window.scrollY, not lenis.scroll: the smoothed value is not settled at the
   // moment of a click. The page takes the scroll over when it becomes visible.
-  homeScroll = window.scrollY;
+  holdHome(window.scrollY, OWN);
 
   const origin = setArt(slug) ? cardRect(slug) : null;
 
@@ -229,12 +224,7 @@ const exit = (slug: string) => {
   // Home is back in flow by now (this watcher runs after the DOM update), so
   // put it back where the visitor left it before measuring the card. A deep
   // link has nowhere to go back to, so it lands on the Projects section.
-  const projects = document.getElementById("projects");
-  const restore = homeScroll ?? (projects ? projects.getBoundingClientRect().top + window.scrollY : 0);
-  homeScroll = null;
-  lenis.value?.scrollTo(restore, { immediate: true, force: true });
-  window.scrollTo(0, restore);
-  releaseHome();
+  releaseHome(() => (document.getElementById("projects")?.getBoundingClientRect().top ?? 0) + window.scrollY);
 
   const target = setArt(slug) ? settledCardRect(slug) : null;
 
@@ -284,7 +274,7 @@ watch(
 // so fetch it now; otherwise Back folds the sheet into a card that has no art.
 watch(preloaderVisible, (visible) => {
   if (!visible && projectId.value) {
-    holdHome();
+    holdHome(null, OWN);
     setArt(projectId.value);
   }
 });

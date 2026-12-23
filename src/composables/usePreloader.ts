@@ -100,11 +100,12 @@ export const usePreloader = () => {
     // index.html's inline script, which runs the door and his walk: "alone" when it had to go without him
     const opening = (window as Window & { __opening?: Promise<"walked" | "alone"> }).__opening;
     // A cold link to a project page, the library or the game never draws the
-    // room (the renderer is off there, Home.vue), so it never needs its still.
+    // room (the renderer is off there, Home.vue), so it never needs its still,
+    // and Home.vue picks the moment the room is built under it.
     const needsRoom = !projectVisible.value && !libraryActive.value && !gameActive.value;
 
     // ── the room builds while he walks: it boots the moment its files are in ──
-    if (!webglSoftware) three.bootNow();
+    if (needsRoom && !webglSoftware) three.bootNow();
     preloaderLoaded.value = true;
 
     // ── shut and push: running already ──
@@ -116,7 +117,7 @@ export const usePreloader = () => {
     root?.classList.add("preloader-exit");
     if (name) await land(name, reduced);
     preloaderVisible.value = false;
-    if (webglSoftware) three.bootNow();
+    if (needsRoom && webglSoftware) three.bootNow();
     // The hero title is patched in before this copy of the name is taken out,
     // so both land in one paint. He may still be walking off the far edge
     // over the page: the loader goes once his last step is done.

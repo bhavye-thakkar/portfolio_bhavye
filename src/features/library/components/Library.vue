@@ -277,41 +277,25 @@ watch(bookId, (id) => archive.setPaused(id !== null), { immediate: true });
  * the offset is restored and the triggers released. A visitor who arrived
  * here cold has nowhere to go back to and lands at the top.
  */
-let homeScroll: number | null = null;
-
-watch(
-  libraryActive,
-  (active, wasActive) => {
-    if (active && !wasActive) {
-      holdHome();
-      homeScroll = window.scrollY;
-    } else if (!active && wasActive) {
-      const restore = homeScroll ?? 0;
-      homeScroll = null;
-      lenis.value?.scrollTo(restore, { immediate: true, force: true });
-      window.scrollTo(0, restore);
-      releaseHome();
-    }
-  },
-  { flush: "post" },
-);
+watch(libraryActive, (active) => (active ? holdHome(window.scrollY) : releaseHome()), { flush: "post" });
 
 // This page mounts the first time it opens (App.vue), so that first entry
 // never runs the branch above: hold home here instead. Mid-navigation home is
 // still in flow and its offset is the one to give back; on a cold link it is 0
 // (home builds its triggers underneath while the preloader is up).
-if (libraryActive.value) {
-  holdHome();
-  homeScroll = window.scrollY;
-}
+if (libraryActive.value) holdHome(window.scrollY);
 
 // Once this page owns the document, it starts at its top, whatever offset
-// home was scrolled to.
-watch(libraryVisible, (visible) => {
-  if (!visible) return;
-  lenis.value?.scrollTo(0, { immediate: true, force: true });
-  window.scrollTo(0, 0);
-});
+// home was scrolled to. Immediate: from a project's footer it owns it at once.
+watch(
+  libraryVisible,
+  (visible) => {
+    if (!visible) return;
+    lenis.value?.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo(0, 0);
+  },
+  { immediate: true },
+);
 
 onBeforeUnmount(() => {
   dropCovers.forEach((drop) => drop());

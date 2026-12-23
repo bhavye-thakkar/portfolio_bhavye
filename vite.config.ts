@@ -49,6 +49,11 @@ export default defineConfig({
   server: {
     port: 3000,
     strictPort: true,
+    // This PC only: the dev server hands out any file in the project folder to whoever can reach it.
+    // To see the site on a phone, open the built one (`npm run preview`), which only has dist/.
+    host: "localhost",
+  },
+  preview: {
     host: true,
   },
   resolve: {
@@ -70,6 +75,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         inlineDynamicImports: false,
+        // The libraries apart from the site's own code: they change on an update, the site changes on
+        // every deploy, and a returning visitor used to fetch all of three.js again for a changed word.
+        manualChunks: { vendor: ["three", "gsap", "vue", "lenis", "howler"] },
         // The source name first: an image's file name is a (small) search signal.
         assetFileNames: "assets/[name]-[hash].[ext]",
         entryFileNames: "chunks/[name]-[hash].js",

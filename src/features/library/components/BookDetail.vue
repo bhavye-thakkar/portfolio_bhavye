@@ -224,6 +224,7 @@ onBeforeUnmount(() => {
 }
 
 .book-back {
+  @include mixins.tap-area;
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);

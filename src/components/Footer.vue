@@ -162,6 +162,7 @@ const { withSocial = true } = defineProps<Props>();
   }
 
   &-library {
+    @include mixins.tap-area;
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);

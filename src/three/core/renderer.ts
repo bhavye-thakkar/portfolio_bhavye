@@ -8,8 +8,6 @@ import { colors } from "../common/colors";
 import { threeSizes } from "../utils/sizes";
 import { webglAvailable, webglSoftware, markSceneFailed, sceneFailed, sceneLive } from "./webgl";
 
-import type { Camera, Object3D, Scene } from "three";
-
 // The probe lives in `./webgl` (sizes.ts needs it too, and imports here would
 // be a cycle); re-exported so the existing importers keep their path.
 export { webglAvailable, webglSoftware };
@@ -137,53 +135,30 @@ const draw = () => {
   }
 };
 
+/**
+ * `compileAsync` prepares its materials synchronously and then links the
+ * programs via KHR_parallel_shader_compile where the driver offers it, so the
+ * link leaves the main thread free. The preparing does not: for the whole scene
+ * at once it was one task of about a second on a slow phone, so it goes one
+ * group a frame. (three counts lights in the group AND in its scene, so a group
+ * with lights of its own would compile the wrong programs here. The only lights
+ * are the orchid's, at the scene's root for that reason.)
+ */
 const compile = async () => {
-  await Promise.all([compileScene(camera.instance, scene.instance), compileScene(camera.instance, renderTarget.scene)]);
+  const linking: Promise<unknown>[] = [];
+  for (const target of [scene.instance, renderTarget.scene]) {
+    for (const group of [...target.children]) {
+      if (!instance) return;
+      linking.push(instance.compileAsync(group, camera.instance, target));
+      await new Promise(requestAnimationFrame);
+    }
+  }
+  await Promise.all(linking);
+  if (instance) renderTarget.render();
 };
 
 const setIsActive = (value: boolean) => {
   isActive = value;
-};
-
-const compileScene = async (camera: Camera, sceneToCompile: Scene) => {
-  if (!instance) {
-    console.error("Renderer not initialized");
-    return;
-  }
-
-  const invisibleObjects: Object3D[] = [];
-  const instancedWithOriginalCullState: [Object3D, boolean][] = [];
-
-  sceneToCompile.traverse((child) => {
-    if (child.visible === false) {
-      invisibleObjects.push(child);
-      child.visible = true;
-    }
-
-    if (child.frustumCulled === true) {
-      instancedWithOriginalCullState.push([child, child.frustumCulled]);
-      child.frustumCulled = false; // Ensure it's rendered
-    }
-  });
-
-  /**
-   * `compileAsync` gathers the scene's materials synchronously (so the
-   * visibility juggling above/below stays correct) and then links the
-   * programs via KHR_parallel_shader_compile where the driver offers it -
-   * the main thread stays free instead of freezing for the whole link, which
-   * is what used to hold the preloader up for seconds after the downloads
-   * were already done.
-   */
-  const compiled = instance.compileAsync(sceneToCompile, camera);
-
-  invisibleObjects.forEach((child) => (child.visible = false));
-  instancedWithOriginalCullState.forEach(([child, originalState]) => {
-    child.frustumCulled = originalState;
-  });
-
-  await compiled;
-
-  renderTarget.render();
 };
 
 const destroy = () => {

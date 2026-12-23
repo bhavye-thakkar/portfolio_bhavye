@@ -3,7 +3,6 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../../../i18n/utils/translate";
 import { gameActive, notFound } from "../../../composables/useRouteObserver";
 import { preloaderLoaded } from "../../../composables/usePreloader";
-import { lenis } from "../../../composables/useScroll";
 import { holdHome, releaseHome } from "../../../composables/useHomeHold";
 import Link from "../../../components/Link.vue";
 import { mountToybox, type YardRows } from "../toybox";
@@ -69,25 +68,8 @@ onBeforeUnmount(() => {
  * its ScrollTriggers held on the way in, and both are given back after the
  * DOM update that puts home back in flow on the way out.
  */
-let homeScroll: number | null = window.scrollY;
-holdHome();
-
-watch(
-  gameActive,
-  (active, wasActive) => {
-    if (active && !wasActive) {
-      holdHome();
-      homeScroll = window.scrollY;
-    } else if (!active && wasActive) {
-      const restore = homeScroll ?? 0;
-      homeScroll = null;
-      lenis.value?.scrollTo(restore, { immediate: true, force: true });
-      window.scrollTo(0, restore);
-      releaseHome();
-    }
-  },
-  { flush: "post" },
-);
+holdHome(window.scrollY);
+watch(gameActive, (active) => (active ? holdHome(window.scrollY) : releaseHome()), { flush: "post" });
 </script>
 
 <template>

@@ -352,6 +352,7 @@ onBeforeUnmount(() => {
 
 /* ── back link, used at both ends of the page ─────────────────────────────── */
 .story-back {
+  @include mixins.tap-area;
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
@@ -432,6 +433,7 @@ onBeforeUnmount(() => {
   }
 
   &-link {
+    @include mixins.tap-area;
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 0.2em;
@@ -616,6 +618,7 @@ onBeforeUnmount(() => {
   }
 
   &-next {
+    @include mixins.tap-area;
     display: flex;
     align-items: center;
     gap: var(--space-sm);

@@ -38,7 +38,6 @@ class Sizes extends EventEmitter<{
     this.isLandscape = false;
     this.resizeObserver = null;
 
-    this.resize();
     this.init();
   }
 
@@ -72,15 +71,21 @@ class Sizes extends EventEmitter<{
   }
 
   setViewportUnits() {
-    document.documentElement.style.setProperty("--vh", 0.01 * window.innerHeight + "px");
-    document.documentElement.style.setProperty("--dvh", 0.01 * window.innerHeight + "px");
-    document.documentElement.style.setProperty("--svh", 0.01 * document.documentElement.clientHeight + "px");
-    document.documentElement.style.setProperty("--lvh", "1vh");
-
-    document.documentElement.style.setProperty("--vw", 0.01 * window.innerWidth + "px");
-    document.documentElement.style.setProperty("--dvw", 0.01 * window.innerWidth + "px");
-    document.documentElement.style.setProperty("--svw", 0.01 * document.documentElement.clientWidth + "px");
-    document.documentElement.style.setProperty("--lvw", "1vw");
+    // Every read before the first write: a read after one makes the browser
+    // work out the whole page again, and these used to alternate.
+    const { innerWidth, innerHeight } = window;
+    const { clientWidth, clientHeight, style } = document.documentElement;
+    const units = {
+      "--vh": `${0.01 * innerHeight}px`,
+      "--dvh": `${0.01 * innerHeight}px`,
+      "--svh": `${0.01 * clientHeight}px`,
+      "--lvh": "1vh",
+      "--vw": `${0.01 * innerWidth}px`,
+      "--dvw": `${0.01 * innerWidth}px`,
+      "--svw": `${0.01 * clientWidth}px`,
+      "--lvw": "1vw",
+    };
+    for (const [name, value] of Object.entries(units)) style.setProperty(name, value);
   }
 
   resize() {

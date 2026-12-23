@@ -61,9 +61,10 @@ const initDeferred = () => {
     // and uploaded on the frame Contact first scrolled in, the longest stall of a
     // first scroll (172 ms on an 8x-slowed phone profile, gone on the second). After
     // the groups: their inits set flipY and colour space, which an upload bakes in.
-    () => {
-      for (const item of Object.values(resources.items)) if (item?.isTexture) renderer.getInstance().initTexture(item);
-    },
+    // One a frame: all of them in one was the longest task of the build after the hero.
+    ...Object.values(resources.items)
+      .filter((item) => item?.isTexture)
+      .map((item) => () => renderer.getInstance().initTexture(item)),
     () => renderer.compile().catch(() => {}),
   ];
 

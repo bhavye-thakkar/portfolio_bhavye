@@ -20,7 +20,7 @@ const animating = ref(false);
  * The box is sized by the longest title, not by what is currently typed, so the
  * banner and everything around it stay put for the whole loop.
  */
-// t() returns "" until the translations land, and a zero-length title would make a
+// t() returns "" for a key that is not there, and a zero-length title would make a
 // zero-duration infinite timeline
 const items = computed(() => props.titles.filter(Boolean));
 const longest = computed(() => items.value.reduce((a, b) => (b.length > a.length ? b : a), ""));

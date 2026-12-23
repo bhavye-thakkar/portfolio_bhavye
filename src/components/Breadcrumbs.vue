@@ -63,6 +63,7 @@ defineProps<{
   }
 
   a {
+    @include mixins.tap-area;
     text-decoration: none;
     transition: opacity 0.15s ease-in-out;
     opacity: 0.75;

@@ -1,4 +1,6 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gameActive, libraryActive, projectId } from "./useRouteObserver";
+import { lenis } from "./useScroll";
 
 /**
  * ─── HOME HOLDS STILL WHILE A PAGE SITS OVER IT ───────────────────────────
@@ -13,24 +15,39 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * disabled without reverting, which keeps home exactly as the visitor left
  * it, and re-enabled once the home scroll is back.
  *
- * One module-level list, because only one page can sit over home at a time.
+ * One hold for all of them. Going from page to page (a project's footer to the
+ * library, and Back) home stays covered, so the second page's hold and the
+ * first one's release do nothing: home keeps the scroll it was left at.
+ *
+ * `scroll` is that offset, null on a cold link, which has none to go back to.
  * `exceptWithin` leaves the triggers created by the page itself alive (a
  * project page's own media and text reveals).
  */
+let covered = false;
+let homeScroll: number | null = null;
 let heldTriggers: ScrollTrigger[] = [];
 
-export const holdHome = (exceptWithin?: string) => {
-  const held = ScrollTrigger.getAll().filter(
+export const holdHome = (scroll: number | null, exceptWithin?: string) => {
+  if (covered) return;
+  covered = true;
+  homeScroll = scroll;
+  heldTriggers = ScrollTrigger.getAll().filter(
     // `enabled` exists at runtime but is missing from gsap's type definitions.
     (st) =>
       (st as ScrollTrigger & { enabled: boolean }).enabled &&
       !(exceptWithin && st.trigger instanceof Element && st.trigger.closest(exceptWithin)),
   );
-  held.forEach((st) => st.disable(false));
-  heldTriggers.push(...held);
+  heldTriggers.forEach((st) => st.disable(false));
 };
 
-export const releaseHome = () => {
+/** Call after the DOM update that puts home back in flow (`flush: "post"`). */
+export const releaseHome = (coldScroll = () => 0) => {
+  if (projectId.value || libraryActive.value || gameActive.value) return;
+  covered = false;
+  const restore = homeScroll ?? coldScroll();
+  lenis.value?.scrollTo(restore, { immediate: true, force: true });
+  window.scrollTo(0, restore);
+
   // ponytail: a trigger rebuilt by a resize while the page was open is new and
   // was never held; it has scrubbed along with the page and simply refreshes.
   const alive = new Set(ScrollTrigger.getAll());

@@ -1,6 +1,5 @@
 import { watch } from "vue";
-import { loadTranslations } from "../utils/load";
-import { locale, translations } from "../store";
+import { locale } from "../store";
 import { onMounted } from "vue";
 import { LOCALES } from "../constants";
 
@@ -16,13 +15,4 @@ export const useTranslations = () => {
     if (!locale.value) return;
     window.localStorage.setItem("portfolio-locale", locale.value);
   });
-
-  watch(
-    locale,
-    async (newLocale) => {
-      if (!newLocale) return;
-      translations.value = (await loadTranslations("common", newLocale)) ?? {};
-    },
-    { immediate: true },
-  );
 };
