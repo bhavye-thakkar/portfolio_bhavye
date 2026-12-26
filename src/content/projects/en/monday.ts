@@ -55,6 +55,7 @@ export default {
   theme: "dark",
   tags: ["python", "qt", "fastapi", "sqlite"],
   videoBorder: false,
+  live: "https://themonday.vercel.app/",
   msi: "https://github.com/bhavye-thakkar/monday/releases/download/v0.4.1/Monday-0.4.1.msi",
   apk: "/downloads/monday-companion-0.4.0.apk",
   source: "https://github.com/bhavye-thakkar/monday",
