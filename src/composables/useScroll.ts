@@ -2,7 +2,7 @@ import gsap from "gsap";
 import { cv, cvReading } from "../features/cv/state";
 import Lenis from "lenis";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ref, shallowRef, onMounted, onUnmounted, watch } from "vue";
+import { nextTick, ref, shallowRef, onMounted, onUnmounted, watch } from "vue";
 import { isTransitioning } from "./useProjectTransition";
 import { story } from "../animations/story";
 
@@ -110,6 +110,14 @@ export const useScroll = () => {
     } else {
       lenis.value?.start();
       ScrollTrigger.update();
+      // Here through a link to a section of home ("/#projects"). Then the address drops it,
+      // or Back from the next page would come here instead of where home was left.
+      const { hash, pathname } = window.location;
+      if (hash) {
+        // After the update: until then home is still a little shrunk, and the section measures off.
+        void nextTick(() => lenis.value?.scrollTo(hash));
+        window.history.replaceState(null, "", pathname);
+      }
     }
   });
 

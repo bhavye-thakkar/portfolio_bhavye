@@ -23,7 +23,8 @@ export const useHeaderTheme = ({
     if (aboutElement) {
       const aboutBounding = aboutElement.getBoundingClientRect();
       const isLandscape = sizes.isLandscape;
-      const isScrolledIntoView = aboutBounding.top - (isLandscape ? sizes.height * 0.225 : 0) < 0;
+      // 1, not 0: a link to About lands exactly on its edge, and on a phone that is the line.
+      const isScrolledIntoView = aboutBounding.top - (isLandscape ? sizes.height * 0.225 : 0) < 1;
       // The dark 3D stage now runs through the Experience section, so the
       // header keeps its dark treatment until that spacer's end.
       const darkEnd = experienceElement ?? aboutElement;

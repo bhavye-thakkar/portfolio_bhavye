@@ -41,6 +41,8 @@ const initHero = () => {
   avatarHologram.init();
   avatar.init();
   room.init();
+  // A cold link to a story page opens on him at his desk, so the desk is part of its first frame.
+  if (avatar.seated.value) workstation.init();
 };
 
 let deferId = 0;

@@ -89,8 +89,11 @@ watch(
 </script>
 
 <template>
+  <!-- data-scene-blocker: a tap here also reaches the room behind (three/utils/raycast.ts), and
+       on a phone the bookshelf there opened the library over the page. -->
   <div
     ref="projectRef"
+    data-scene-blocker
     :class="[
       'project',
       recentProjectId !== null && `project-${recentProjectId}`,
@@ -110,7 +113,8 @@ watch(
         :content="content"
         :projectId="recentProjectId"
       />
-      <Footer :class="['project-footer', `project-${recentProjectId}`]"></Footer>
+      <!-- Not while home is up: its own footer would be in the page twice. -->
+      <Footer v-if="projectVisible || projectClosing" :class="['project-footer', `project-${recentProjectId}`]"></Footer>
     </div>
   </div>
 </template>

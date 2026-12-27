@@ -120,6 +120,7 @@ watchEffect((onInvalidate) => {
   }
 
   &-copy {
+    position: relative; /* over the background, which is positioned */
     font-weight: 700;
     color: var(--color-white-400);
     font-family: "ProFontWindows";

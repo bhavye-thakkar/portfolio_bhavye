@@ -60,6 +60,15 @@ export const profile = {
   bio: "I craft digital products that merge creativity with technology. With hands-on experience in Flutter and AI/ML, I've built apps, explored data-driven solutions, and brought ideas to life at hackathons. What excites me most is solving real problems with simple, scalable tech-and leaving an impact that lasts.",
 } as const;
 
+/**
+ * The footer's "Why I made this 3D portfolio" (Footer.vue). The build writes it
+ * into home's static text as well (scripts/routePages.ts), so this is the only
+ * place to change it. Never "from scratch" (owner, 2026-12-20).
+ */
+// TODO(human): your real reason, in your own words. This is a draft: only the second sentence is a known fact.
+export const why =
+  "I build apps and AI systems, and a flat page cannot show much of that. So this portfolio is a 3D room you scroll through.";
+
 export const contact = {
   email: "thakkarbhavye1425@gmail.com",
   get mailto() {

@@ -9,6 +9,7 @@ import { roomObjects } from "../../../content/objects";
 import SceneLabel from "../../../components/SceneLabel.vue";
 import { hotspots3D } from "../../../three/objects/room/hotspots";
 import { cv } from "../../cv/state";
+import { songsPanel } from "../../songs/state";
 
 /** `still`: a picture stands in for the room (Home.vue, showPoster), and nothing in a picture can be clicked. */
 defineProps({ still: Boolean });
@@ -26,8 +27,15 @@ defineProps({ still: Boolean });
           <h1 class="hero-title" :class="{ 'hero-title-pending': preloaderVisible }" tabindex="-1">Bhavye <br />Thakkar</h1>
           <Banner
             class="hero-banner"
-            :copy="t('job-title')"
-            :titles="[t('job-title-ai'), t('job-title'), t('job-title-app'), t('job-title-agentic')]"
+            :copy="t('job-title-researcher')"
+            :titles="[
+              t('job-title-researcher'),
+              t('job-title-creative'),
+              t('job-title-ai'),
+              t('job-title'),
+              t('job-title-app'),
+              t('job-title-agentic'),
+            ]"
             v-if="!preloaderVisible"
           />
         </div>
@@ -60,6 +68,17 @@ defineProps({ still: Boolean });
       <button type="button" class="hero-objects-link" data-cursor="circle-black" data-sound="click" data-hoversound="hover" @click="cv.open()">
         {{ t("open-the-cv") }}
       </button>
+      <!-- The speaker on the desk (three/objects/room/music.ts). -->
+      <button
+        type="button"
+        class="hero-objects-link"
+        data-cursor="circle-black"
+        data-sound="click"
+        data-hoversound="hover"
+        @click="songsPanel.open()"
+      >
+        {{ t("open-the-songs") }}
+      </button>
     </nav>
 
     <!-- The pointer's way in to the books; the keyboard's is the link above. -->
@@ -76,6 +95,9 @@ defineProps({ still: Boolean });
 
 <style scoped lang="scss">
 @use "sass:list";
+
+/* A phone on its side: the name in full size reached into the header. */
+$sideways-phone: "(orientation: landscape) and (max-height: 480px)";
 
 /* Off-screen rather than `display: none` or `visibility: hidden`, both of
    which take an element out of the tab order entirely, which would leave the
@@ -127,7 +149,8 @@ $spots: (
   (885 112 100 148, 235 692 108 172),
   (1440 332 160 175, 860 940 60 170),
   (812 160 72 95, 140 740 94 120),
-  (768 540 118 56, 120 1208 140 88)
+  (768 540 118 56, 120 1208 140 88),
+  (1314 554 80 88, 744 1196 80 94)
 );
 
 .hero-objects-still {
@@ -199,6 +222,10 @@ $spots: (
       @include mixins.mq("lg") {
         padding-bottom: 5%;
       }
+
+      @media #{$sideways-phone} {
+        padding: 0;
+      }
     }
 
     &-inner {
@@ -263,6 +290,10 @@ $spots: (
       @include mixins.mq("xl") {
         font-size: var(--font-size-title-xxl);
       }
+    }
+
+    @media #{$sideways-phone} {
+      font-size: var(--font-size-title-md);
     }
   }
 

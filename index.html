@@ -460,6 +460,12 @@
         animation-play-state: paused;
       }
 
+      /* Any page but home: just the plain cover (the script after the markup says why). */
+      .no-entrance .preloader-name,
+      .no-entrance .preloader-curtain {
+        display: none;
+      }
+
       .preloader-door {
         background-color: #2d2a24;
         background-color: var(--color-text-400, #2d2a24);
@@ -579,6 +585,7 @@
       try per 30 s).
     -->
     <script>
+      if (location.pathname !== "/") document.documentElement.classList.add("no-entrance");
       addEventListener(
         "error",
         (event) => {
@@ -649,6 +656,14 @@
         const root = document.querySelector(".preloader");
         const curtain = root?.querySelector(".preloader-curtain");
         const frames = root?.querySelector(".preloader-sheet img");
+        // The entrance belongs to the home page (owner, 2026-12-25). On any other page it was a loader: four seconds
+        // in front of a page that was ready. There only the plain cover stays, until the app is up (usePreloader.ts).
+        // The built pages have neither of these any more (scripts/routePages.ts), so the walk is not downloaded either.
+        if (document.documentElement.classList.contains("no-entrance")) {
+          root?.querySelector(".preloader-name")?.remove();
+          curtain?.remove();
+          return;
+        }
         if (!curtain?.animate || !frames || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         /** the dark beat the reference opens on */
         const DARK_MS = 500;
@@ -848,6 +863,10 @@
         A personal reading archive of 30 books on one shelf, in three groups, each with a page of its own:
         <a href="/library">the library</a>.
       </p>
+
+      <h2>Why I made this 3D portfolio</h2>
+      <!-- Filled at build from src/content/profile.ts, "why" (scripts/routePages.ts). -->
+      <p data-why></p>
 
       <h2>Contact: Let's work together!</h2>
       <ul>

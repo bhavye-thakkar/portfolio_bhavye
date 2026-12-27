@@ -33,7 +33,12 @@ const init = () => {
 
   play("desktop-idle");
 
-  wave();
+  // A cold link to a story page has him at his desk already (story.ts): no sitting down from About's stand, and no
+  // greeting. The wave turns the desk idle off, and with none of its own to show there he was left in the bind pose,
+  // arms out, for as long as it ran. Until 2026-12-25 the opening's door covered it.
+  seat = avatar.seated.value;
+  if (seat) wavingStrength.value = 0;
+  else wave();
 };
 
 const getActionFromMesh = (name: string) => {

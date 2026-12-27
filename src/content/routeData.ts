@@ -1,7 +1,7 @@
 import projectPreviews from "./projects/previews/en";
 import { experiences } from "./experience";
 import { roomObjects } from "./objects";
-import { site } from "./profile";
+import { site, why } from "./profile";
 import { projectModules } from "./projects/index";
 import { tagLabels } from "../components/tagVariants";
 import { books, shelves, shelfOf, bookLede, bookSources } from "./library";
@@ -20,7 +20,7 @@ import type { ProjectContent } from "./types";
  * inside a function here fails when called.
  */
 
-export { site };
+export { site, why };
 
 export const routes = [
   ...experiences.map((entry) => ({ kind: "experience" as const, meta: experienceMeta(entry.slug)!, entry })),

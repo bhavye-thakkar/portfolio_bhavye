@@ -9,6 +9,7 @@ import { projectId, detailId, experienceId, objectId, bookId } from "../composab
 import { social } from "../content/social";
 import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
+import SectionCount from "./SectionCount.vue";
 import SoundsToggle from "./SoundsToggle.vue";
 import { isFeatureEnabled } from "../utils/features";
 import { useRouter } from "../composables/useRouter";
@@ -117,6 +118,7 @@ const getInTouchClassNames = computed(() => {
     >
       <Logo class="header-logo-image" />
     </button>
+    <SectionCount class="header-count" v-show="detailId === null" />
     <div class="header-right">
       <Button
         renderAs="a"
@@ -198,6 +200,13 @@ const getInTouchClassNames = computed(() => {
     display: flex;
     align-items: center;
     gap: var(--space-sm);
+  }
+
+  /* Beside the logo; both are there from the second section on. */
+  &-count {
+    position: absolute;
+    left: calc(var(--space-outer) + 52px);
+    pointer-events: auto;
   }
 
   &-music-toggle {

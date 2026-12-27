@@ -1341,7 +1341,7 @@ export const mountToybox = (root: HTMLElement, rows: YardRows = NAME): (() => vo
     ready = true;
     kick();
   };
-  renderer.compileAsync(scene, camera).then(warmUp, warmUp);
+  const compiled = renderer.compileAsync(scene, camera).then(warmUp, warmUp);
 
   /* ---------- input ---------- */
   const IDLE = 4;
@@ -1570,23 +1570,27 @@ export const mountToybox = (root: HTMLElement, rows: YardRows = NAME): (() => vo
       pad.removeEventListener("pointerdown", onPadDown);
       for (const type of ["pointerup", "pointercancel", "lostpointercapture"] as const) pad.removeEventListener(type, onPadUp);
     }
-    for (const b of booms) {
-      if (!b.fireGone) {
-        b.fireMat.dispose();
-        b.smokeMat.dispose();
-      }
-      b.embers.dispose();
-    }
-    scene.traverse((o) => {
-      const m = o as THREE.Mesh;
-      m.geometry?.dispose();
-      const mm = m.material as THREE.Material | THREE.Material[] | undefined;
-      if (Array.isArray(mm)) mm.forEach((x) => x.dispose());
-      else mm?.dispose();
-    });
-    for (const x of trash) x.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss();
     canvas.remove();
+    // Not under a compile that is still running: three polls its materials, and throws on one that is gone.
+    const free = () => {
+      for (const b of booms) {
+        if (!b.fireGone) {
+          b.fireMat.dispose();
+          b.smokeMat.dispose();
+        }
+        b.embers.dispose();
+      }
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose();
+        const mm = m.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(mm)) mm.forEach((x) => x.dispose());
+        else mm?.dispose();
+      });
+      for (const x of trash) x.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    };
+    compiled.then(free, free);
   };
 };

@@ -9,6 +9,7 @@ import Footer from "../../../components/Footer.vue";
 import SceneLabel from "../../../components/SceneLabel.vue";
 import { t } from "../../../i18n/utils/translate";
 import { cv, cvCovers } from "../../cv/state";
+import { songsCover } from "../../songs/state";
 import { cvOnDesk } from "../../../three/objects/cv-document";
 import { ref, onMounted, onUnmounted, watchEffect, computed, watch } from "vue";
 import { three } from "../../../three";
@@ -114,12 +115,12 @@ watch([loopRef, stageDark, stagePast], ([video, dark, past]) => {
 const isStickyVisible = computed(() => !contactOnStage.value || !projectsLoaded.value);
 
 const updateContactBottomOffset = () => {
-  if (!contactRef.value) return;
-  const bounding = contactRef.value.getBoundingClientRect();
-  const documentBottom = document.documentElement.scrollHeight;
-  const elementBottom = bounding.bottom + window.scrollY;
-  // distance from bottom of document to bottom of contact section
-  contactBottom.value = documentBottom - elementBottom;
+  const contact = contactRef.value, layout = contact?.offsetParent;
+  if (!contact || !layout) return;
+  // From the bottom of the layout, which the canvas is placed in, to the bottom of the
+  // contact section. Offsets, not rects: on the way back from a project home is still
+  // scaled, and a rect was wrong by a share of the footer's height.
+  contactBottom.value = layout.clientHeight - contact.offsetTop - contact.offsetHeight;
 };
 
 watch([projectVisible, isTransitioning], () => {
@@ -133,6 +134,8 @@ watchEffect((onInvalidate) => {
 
   const resizeObserver = new ResizeObserver(updateContactBottomOffset);
   resizeObserver.observe(contactRef.value as HTMLElement);
+  // The footer under it too: its list of projects arrives after the first measure.
+  if (contactRef.value.offsetParent) resizeObserver.observe(contactRef.value.offsetParent);
 
   //const intersectionObserver = new IntersectionObserver(updateContactBottomOffset);
   //intersectionObserver.observe(contactRef.value as HTMLElement);
@@ -261,11 +264,11 @@ watchEffect((onInvalidate) => {
   });
 });
 
-// No frames for a canvas under a project page, the library, the game or the open
-// CV: they cover home entirely, and the shelves and the game want the main thread
+// No frames for a canvas under a project page, the library, the game, the
+// open CV or the songs: they cover home entirely, and the shelves and the game want the main thread
 // (the game, and the page turn in the CV, the GPU's time too).
 watch(
-  [projectVisible, libraryVisible, gameVisible, cvCovers],
+  [projectVisible, libraryVisible, gameVisible, cvCovers, songsCover],
   (covered) => {
     renderer.setIsActive(!covered.some(Boolean));
   },
@@ -598,8 +601,17 @@ watch(isTransitioning, (active) => {
   overflow: hidden;
 }
 
+/* At Contact the stage is not sticky any more, so it no longer clips what is
+   positioned inside it, and About's panels made the page wider than a narrow
+   landscape window (owner's screenshot, 2026-12-25). This box clips them. */
 .intro-about-hidden {
   visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--lvh) * 100);
+  overflow: hidden;
 }
 
 .intro-sticky {

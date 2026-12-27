@@ -177,13 +177,12 @@ const placeArt = ({ rect, radius }: Card) => {
  * triggers are created after this and stay live.
  */
 // The hold itself lives in composables/useHomeHold.ts, shared with the library.
-const OWN = ".project-wrapper";
 
 const enter = (slug: string) => {
   stop();
   // window.scrollY, not lenis.scroll: the smoothed value is not settled at the
   // moment of a click. The page takes the scroll over when it becomes visible.
-  holdHome(window.scrollY, OWN);
+  holdHome(window.scrollY);
 
   const origin = setArt(slug) ? cardRect(slug) : null;
 
@@ -274,7 +273,7 @@ watch(
 // so fetch it now; otherwise Back folds the sheet into a card that has no art.
 watch(preloaderVisible, (visible) => {
   if (!visible && projectId.value) {
-    holdHome(null, OWN);
+    holdHome(null);
     setArt(projectId.value);
   }
 });

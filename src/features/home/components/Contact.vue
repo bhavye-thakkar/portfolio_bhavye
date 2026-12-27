@@ -45,7 +45,9 @@ watchEffect((onInvalidate) => {
   overflow: hidden;
   min-height: calc(var(--lvh) * 100);
   padding: var(--space-outer);
-  padding-top: var(--space-lg);
+  /* With the content's own padding the title starts under the header: the section
+     counter lands exactly here, where the title used to touch the logo. */
+  padding-top: calc(var(--height-header) - var(--space-md));
 
   @include mixins.mq("md") {
     padding-top: var(--space-xxl);
@@ -58,6 +60,10 @@ watchEffect((onInvalidate) => {
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
+
+    @media (orientation: portrait) and (max-height: 700px) {
+      gap: var(--space-sm);
+    }
 
     @include mixins.mq("sm") {
       grid-column: 1 / 8;
@@ -83,6 +89,10 @@ watchEffect((onInvalidate) => {
     max-width: 42ch;
     margin-top: calc(var(--space-md) * -1);
 
+    @media (orientation: portrait) and (max-height: 700px) {
+      margin-top: calc(var(--space-sm) * -1);
+    }
+
     @include mixins.mq("md") {
       margin-top: calc(var(--space-xl) * -1 + var(--space-xs));
     }
@@ -99,6 +109,11 @@ watchEffect((onInvalidate) => {
 
     @include mixins.mq("xl") {
       font-size: var(--font-size-title-xl);
+    }
+
+    /* A short phone: the icons under it have to stay clear of his face. */
+    @media (orientation: portrait) and (max-height: 700px) {
+      font-size: 32px;
     }
   }
 }

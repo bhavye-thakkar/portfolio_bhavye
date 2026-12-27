@@ -31,6 +31,7 @@ import ExperienceDetail from "./features/experience/components/ExperienceDetail.
 import Library from "./features/library/components/Library.vue";
 import BookDetail from "./features/library/components/BookDetail.vue";
 import { cvReading } from "./features/cv/state";
+import { songsOpen } from "./features/songs/state";
 import ProjectBackground from "./features/projects/components/ProjectBackground.vue";
 import { useClickSound } from "./features/sounds/composables/useClickSounds";
 import { webglAvailable } from "./three/core/renderer";
@@ -39,7 +40,7 @@ import { sceneFailed } from "./three/core/webgl";
 
 import { experienceClosing, gameClosing, libraryClosing, projectClosing } from "./composables/useProjectTransition";
 
-// Lazy: both mount behind a `v-if` that a visitor may never trip, so they are
+// Lazy: all three mount behind a `v-if` that a visitor may never trip, so they are
 // chunks of their own rather than part of the first download. The story,
 // project and object pages stay eager, they are always mounted and drive the
 // 3D stage's transitions from their watchers.
@@ -47,6 +48,9 @@ const loadCvPanel = () => import("./features/cv/components/CvPanel.vue");
 const CvPanel = defineAsyncComponent(loadCvPanel);
 // After the room's own files, so a click on the CV has nothing left to wait for.
 void resources.complete.then(loadCvPanel).catch(() => {});
+const loadSongsPanel = () => import("./features/songs/components/SongsPanel.vue");
+const SongsPanel = defineAsyncComponent(loadSongsPanel);
+void resources.complete.then(loadSongsPanel).catch(() => {});
 const NoWebgl = defineAsyncComponent(() => import("./components/NoWebgl.vue"));
 // The game is its own chunk too: only /game and an unknown address (the 404 is the game) load it.
 const Game = defineAsyncComponent(() => import("./features/game/components/Game.vue"));
@@ -83,7 +87,7 @@ const { isTouch } = useAgent();
        second back button on top of the panel's own were three pieces of site
        chrome competing with the one thing the visitor opened. The panel carries
        its own back link, Escape closes it, and so does the browser's own Back. -->
-  <Header v-if="objectId === null" />
+  <Header v-if="objectId === null" :inert="songsOpen" />
 
   <!-- Only ever mounted in a browser that refuses a WebGL context. -->
   <NoWebgl v-if="!webglAvailable || sceneFailed" />
@@ -99,8 +103,11 @@ const { isTouch } = useAgent();
     aria-hidden="true"
   ></div>
 
-  <!-- main page -->
-  <div :class="{ 'home-wrapper-projectIsReady': projectVisible || experienceVisible || libraryVisible || gameVisible }">
+  <!-- main page. Inert under the songs, so that Tab stays among them. -->
+  <div
+    :class="{ 'home-wrapper-projectIsReady': projectVisible || experienceVisible || libraryVisible || gameVisible }"
+    :inert="songsOpen"
+  >
     <Home />
   </div>
 
@@ -209,7 +216,7 @@ const { isTouch } = useAgent();
        navbar the site has, and it stays exactly where it is. -->
   <div
     class="cv-wrapper"
-    :class="{ 'cv-wrapper-visible': cvReading }"
+    :class="{ 'cv-wrapper-visible': cvReading || songsOpen }"
     data-scene-blocker
     data-lenis-prevent
   >
@@ -217,6 +224,10 @@ const { isTouch } = useAgent();
          instead of cutting to the room. -->
     <Transition :duration="{ enter: 0, leave: 500 }">
       <CvPanel v-if="cvReading" />
+    </Transition>
+    <!-- The songs, out of the speaker on the same desk: the same layer. -->
+    <Transition :duration="{ enter: 0, leave: 500 }">
+      <SongsPanel v-if="songsOpen" />
     </Transition>
   </div>
 

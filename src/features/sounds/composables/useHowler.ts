@@ -10,11 +10,15 @@ import { stopSnoreRepetition } from "../core/contact";
 import { tick as roomTick } from "../core/room";
 import { sounds } from "../definitions/sounds";
 import { getSoundsHowl } from "../utils/sounds";
+import { preloaderVisible } from "../../../composables/usePreloader";
 
 import type { SoundKey } from "../types";
 
 export const howlerUnlocked = ref(false);
 export const soundsEnabled = ref(false);
+
+/** Off only for someone who switched it off. */
+const wanted = () => localStorage.getItem("portfolio-soundsEnabled") !== "false";
 
 export const useHowler = () => {
   const { isTouch } = useAgent();
@@ -45,8 +49,9 @@ export const useHowler = () => {
       // would abort every listener after it, the renderer included, every frame.
       if (!Howler.ctx || Howler.ctx.state !== "running") return;
       handleUnlocked();
-    } else if (!isTouch.value) {
-      // Only process sounds on non-touch devices
+    } else if (!isTouch.value && Howler.ctx) {
+      // Only process sounds on non-touch devices, and once there is a context:
+      // the music unlocks the switch 1.5 s before one is made (`start`).
       contactTick();
       roomTick();
 
@@ -98,13 +103,30 @@ export const useHowler = () => {
   // starts an animation, a book or a project opening, which froze for it. The
   // page keeps the gesture's activation, so Chrome and Firefox still start the
   // context; Safari's waits for the next click (Howler's own unlock).
-  const start = () => {
+  // The music is a plain <audio> and has no such cost: it starts in the gesture.
+  let started = false;
+  const start = (event?: Event) => {
+    if (started) return;
+    started = true;
     removeEventListener("pointerdown", start, true);
     removeEventListener("keydown", start, true);
+    // Not from the switch itself, whose click would turn off what this turned on.
+    if (!(event?.target instanceof Element && event.target.closest(".music-toggle"))) void comeIn();
     setTimeout(() => {
       if (resources.isReady) loadAllSounds();
       else resources.once("ready", loadAllSounds);
     }, 1500);
+  };
+
+  /**
+   * The room's song (songs/player), once the door has gone: at once where the
+   * browser lets it, which it does for a site it knows, or else with `start`.
+   */
+  let music: typeof import("../../songs/player") | undefined;
+  const comeIn = async () => {
+    if (!wanted() || !(await music?.enter())) return;
+    handleUnlocked(); // so that the switch shows it, and stops it
+    start();
   };
 
   onMounted(() => {
@@ -125,6 +147,12 @@ export const useHowler = () => {
       // and textures for bandwidth during boot.
       addEventListener("pointerdown", start, true);
       addEventListener("keydown", start, true);
+      const load = async () => {
+        music = await import("../../songs/player");
+        void comeIn();
+      };
+      if (preloaderVisible.value) watch(preloaderVisible, load, { once: true });
+      else void load();
     }
   });
 

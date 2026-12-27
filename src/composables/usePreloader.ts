@@ -108,7 +108,7 @@ export const usePreloader = () => {
     if (needsRoom && !webglSoftware) three.bootNow();
     preloaderLoaded.value = true;
 
-    // ── shut and push: running already ──
+    // ── shut and push: running already, on the home page only; any other page has no opening and shows at once ──
     if (root && opening && !reduced) await opening;
 
     // ── land ──

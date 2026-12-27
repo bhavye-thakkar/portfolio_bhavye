@@ -27,7 +27,7 @@ const resolvedTo = computed(() => {
 
 const handleClick = (event: MouseEvent) => {
   // Don't interfere with external links or if modifier keys are pressed
-  if (props.external || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+  if (props.external || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
     return;
   }
 

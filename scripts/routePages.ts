@@ -226,12 +226,12 @@ export const routePages = (): Plugin => {
       outDir = path.resolve(config.root, config.build.outDir);
     },
     async closeBundle() {
-      const { module } = await runnerImport<{ site: string; routes: Route[] }>(path.join(root, "src/content/routeData.ts"), {
+      const { module } = await runnerImport<{ site: string; why: string; routes: Route[] }>(path.join(root, "src/content/routeData.ts"), {
         root,
         configFile: false,
         logLevel: "error",
       });
-      const { routes } = module;
+      const { routes, why } = module;
 
       // The origin this deployment is served from (scripts/siteOrigin.ts).
       // The content files and index.html are written with DEFAULT_ORIGIN;
@@ -244,6 +244,9 @@ export const routePages = (): Plugin => {
         const file = path.join(outDir, name);
         if (fs.existsSync(file)) fs.writeFileSync(file, stamp(fs.readFileSync(file, "utf8")));
       }
+      // The footer's paragraph, in home's own text (content/profile.ts holds it once).
+      const home = path.join(outDir, "index.html");
+      fs.writeFileSync(home, replace(fs.readFileSync(home, "utf8"), /<p data-why><\/p>/, `<p>${escape(why)}</p>`));
 
       const index = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
       const homeTitle = (index.match(/<title>([^<]*)<\/title>/)?.[1] ?? "").replace(/"/g, "&quot;");
@@ -257,6 +260,9 @@ export const routePages = (): Plugin => {
       const BODY = /<div id="app">\s*<main>[\s\S]*?<\/main>\s*<\/div>/;
       const main = (...parts: (string | false | undefined)[]) => `<div id="app">\n    <main>\n${lines(...parts)}\n    </main>\n    </div>`;
       const linkTo = (route: Route) => `<li><a href="${pathOf(route)}">${escape(route.meta.title.split(" | ")[0]!)}</a></li>`;
+
+      // The entrance is home's alone: no name, no door and no walk to download on any other page (index.html says why).
+      const inner = replace(index, /<p class="preloader-name">[\s\S]*?(?=<button type="button" class="preloader-retry">)/, "");
 
       for (const route of routes) {
         const { title, description, url, breadcrumb } = route.meta;
@@ -290,7 +296,7 @@ export const routePages = (): Plugin => {
           ),
         };
 
-        let html = index;
+        let html = inner;
         html = replace(html, /<html lang="en">/, `<html lang="en" data-home-title="${homeTitle}" data-home-description="${homeDescription}">`);
         html = replace(html, /<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`);
         html = replace(html, metaTag("name", "description"), `<meta name="description" content="${escape(description)}" />`);
@@ -350,7 +356,7 @@ export const routePages = (): Plugin => {
       // status with the home title and a canonical to "/" reads a broken copy
       // of the home page. Own title, no canonical, noindex; and the home title
       // on <html data-home-*> for the client's way back (useHead.ts, readBase).
-      let notFound = index;
+      let notFound = inner;
       notFound = replace(notFound, /<html lang="en">/, `<html lang="en" data-home-title="${homeTitle}" data-home-description="${homeDescription}">`);
       notFound = replace(notFound, /<title>[^<]*<\/title>/, "<title>Page not found, Bhavye Thakkar</title>");
       notFound = replace(notFound, metaTag("name", "robots"), '<meta name="robots" content="noindex, follow" />');

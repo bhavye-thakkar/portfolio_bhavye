@@ -1,3 +1,12 @@
+<script lang="ts">
+import { ref } from "vue";
+import type { ProjectPreview } from "../../../content/types";
+
+// Kept between visits: Back restores the scroll at once, and a next-project row that
+// came in later left the page short by its height.
+const loadedPreviews = ref<ProjectPreview[] | null>(null);
+</script>
+
 <script setup lang="ts">
 import Layout from "../../../components/Layout.vue";
 import ProjectHero from "./ProjectHero.vue";
@@ -6,16 +15,14 @@ import Link from "../../../components/Link.vue";
 import NextProject from "./NextProject.vue";
 import { locale } from "../../../i18n/store";
 import { previews } from "../../../content/projects/previews";
-import { ref, computed, watch, onMounted } from "vue";
+import { computed, watch, onMounted } from "vue";
 
-import type { ProjectContent, ProjectPreview } from "../../../content/types";
+import type { ProjectContent } from "../../../content/types";
 
 const { content, projectId } = defineProps<{
   content: ProjectContent;
   projectId: string;
 }>();
-
-const loadedPreviews = ref<ProjectPreview[] | null>(null);
 
 const loadPreviews = async () => {
   const module = await previews[locale.value as keyof typeof previews]();

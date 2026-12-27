@@ -6,28 +6,64 @@ import { lenis } from "../composables/useScroll";
 import ArrowRightLong from "./icons/ArrowRightLong.vue";
 import Link from "./Link.vue";
 import { t } from "../i18n/utils/translate";
+import { why } from "../content/profile";
 
 interface Props {
   withSocial?: boolean;
 }
+const { withSocial = true } = defineProps<Props>();
+
+/** Home's sections (a link scrolls up to them, see `useRouter`), then what is on a page of its own. */
+const groups = [
+  {
+    title: t("portfolio"),
+    links: (["about", "experience", "projects", "contact"] as const).map((id) => ({ to: `/#${id}`, name: t(id), external: false })),
+  },
+  {
+    title: t("more"),
+    links: [
+      { to: "/library", name: t("library"), external: false },
+      { to: "/cv/Bhavye-Thakkar-CV.pdf", name: t("cv"), external: true },
+      { to: "/game", name: t("footer-game"), external: false },
+    ],
+  },
+];
 
 const handleBackToTop = () => {
   if (!lenis.value) return;
   lenis.value.scrollTo(0);
 };
-
-const { withSocial = true } = defineProps<Props>();
 </script>
 
 <template>
   <footer class="footer">
     <NotchSection class="footer-notch" />
     <div class="footer-content">
-      <!-- `v-if` on the wrapper, not on `Social` inside it. Home passes
-           `withSocial: false`, and an empty flex child still took its share of
-           the column's gap. -->
-      <div v-if="withSocial" class="footer-top">
-        <Social />
+      <div class="footer-top">
+        <section class="footer-why">
+          <h2 class="footer-why-title">{{ t("footer-why") }}</h2>
+          <p class="footer-why-text">{{ why }}</p>
+          <!-- Not on home: Contact, right above, has the same row. -->
+          <Social v-if="withSocial" />
+        </section>
+        <nav class="footer-pages" :aria-label="t('footer-pages')">
+          <section v-for="group in groups" :key="group.title" class="footer-group">
+            <h3 class="footer-group-title">{{ group.title }}</h3>
+            <ul class="footer-group-list">
+              <li v-for="link in group.links" :key="link.to">
+                <Link
+                  :to="link.to"
+                  :external="link.external"
+                  class="footer-link"
+                  data-cursor="circle-white"
+                  data-sound="click"
+                  data-hoversound="hover"
+                  >{{ link.name }}</Link
+                >
+              </li>
+            </ul>
+          </section>
+        </nav>
       </div>
 
       <!--
@@ -57,13 +93,6 @@ const { withSocial = true } = defineProps<Props>();
             © {{ new Date().getFullYear() }} Bhavye Thakkar · 3D portfolio
             <span class="footer-credits-alt">· also spelled Bhavya Thakkar · the portfolio of an AI Researcher in Ahmedabad, India · BE Computer Engineering, SSIT Gandhinagar (GTU)</span>
           </p>
-          <!-- The library's second door, for anyone who did not find the books
-               on the shelf in the room: a line in the footer, not a pill in the
-               navigation. -->
-          <Link to="/library" class="footer-library" data-cursor="circle-white" data-sound="click" data-hoversound="hover">
-            {{ t("open-the-library") }}
-            <ArrowRightLong class="footer-library-icon" />
-          </Link>
         </div>
 
         <div
@@ -114,6 +143,8 @@ const { withSocial = true } = defineProps<Props>();
        320px where the copyright line is at its widest relative to the row. */
     gap: var(--space-lg);
     width: 100%;
+    padding-top: var(--space-md);
+    border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   }
 
   &-back-to-top {
@@ -128,14 +159,68 @@ const { withSocial = true } = defineProps<Props>();
   &-top {
     display: flex;
     flex-direction: column;
-    width: 100%;
-    justify-content: space-between;
-    align-items: center;
     gap: var(--space-xl);
+    width: 100%;
 
     @include mixins.mq("md") {
-      gap: var(--space-md);
       flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+
+  &-why {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+
+    /* The Contact title's own voice, a step down. */
+    &-title {
+      font-size: var(--font-size-title-sm);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-wrap: balance;
+    }
+
+    &-text {
+      max-width: 44ch;
+      font-size: var(--font-size-md);
+      line-height: var(--line-height-copy);
+      text-wrap: pretty;
+    }
+  }
+
+  &-pages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+
+    @include mixins.mq("md") {
+      grid-template-columns: repeat(2, minmax(160px, auto));
+    }
+  }
+
+  &-group-title {
+    margin-bottom: var(--space-xs);
+    font-size: var(--font-size-title-xxs);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+  }
+
+  &-link {
+    display: block;
+    width: fit-content;
+    padding: 10px 0;
+    font-size: var(--font-size-md);
+    line-height: 1.35;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.15s ease-in-out;
+
+    @include mixins.hover {
+      &:hover {
+        text-decoration-color: var(--color-orange-400);
+      }
     }
   }
 
@@ -158,36 +243,6 @@ const { withSocial = true } = defineProps<Props>();
        flags, so if the name rankings move, make it visible again or drop it. */
     &-alt {
       color: var(--color-background-300, var(--color-beige-400));
-    }
-  }
-
-  &-library {
-    @include mixins.tap-area;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-    width: fit-content;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    opacity: 0.8;
-    transition: opacity 0.15s ease-in-out;
-    --icon-color: currentColor;
-
-    &-icon {
-      width: var(--icon-size-sm);
-      transition: transform 0.2s var(--ease-smooth);
-    }
-
-    @include mixins.hover {
-      &:hover {
-        opacity: 1;
-
-        .footer-library-icon {
-          transform: translateX(4px);
-        }
-      }
     }
   }
 
