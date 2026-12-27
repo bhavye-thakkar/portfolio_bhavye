@@ -150,6 +150,8 @@ export const useHowler = () => {
       const load = async () => {
         music = await import("../../songs/player");
         void comeIn();
+        // Last of all, and not for someone who switched sound off.
+        if (wanted()) void resources.complete.then(music.loadFirst);
       };
       if (preloaderVisible.value) watch(preloaderVisible, load, { once: true });
       else void load();

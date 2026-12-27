@@ -4,10 +4,11 @@ import gsap from "gsap";
 import { t } from "../../../i18n/utils/translate";
 import { useAgent } from "../../../composables/useAgent";
 import { lenis } from "../../../composables/useScroll";
+import { once, queueMedia } from "../../../composables/useMediaQueue";
 import { LICENCES, songs } from "../../../content/songs";
 import { songsCover, songsOpen, songsPanel } from "../state";
-import { at, length, pause, play, playing, seek, sounding } from "../player";
-import { SLIDE, SWING, nearest, poseOf, restAfter, springStep, wrapIndex } from "../cascade";
+import { at, length, loadAround, pause, play, playing, seek, sounding } from "../player";
+import { SLIDE, SWING, nearest, offsetOf, poseOf, restAfter, springStep, wrapIndex } from "../cascade";
 import Banner from "../../../components/Banner.vue";
 import ButtonRound from "../../../components/ButtonRound.vue";
 import ArrowRight from "../../../components/icons/ArrowRight.vue";
@@ -33,7 +34,7 @@ import shade from "../../../assets/songs/disc/shade.webp";
  * the scene does not hear its clicks.
  *
  * The sound and the cover of a song are two files of one name in assets/songs;
- * no sound is fetched before its disc is pressed.
+ * only the openings of the middle disc and the two beside it are fetched ahead.
  */
 
 const files = import.meta.glob<string>("../../../assets/songs/*.{jpg,jpeg,png,webp}", { eager: true, query: "?url", import: "default" });
@@ -51,6 +52,18 @@ const active = ref(playing.value ?? 0);
 const dragging = ref(false);
 
 const song = computed(() => songs[active.value]!);
+
+/** The covers that are in: the three in the middle first, and the rest behind them. Until then a disc is plain. */
+const covers = ref(new Set<number>());
+const loadCover = (i: number) => {
+  const image = new Image();
+  image.src = discsOf[i]!.cover!;
+  return once(image, ["load", "error"]).then(() => covers.value.add(i));
+};
+const middle = songs.map((_, i) => Math.abs(offsetOf(i, active.value, n)) <= 1);
+const dropCovers = [true, false].map((now) =>
+  queueMedia(() => Promise.all(songs.flatMap((_, i) => (middle[i] === now ? [loadCover(i)] : [])))),
+);
 /** Two lines at full size hold about 24 letters; a longer name is set smaller, to fill the same area and not the discs. */
 const fit = computed(() => Math.min(1, Math.sqrt(24 / song.value.title.length)));
 const two = (value: number) => String(value).padStart(2, "0");
@@ -105,6 +118,7 @@ const frame = () => {
     vel = swingVel = 0;
     moving = false;
     gsap.ticker.remove(frame);
+    loadAround(active.value);
   }
   paint();
 };
@@ -270,6 +284,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   clearTimeout(covered);
+  dropCovers.forEach((drop) => drop());
   resize.disconnect();
   gsap.ticker.remove(frame);
   gsap.killTweensOf(discs.map(({ spin }) => spin).filter(Boolean));
@@ -333,7 +348,7 @@ onBeforeUnmount(() => {
             <svg class="songs-disc-spin" viewBox="0 0 200 200" aria-hidden="true">
               <clipPath :id="`song-ring-${i}`"><path clip-rule="evenodd" d="M0 100a100 100 0 1 0 200 0a100 100 0 1 0 -200 0zM88 100a12 12 0 1 0 24 0a12 12 0 1 0 -24 0z" /></clipPath>
               <g :clip-path="`url(#song-ring-${i})`">
-                <image :href="item.cover" width="200" height="200" preserveAspectRatio="xMidYMid slice" />
+                <image v-if="covers.has(i)" :href="item.cover" width="200" height="200" preserveAspectRatio="xMidYMid slice" />
                 <!-- The clear plastic round the hole, and the light on both rims. -->
                 <circle cx="100" cy="100" r="15.5" fill="none" stroke="#e6e0d6" stroke-width="7" />
                 <circle cx="100" cy="100" r="19" fill="none" stroke="#fff" stroke-opacity="0.7" stroke-width="0.8" />

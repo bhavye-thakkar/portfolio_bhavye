@@ -10,7 +10,6 @@ import { t } from "../../../i18n/utils/translate";
 import { social } from "../../../content/social";
 import Plus from "../../../components/icons/Plus.vue";
 import { sceneFailed, sceneLive, webglAvailable } from "../../../three/core/webgl";
-import { projectId } from "../../../composables/useRouteObserver";
 
 import type { ProjectPreview } from "../../../content/types";
 
@@ -24,9 +23,10 @@ const props = defineProps<{
 
 /**
  * The covers are far below the first screen, and on a slow line they kept the
- * room from it: until it is live they load only when scrolled near.
+ * room from it: until it is live they load only when scrolled near. On a project
+ * page opened directly too, where they came before that page's own pictures.
  */
-const roomFirst = computed(() => webglAvailable && !sceneLive.value && !sceneFailed.value && projectId.value === null);
+const roomFirst = computed(() => webglAvailable && !sceneLive.value && !sceneFailed.value);
 
 onMounted(async () => {
   if (

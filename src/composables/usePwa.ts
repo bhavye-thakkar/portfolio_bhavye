@@ -58,10 +58,11 @@ const warmCache = () => {
   const run = () => {
     const urls = performance
       .getEntriesByType("resource")
+      .filter((entry) => !/audio|video/.test((entry as PerformanceResourceTiming).initiatorType))
       .map((entry) => entry.name)
-      // Not videos: the page fetched them as ranges, so `force-cache` misses and
-      // downloads each whole clip again (1.9 MB for Monday's, 2026-12-12), and
-      // sw.js never answers a video from the cache anyway.
+      // Not videos or songs: the page fetched them as ranges, so `force-cache` misses
+      // and downloads each whole file again (1.9 MB for Monday's clip, 2026-12-12, and
+      // 3 MB for the song that was playing), and sw.js never answers a range anyway.
       .filter((url) => url.startsWith(location.origin) && !url.includes("/downloads/") && !/\.(mp4|webm)(\?|$)/.test(url));
 
     caches

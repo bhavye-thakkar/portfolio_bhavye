@@ -2,6 +2,7 @@
 import { resources } from "./utils/resources";
 import { defineAsyncComponent, ref, watch } from "vue";
 import Header from "./components/Header.vue";
+import SoundsToggle from "./components/SoundsToggle.vue";
 import { useTranslations } from "./i18n/composables/useTranslations";
 import { usePreloader } from "./composables/usePreloader";
 import Cursor from "./components/Cursor.vue";
@@ -83,11 +84,13 @@ const { isTouch } = useAgent();
 
 <template>
   <!-- The object panels get NO site header. They are a label beside an exhibit,
-       not a page: the "get in touch" call to action, the sound toggle and a
-       second back button on top of the panel's own were three pieces of site
-       chrome competing with the one thing the visitor opened. The panel carries
-       its own back link, Escape closes it, and so does the browser's own Back. -->
+       not a page: the "get in touch" call to action and a second back button on
+       top of the panel's own were site chrome competing with the one thing the
+       visitor opened. The panel carries its own back link, Escape closes it, and
+       so does the browser's own Back. The sound switch alone stays, where the
+       header has it: the room's music plays here too, and has to have an end. -->
   <Header v-if="objectId === null" :inert="songsOpen" />
+  <SoundsToggle v-else class="object-sounds-toggle" isDarkTheme data-scene-blocker />
 
   <!-- Only ever mounted in a browser that refuses a WebGL context. -->
   <NoWebgl v-if="!webglAvailable || sceneFailed" />
@@ -255,6 +258,15 @@ const { isTouch } = useAgent();
   visibility: hidden;
   position: fixed;
   inset: 0;
+}
+
+/* Where the header has it (Header.vue, "right"). */
+.object-sounds-toggle {
+  position: fixed;
+  top: calc(var(--height-header) / 2);
+  right: max(var(--space-outer), calc((100vw - var(--breakpoint-xxxl)) / 2 + var(--space-outer)));
+  z-index: var(--z-index-header);
+  transform: translateY(-50%);
 }
 
 /* The live three canvas moves in here for the duration of the Experience story

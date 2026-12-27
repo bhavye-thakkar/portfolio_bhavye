@@ -18,6 +18,8 @@ export type Song = {
   artist: string;
   album?: string;
   year?: string;
+  /** Where it begins, in seconds, to leave out a long opening. Its bar still goes back to 0:00. */
+  start?: number;
   /** One line under the row: your own on why it is here, or a credit its cover asks for. */
   note?: string;
   /** What lets this site play it, and the page that says so. CC BY asks for both to be shown. */
@@ -51,6 +53,7 @@ export const songs: Song[] = [
   {
     file: "barque-sur-le-lac",
     title: "Barque sur le lac",
+    start: 18,
     artist: "Komiku",
     album: "It's time for adventure !",
     year: "2016",
