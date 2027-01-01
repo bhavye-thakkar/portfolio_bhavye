@@ -40,6 +40,8 @@ const init = () => {
 };
 
 const handleMouseMove = (event: MouseEvent) => {
+  // the opening's lines lie on the room as it stands with the pointer in the middle
+  if (document.body.classList.contains("is-loading")) return;
   cursor.x = event.clientX / threeSizes.width - 0.5;
   cursor.y = event.clientY / threeSizes.height - 0.5;
 };

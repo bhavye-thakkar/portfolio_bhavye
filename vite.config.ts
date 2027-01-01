@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import glsl from "vite-plugin-glsl";
+import { opening } from "./scripts/opening";
 import { routePages } from "./scripts/routePages";
 import { resolveOrigin } from "./scripts/siteOrigin";
 import { swManifest } from "./scripts/swManifest";
@@ -31,6 +32,7 @@ const sitemapAlias = (): Plugin => {
 export default defineConfig({
   plugins: [
     sitemapAlias(),
+    opening(),
     routePages(),
     swManifest(),
     vue(),

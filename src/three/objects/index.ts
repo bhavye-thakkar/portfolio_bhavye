@@ -29,9 +29,9 @@ import { sources, type Source } from "../../sources";
  *
  * Nothing here may gate the opening: a shader link blocks the main thread, and
  * the fill of an older loader stopped animating entirely while it waited on a
- * hero compile. It runs behind the opening's door, whose move and his walk are
- * compositor animations the long tasks cannot stall, and the page never waits
- * for it (usePreloader). The hero's materials compile on the first render, the
+ * hero compile. It runs behind the opening, which a worker draws (src/opening)
+ * and long tasks cannot stall, and the page never waits long for it
+ * (usePreloader). The hero's materials compile on the first render, the
  * way they always did; the win is that only the hero is in the scene at that
  * point instead of all nine object groups.
  */

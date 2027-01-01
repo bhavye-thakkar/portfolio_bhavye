@@ -15,8 +15,7 @@ import { mountToybox, type YardRows } from "../toybox";
  * frame loop live exactly that long.
  *
  * The scene is built once the app is up (`preloaderLoaded`), behind the
- * opening's door: his walk and the door run on the compositor, so the build's
- * long tasks cannot stall them. On a visit from inside the site that is
+ * loader's cover. On a visit from inside the site that is
  * already true and it builds at once.
  *
  * `data-scene-blocker` keeps the home room's window-level click out of here

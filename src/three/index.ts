@@ -67,17 +67,10 @@ const init = (_canvas: HTMLCanvasElement) => {
  *
  * The boot is a run of long tasks (150-300ms each, measured) and, on a CPU
  * renderer, a shader compile that stalls the browser's whole compositor for
- * seconds. Run at "ready", it landed in the middle of the loader's walk: his
- * pose updated at 22fps with 0.2s holes while the door slid on smoothly, and on
- * the Microsoft Basic Render Driver the screen simply sat on the shut door from
- * 1s to 7.5s with the whole opening unpainted behind it.
- *
- * His pose was main-thread work then. Since 2026-10-29 the door and his frames
- * are compositor animations started in index.html, which long tasks cannot
- * stall, so usePreloader calls this as soon as the app is up and the room
- * builds behind the door (2026-12-18: the opening must not be a loader). Only a
- * CPU renderer still waits for the landing, its compile freezes the compositor
- * too. Later boots (Home remounting after a project page) find `bootRequested`
+ * seconds. The opening is drawn by a worker (src/opening/worker.js), which long
+ * tasks cannot stall but the GPU process can, so usePreloader calls this when its
+ * lines are down and nothing moves, or after it altogether (a CPU renderer, or
+ * files still on their way). Later boots (Home remounting after a project page) find `bootRequested`
  * set and run at once.
  */
 const bootNow = () => {

@@ -20,9 +20,9 @@ defineProps({ still: Boolean });
     <div class="hero-content grid">
       <div class="hero-content-inner" id="hero-content-inner">
         <div class="hero-content-copys">
-          <!-- Hidden while the loader is up: its name flies from the middle of
-               the screen to exactly this box and this title takes over in the
-               same frame (usePreloader.ts, `land`). -->
+          <!-- Hidden while the loader is up: its own name stands in exactly this
+               box and this title takes over in one frame (.preloader-name in
+               index.html follows this size and place, keep them in step). -->
           <!-- tabindex -1: where the header's back-to-top button sends focus. -->
           <h1 class="hero-title" :class="{ 'hero-title-pending': preloaderVisible }" tabindex="-1">Bhavye <br />Thakkar</h1>
           <Banner

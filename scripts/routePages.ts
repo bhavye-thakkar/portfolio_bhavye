@@ -261,7 +261,7 @@ export const routePages = (): Plugin => {
       const main = (...parts: (string | false | undefined)[]) => `<div id="app">\n    <main>\n${lines(...parts)}\n    </main>\n    </div>`;
       const linkTo = (route: Route) => `<li><a href="${pathOf(route)}">${escape(route.meta.title.split(" | ")[0]!)}</a></li>`;
 
-      // The entrance is home's alone: no name, no door and no walk to download on any other page (index.html says why).
+      // The entrance is home's alone: no name and no drawing on any other page (index.html says why).
       const inner = replace(index, /<p class="preloader-name">[\s\S]*?(?=<button type="button" class="preloader-retry">)/, "");
 
       for (const route of routes) {

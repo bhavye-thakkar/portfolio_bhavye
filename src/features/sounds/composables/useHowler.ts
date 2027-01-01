@@ -119,7 +119,7 @@ export const useHowler = () => {
   };
 
   /**
-   * The room's song (songs/player), once the door has gone: at once where the
+   * The room's song (songs/player), once the opening is over: at once where the
    * browser lets it, which it does for a site it knows, or else with `start`.
    */
   let music: typeof import("../../songs/player") | undefined;

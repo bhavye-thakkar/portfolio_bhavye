@@ -304,47 +304,41 @@
 
       ── THE CHOREOGRAPHY ──────────────────────────────────────────────────
 
-      An entrance, not a loader: the avatar walks in from the left pushing a
-      dark door right across the screen, and the moment it is off the name
-      flies to its place in the hero as the page fades in from under it, while
-      he walks off the far edge. The room boots behind the door as soon as its
-      files are in; nothing here waits for it (usePreloader.ts).
-      The inline script after the markup runs the first two states, so they
-      never wait for the app bundle; usePreloader.ts runs the rest:
+      An entrance, not a loader, on the home page only: the hero room is drawn in
+      pencil on paper, outward from him at his desk, and then the light spreads
+      and the real room is there, every edge where its line was. The room is built
+      behind the drawing meanwhile (usePreloader.ts).
 
-        shut    The door waits for him (.preloader-nudge breathes a sliver of
-                light at its edge if that takes a while). Dark, as the
-                reference is for its first half second, then for as long as
-                his frames take to arrive, up to WAIT_MS: past that it opens
-                without him, so a very slow connection gets the name to read
-                instead of a dark page.
-        push    .preloader-arrive. The door is ONE linear animation from shut
-                to off the far edge, at about 40% of the screen a second: the
-                reference's pace. He rides its edge with his hands on it, and
-                his frames step at one walk cycle per stride of door, so
-                nothing slides. It never pauses. It used to run on CSS timings
-                of its own (a 0.5s shove and four heaves), which dragged him
-                eleven strides per step, and then at a 2-steps-a-second stroll
-                with a stop beside the name, which read as sluggish.
-        exit    .preloader-exit, as the door's edge leaves the screen: the name
-                flies to the hero's own title (the reference opening's mark
-                travelling from the middle of the screen to its place in the
-                page) while the backdrop fades from under it. The flight is
-                scripted off the two measured boxes in usePreloader.ts, `land`.
+        draw    1.9 s. The lines are drawn by a worker (src/opening/worker.js) on
+                a canvas of its own, so nothing the page does can hold them up.
+                The worker and its strokes are in this document, so they wait for
+                no file either: scripts/opening.ts puts them where "opening" is
+                marked below, and moves the app's stylesheet under it. The name
+                appears in outline where the hero's title will stand.
+        hold    Only if the page is not there yet: a slow line keeps a finished
+                drawing and a name to read, never a dark or an empty screen.
+        light   0.95 s, called by usePreloader.ts. The paper opens from his desk
+                outward and the name fills in; then the hero's title takes over.
 
-      Every moving part is transform or opacity, so the compositor runs it.
+      A click, a key, a scroll or a touch rushes it. Reduced motion, no graphics
+      card or no canvas in workers: the name on paper, and a short fade.
+
     -->
     <style>
       /* The display face for the name, under its own family name so it cannot
          touch the site's own faces in fonts.scss. Same file, already preloaded
-         above, so it costs no second request. `block`: the door covers the
-         name for its first half second, a fallback face would only be seen
-         being swapped out. */
+         above, so it costs no second request. */
       @font-face {
         font-family: "Urbanist Preloader";
         src: url(/fonts/urbanist-900.woff2) format("woff2");
         font-weight: 900;
         font-display: block;
+      }
+
+      /* The page's scrollbar (index.scss) from the first frame: appearing later,
+         it moved the room out from under its lines. */
+      html {
+        overflow-y: scroll;
       }
 
       .is-loading {
@@ -354,28 +348,29 @@
         height: 100%;
       }
 
+      /* As tall as the room's own canvas, which runs on under a phone's address bar. */
       .preloader {
-        --preloader-avatar: min(42vh, 60vw);
-        --preloader-ease-wipe: cubic-bezier(0.76, 0, 0.24, 1);
-        --preloader-ease-give: cubic-bezier(0.32, 0, 0.67, 0);
         position: fixed;
         z-index: 100;
         z-index: var(--z-index-preloader, 100);
         top: 0;
         left: 0;
         width: 100%;
-        height: 100%;
+        height: 100vh;
+        height: 100lvh;
         overflow: hidden;
-        /* The beige is .preloader-backdrop, a layer of its own, so the exit can
-           fade it from under the name while the name is still in flight. */
       }
 
-      .preloader-backdrop {
+      .preloader-backdrop,
+      .preloader-canvas {
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
+      }
+
+      .preloader-backdrop {
         background-color: #f5efe6;
         background-color: var(--color-beige-400, #f5efe6);
       }
@@ -403,174 +398,116 @@
         display: block;
       }
 
-      .preloader-stage,
-      .preloader-curtain,
-      .preloader-nudge,
-      .preloader-door {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-      }
-
-      /* The exit: the name's flight is a scripted transform (usePreloader.ts);
-         the backdrop fades a beat behind it and uncovers the page, the room
-         built behind the door or its still. The door has just left the screen
-         and he walks off its far edge over the page. Opacity and transform
-         only, so the compositor runs it. */
+      /* The page is there. Without a drawing the paper simply fades; with one it is
+         gone already, and the canvas opens (src/opening/worker.js). */
       .preloader-exit {
         pointer-events: none;
       }
 
       .preloader-exit .preloader-backdrop {
         opacity: 0;
-        transition: opacity 0.55s ease-out 0.2s;
+        transition: opacity 0.4s ease-out;
       }
 
+      /* The hero title's own place and size, worked out again, because this is on
+         screen before the app and its stylesheet are: .hero-title and .hero-content
+         in Hero.vue, .grid in grid.scss. Keep the three in step. */
       .preloader-name {
         position: absolute;
-        top: 50%;
+        top: 23%;
         left: 50%;
+        z-index: 1;
         margin: 0;
         transform: translate(-50%, -50%);
-        color: #2d2a24;
-        color: var(--color-text-400, #2d2a24);
+        color: transparent;
+        -webkit-text-stroke: 1.5px #2d2a24;
         font-family: "Urbanist Preloader", sans-serif;
         font-weight: 900;
-        font-size: clamp(52px, min(11vw, 14vh), 120px);
-        line-height: 1.09;
+        font-size: 56px;
+        line-height: calc(1em + 8px);
         letter-spacing: 0.02em;
-        /* Left, like the hero title it flies onto: the block is centred on the
-           screen either way, and the two lines have to line up when it lands. */
-        text-align: left;
         white-space: nowrap;
+        animation: preloader-name 0.7s ease-in-out 0.25s both;
       }
 
-      /* While the door is still waiting for him: someone is at it. A sliver of
-         light at its edge, opening and closing, so a wait that runs past half a
-         second (a slow connection, the unbundled dev server) never looks like
-         a dead black page. Its delay keeps it off a fast load entirely, and it
-         is frozen where it stands the moment he arrives. */
-      .preloader-nudge {
-        animation: preloader-nudge 1.5s cubic-bezier(0.45, 0, 0.55, 1) 0.7s infinite;
-      }
-
-      .preloader-arrive .preloader-nudge {
-        animation-play-state: paused;
-      }
-
-      /* Any page but home: just the plain cover (the script after the markup says why). */
-      .no-entrance .preloader-name,
-      .no-entrance .preloader-curtain {
-        display: none;
-      }
-
-      .preloader-door {
-        background-color: #2d2a24;
-        background-color: var(--color-text-400, #2d2a24);
-      }
-
-      /* Rides the door's left edge, inside the nudge so the two never part.
-         The box overlaps the door by 6% of its width (0.054 of 0.9): his
-         frames were captured with the hands ending 1% past the door's edge,
-         pressing on it, so no rounding can open a gap between them. */
-      .preloader-walker {
+      /* The name in ink, over its own outline. */
+      .preloader-name::after {
+        content: "Bhavye\A Thakkar";
         position: absolute;
-        right: calc(100% - var(--preloader-avatar) * 0.054);
-        bottom: calc(50% - var(--preloader-avatar) * 0.56);
-        width: calc(var(--preloader-avatar) * 0.9);
-        height: var(--preloader-avatar);
-      }
-
-      /* Hidden until his frames are in (.preloader-live). No fade: the door
-         waits for him, so he is off-screen at that moment and walks in solid.
-         A translucent body reads as a glitch, not an entrance. */
-      .preloader-avatar {
-        position: relative;
-        width: 100%;
-        height: 100%;
+        top: 0;
+        left: 0;
+        white-space: pre;
+        color: #2d2a24;
+        -webkit-text-stroke: 0;
         opacity: 0;
+        transition: opacity 0.6s ease-in-out;
       }
 
-      .preloader-live .preloader-avatar {
+      /* The ink runs in and the outline goes with it, or the name would stand half
+         a stroke bolder than the title that takes its place. */
+      .preloader-exit .preloader-name {
+        -webkit-text-stroke-color: transparent;
+        transition: -webkit-text-stroke-color 0.6s ease-in-out 0.2s;
+      }
+
+      .preloader-exit .preloader-name::after {
         opacity: 1;
       }
 
-      /* A soft pool of shadow under his feet, so he stands on the floor
-         instead of floating in front of it. */
-      .preloader-avatar::after {
-        content: "";
-        position: absolute;
-        left: 8%;
-        right: 24%;
-        bottom: -2.5%;
-        height: 6%;
-        background: radial-gradient(ellipse at center, rgba(45, 42, 36, 0.22) 0%, rgba(45, 42, 36, 0) 68%);
+      @keyframes preloader-name {
+        from {
+          opacity: 0;
+        }
       }
 
-      /* Him: one walk cycle of the desk's own avatar.glb, 32 frames, 8 by 4,
-         row by row, rendered by three.js and captured from it. One frame's
-         worth shows at a time: the rows step down a row a quarter cycle, the
-         image steps across a column a thirty-second, both on the compositor (the
-         inline script below). A live WebGL renderer used to draw him here; on
-         a slow phone its second context, shader compiles and files came after
-         the door had gone, so the visitor saw the door leave by itself.
-         32, not 16: the box rides the door smoothly while the pose only
-         changes per frame, so a planted foot slid forward and snapped back
-         each frame, about 10 px at 22 poses a second on a phone. Half that now, at
-         185 KB against the old sheet's 228. */
-      .preloader-sheet {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-      }
-
-      .preloader-sheet-rows {
-        width: 800%;
-        height: 400%;
-        will-change: transform;
-      }
-
-      .preloader-sheet img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        max-width: none;
-        will-change: transform;
-      }
-
-      /* Portrait has no room beside the name, and plenty above and below it:
-         the name goes up and he walks underneath it. */
-      @media (orientation: portrait) {
+      @media (orientation: landscape) {
         .preloader-name {
-          top: 33%;
-        }
-
-        .preloader-walker {
-          bottom: 21%;
+          top: 50%;
+          left: calc((100% + 18px) / 12);
+          transform: translateY(-50%);
         }
       }
 
-      @keyframes preloader-nudge {
-        0%,
-        100% {
-          transform: translateX(0);
-        }
-        50% {
-          transform: translateX(1.1%);
+      @media (orientation: landscape) and (min-width: 480px) {
+        .preloader-name {
+          font-size: 72px;
         }
       }
 
-      /* No door, no walk, no flight: the name is simply there, and it and the
-         backdrop leave with a fade (the name's is scripted, usePreloader.ts). */
+      @media (orientation: landscape) and (min-width: 840px) {
+        .preloader-name {
+          top: calc(50% - 15vw);
+          left: calc((100% + 36px) / 12);
+        }
+      }
+
+      @media (orientation: landscape) and (min-width: 1024px) {
+        .preloader-name {
+          top: calc(50% - 2.5vw);
+        }
+      }
+
+      @media (orientation: landscape) and (min-width: 1280px) {
+        .preloader-name {
+          font-size: 88px;
+        }
+      }
+
+      @media (orientation: landscape) and (max-height: 480px) {
+        .preloader-name {
+          top: 50%;
+          font-size: 44px;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
-        .preloader-curtain {
-          display: none;
+        .preloader-name {
+          animation: none;
+          -webkit-text-stroke: 0;
         }
 
-        .preloader-exit .preloader-backdrop {
-          transition: opacity 0.4s ease;
+        .preloader-name::after {
+          opacity: 1;
         }
       }
     </style>
@@ -585,7 +522,6 @@
       try per 30 s).
     -->
     <script>
-      if (location.pathname !== "/") document.documentElement.classList.add("no-entrance");
       addEventListener(
         "error",
         (event) => {
@@ -620,104 +556,74 @@
     </svg>
     <!-- Decorative: the page underneath carries the same name as its h1. -->
     <div class="preloader" aria-hidden="true">
-      <div class="preloader-stage">
-        <div class="preloader-backdrop"></div>
-        <p class="preloader-name">Bhavye <br />Thakkar</p>
-        <div class="preloader-curtain">
-          <div class="preloader-nudge">
-            <div class="preloader-door"></div>
-            <div class="preloader-walker">
-              <div class="preloader-avatar">
-                <div class="preloader-sheet">
-                  <div class="preloader-sheet-rows">
-                    <img src="/src/assets/loader/walk.webp" alt="" aria-hidden="true" width="3456" height="1920" fetchpriority="high" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <button type="button" class="preloader-retry">Couldn't load. Tap to try again.</button>
-      </div>
-    </div>
-    <!--
-      ── SHUT AND PUSH, BEFORE THE APP EXISTS ──────────────────────────────
-      The door and his walk start here, not in the app bundle. Measured on a
-      cold load at 8x CPU over slow 4G (2026-10-29): the bundle ran at 4.7s,
-      his WebGL renderer, files and shader compiles came later still, so the
-      visitor saw a dark page for 5s, the door slide off by itself, and him
-      appear behind it off-screen. Here he needs one image, and both moves are
-      WAAPI transforms the compositor runs on its own, so the bundle's long
-      tasks can neither skip nor freeze him. usePreloader.ts takes over from
-      `window.__opening`, which resolves once the door's edge has left the screen.
-    -->
-    <script>
-      (() => {
-        const root = document.querySelector(".preloader");
-        const curtain = root?.querySelector(".preloader-curtain");
-        const frames = root?.querySelector(".preloader-sheet img");
-        // The entrance belongs to the home page (owner, 2026-12-25). On any other page it was a loader: four seconds
-        // in front of a page that was ready. There only the plain cover stays, until the app is up (usePreloader.ts).
-        // The built pages have neither of these any more (scripts/routePages.ts), so the walk is not downloaded either.
-        if (document.documentElement.classList.contains("no-entrance")) {
-          root?.querySelector(".preloader-name")?.remove();
-          curtain?.remove();
-          return;
-        }
-        if (!curtain?.animate || !frames || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        /** the dark beat the reference opens on */
-        const DARK_MS = 500;
-        /** past this, a connection too slow for his frames gets the door opened without him */
-        const WAIT_MS = 6000;
-        /** the door crosses at 45% of the screen a second, clamped to keep his cadence (walk cycles a second) between a brisk walk and a hurry */
-        const DOOR_SHARE = 0.45;
-        const MIN_CADENCE = 2;
-        const MAX_CADENCE = 2.6;
-        /**
-         * px of door one walk cycle covers per px of his height, measured off the renderer the frames came from.
-         * Captured 2026-12-18 with gait.ts at stride 1.4, stance 0.58, lift 0.11, lean 0.15, trail 0.04, reach 0.995:
-         * upright, knees 5-12 deg through mid-stance. The 2.0 stride before it kept them bent 25 deg all cycle (a crouch).
-         */
-        const STRIDE_PER_HEIGHT = 0.519;
-        const t0 = performance.now();
-        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
-        const decoded = frames.decode().then(() => true, () => false);
-        window.__opening = Promise.race([decoded, wait(WAIT_MS).then(() => false)]).then(async (withHim) => {
-          await wait(DARK_MS - (performance.now() - t0));
-          const box = root.querySelector(".preloader-walker").getBoundingClientRect();
-          // a window with no size yet (a hidden pane, a minimised window): he measures 0, his pace is 0/0, and animate() throws on it
-          withHim = withHim && box.height > 0;
-          const cycle = STRIDE_PER_HEIGHT * box.height;
-          const speed = Math.min(MAX_CADENCE * cycle, Math.max(MIN_CADENCE * cycle, DOOR_SHARE * innerWidth));
-          // the door across the screen, and him off the far edge behind it
-          const distance = innerWidth - box.left;
-          const duration = withHim ? (distance / speed) * 1000 : 900;
-          if (withHim) {
-            // one walk cycle per stride of door, so his feet cannot slide: the rows step every quarter cycle, the columns every thirty-second
-            const period = (cycle / speed) * 1000;
-            const step = (axis) => [{ transform: `translate${axis}(0)` }, { transform: `translate${axis}(-100%)` }];
-            frames.parentElement.animate(step("Y"), { duration: period, easing: "steps(4)", iterations: Infinity });
-            frames.animate(step("X"), { duration: period / 4, easing: "steps(8)", iterations: Infinity });
-            root.classList.add("preloader-live");
+      <div class="preloader-backdrop"></div>
+      <p class="preloader-name">Bhavye <br />Thakkar</p>
+      <canvas class="preloader-canvas"></canvas>
+      <!-- opening -->
+      <!-- The room's still, which a slow line is shown when the light comes (Home.vue, three-poster):
+           fetched under the finished drawing if the app is not there by then, or it would queue behind
+           the room's own files. -->
+      <template class="preloader-still">
+        <picture hidden>
+          <source media="(orientation: portrait)" srcset="/src/assets/hero/poster-portrait.webp" />
+          <img src="/src/assets/hero/poster-landscape.webp" alt="" fetchpriority="high" />
+        </picture>
+      </template>
+      <script>
+        /* Starts the drawing and hands usePreloader.ts `__opening`: once the room is
+           drawn, a function that lets the light in and resolves when it has spread, or
+           null where nothing is drawn. Whatever fails in here, it must still get an
+           answer, or the loader never leaves. */
+        (() => {
+          const canvas = document.querySelector(".preloader-canvas");
+          // the home page's alone (owner, 2026-12-25): the built pages have none of this (scripts/routePages.ts),
+          // the dev server hands this same document to every address
+          if (location.pathname !== "/") {
+            document.querySelector(".preloader-name").remove();
+            canvas.remove();
+            return;
           }
-          root.classList.add("preloader-arrive");
-          const door = curtain.animate(
-            [{ transform: "translateX(0)" }, { transform: withHim ? `translateX(${distance}px)` : "translateX(100%)" }],
-            { duration, easing: withHim ? "linear" : "cubic-bezier(0.76, 0, 0.24, 1)", fill: "both" },
-          );
-          // The page lands the moment the door's edge leaves the screen, not once
-          // he has walked off it: on a phone that last stretch is half a screen
-          // more of nothing but him. He finishes it over the page.
-          const edge = withHim ? (innerWidth / speed) * 1000 : duration;
-          // Counted on the door's own clock: `ready` can be reported late (the app's bundle runs as one long task on
-          // a phone) while the compositor has had the door moving all along. A timer beside it: a tab that gets no
-          // animation frames never makes the door ready.
-          await Promise.race([door.ready.then(() => wait(edge - (Number(door.currentTime) || 0))), wait(edge + 1000)]);
-          return withHim ? "walked" : "alone";
-          // decoration: whatever fails in here, usePreloader.ts must still get an answer or the loader never leaves
-        }).catch(() => "alone");
-      })();
-    </script>
+          window.__opening = new Promise((resolve) => {
+            if (!canvas.transferControlToOffscreen || matchMedia("(prefers-reduced-motion: reduce)").matches) return resolve(null);
+            const text = (id) => document.getElementById("opening-" + id).textContent;
+            const { clientWidth: width, clientHeight: height } = canvas;
+            // a window with no size yet (a hidden pane, a minimised window)
+            if (!width || !height) return resolve(null);
+            const portrait = matchMedia("(orientation: portrait)").matches;
+            const lines = Uint8Array.from(atob(text(portrait ? "portrait" : "landscape")), (byte) => byte.charCodeAt(0));
+            const worker = new Worker(URL.createObjectURL(new Blob([text("worker")], { type: "text/javascript" })));
+            const drawing = canvas.transferControlToOffscreen();
+
+            const wake = ["pointerdown", "keydown", "wheel", "touchmove"];
+            const rush = () => worker.postMessage("rush");
+            wake.forEach((event) => addEventListener(event, rush, { passive: true }));
+            const light = () =>
+              new Promise((done) => {
+                document.querySelector(".preloader-backdrop").remove();
+                worker.addEventListener("message", ({ data }) => data === "done" && done());
+                worker.postMessage("light");
+                // a tab out of sight draws no frames
+                setTimeout(done, 2000);
+              }).then(() => {
+                wake.forEach((event) => removeEventListener(event, rush));
+                worker.terminate();
+              });
+            // a tab out of sight, or a machine far too slow for it
+            const late = setTimeout(() => (rush(), resolve(light)), 4500);
+            worker.onmessage = ({ data }) => {
+              clearTimeout(late);
+              if (data === "done") return;
+              if (!document.querySelector(".hero-title")) canvas.before(document.querySelector(".preloader-still").content);
+              resolve(data === "ready" ? light : null);
+            };
+            worker.onerror = () => resolve(null);
+            worker.postMessage({ canvas: drawing, lines, portrait, width, height, ratio: Math.min(devicePixelRatio, 1.5) }, [drawing]);
+          }).catch(() => null);
+        })();
+      </script>
+      <button type="button" class="preloader-retry">Couldn't load. Tap to try again.</button>
+    </div>
+    <!-- app-styles -->
     <!--
       ── THE CRAWLABLE COPY OF THIS PAGE ───────────────────────────────────
 
