@@ -6,7 +6,7 @@ import { camera } from "./camera";
 import { sceneWeights, stageHold } from "../../animations/scenes";
 import { colors } from "../common/colors";
 import { threeSizes } from "../utils/sizes";
-import { webglAvailable, webglSoftware, markSceneFailed, sceneFailed, sceneLive } from "./webgl";
+import { webglAvailable, webglSoftware, markSceneFailed, sceneDrawn, sceneFailed, sceneLive } from "./webgl";
 
 // The probe lives in `./webgl` (sizes.ts needs it too, and imports here would
 // be a cycle); re-exported so the existing importers keep their path.
@@ -101,6 +101,22 @@ const tick = () => {
   gsap.ticker.add(draw, true);
 };
 
+/**
+ * The room is live when the GPU has FINISHED its first frame, not when it was
+ * asked for it: the shaders compile in between, and with the still gone by then
+ * the hero stood empty for 0.14 s on the live site (2027-01-01).
+ */
+const announce = (gl: WebGL2RenderingContext) => {
+  sceneDrawn.value = true;
+  const frame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  const check = () => {
+    const waiting = frame && instance && !gl.isContextLost() && gl.getSyncParameter(frame, gl.SYNC_STATUS) !== gl.SIGNALED;
+    // one frame more, for the page to have shown it
+    requestAnimationFrame(waiting ? check : () => (sceneLive.value = true));
+  };
+  requestAnimationFrame(check);
+};
+
 const draw = () => {
   const shouldBeVisible = !camera.instance.position.equals(emptyVector) && isActive;
 
@@ -122,7 +138,7 @@ const draw = () => {
   instance.render(scene.instance, camera.instance);
   if (!drawn) {
     drawn = true;
-    sceneLive.value = true;
+    announce(instance.getContext() as WebGL2RenderingContext);
   }
 };
 

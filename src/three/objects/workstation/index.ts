@@ -113,6 +113,8 @@ let disposables: (BufferGeometry | Material | Texture)[] = [];
 let screenMaterials: MeshBasicMaterial[] = [];
 /** Built in `init`, because the factory registers a hit box as a side effect. */
 let cvDocument: ReturnType<typeof createCvDocument> | null = null;
+/** The monitors (and the few dark things on the desk): what can hide the CV. */
+let monitors: Mesh | null = null;
 
 type Bucket = { geometries: BufferGeometry[]; material: Material };
 
@@ -568,6 +570,7 @@ const buildChassis = () => {
     mesh.renderOrder = 12;
     mesh.frustumCulled = false;
     group.add(mesh);
+    if (item === dark) monitors = mesh;
     materials.push(item.material);
     disposables.push(merged, item.material);
   }
@@ -660,6 +663,7 @@ const init = () => {
     // over his right shoulder; that is also how it would lie for him to read.
     yaw: 0.58,
     isOnStage: () => sceneWeights.experience > 0.5,
+    screenedBy: () => monitors,
     shadow: true,
   });
   cvDocument.init();
@@ -723,6 +727,7 @@ const destroy = () => {
   screens.destroy();
   cvDocument?.destroy();
   cvDocument = null;
+  monitors = null;
   disposeCvDocumentAssets();
   disposables.forEach((item) => item.dispose());
   disposables = [];

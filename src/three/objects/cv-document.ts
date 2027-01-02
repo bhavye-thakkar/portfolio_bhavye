@@ -9,11 +9,13 @@ import {
   MeshBasicMaterial,
   MeshMatcapMaterial,
   PlaneGeometry,
+  Raycaster,
   SRGBColorSpace,
   Vector3,
 } from "three";
 import { getMatcap, createContactShadow } from "./workstation/materials";
 import { raycast } from "../utils/raycast";
+import { camera } from "../core/camera";
 import { lerp } from "../../utils/math";
 import { cv } from "../../features/cv/state";
 import { cvHeader, cvSections } from "../../content/cv";
@@ -68,6 +70,8 @@ export type CvDocumentOptions = {
    * scrolled away.
    */
   isOnStage: () => boolean;
+  /** What can stand between it and the camera: its label hides while this does. */
+  screenedBy?: () => Mesh | null;
   /**
    * A multiply-blended pool under it. The Experience office has none of its
    * own so it needs one; the hero room is fully baked and already has contact
@@ -218,8 +222,29 @@ export type CvDocument = {
 const instances: { isOnStage: () => boolean; bounds: Box3 }[] = [];
 let hinted = false;
 
+const sight = new Raycaster();
+const from = new Vector3();
+const toward = new Vector3();
+
+/** Most of it is behind `mesh`: of its middle and the four points round it, fewer than two show. */
+const isScreened = (bounds: Box3, mesh: Mesh) => {
+  camera.instance.getWorldPosition(from);
+  let seen = 0;
+  for (const [x, z] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]] as const) {
+    toward.set(
+      bounds.min.x + (bounds.max.x - bounds.min.x) * x,
+      bounds.max.y,
+      bounds.min.z + (bounds.max.z - bounds.min.z) * z,
+    );
+    sight.far = toward.sub(from).length();
+    sight.set(from, toward.normalize());
+    if (!sight.intersectObject(mesh, false).length) seen++;
+  }
+  return seen < 2;
+};
+
 export const cvOnDesk = {
-  /** Its world box; empty while it is faded out, null while neither desk is on stage. */
+  /** Its world box; empty while it is faded out or out of sight, null while neither desk is on stage. */
   bounds: () => instances.find((item) => item.isOnStage())?.bounds ?? null,
   hint: (on: boolean) => {
     hinted = on;
@@ -375,6 +400,9 @@ export const createCvDocument = (options: CvDocumentOptions): CvDocument => {
       boxSize.y += 0.3;
       boxSize.z += 0.08;
       box.setFromCenterAndSize(boxCentre, boxSize);
+
+      const screen = options.screenedBy?.();
+      if (screen && isScreened(bounds, screen)) bounds.makeEmpty();
     }
     if (!visible) return;
 

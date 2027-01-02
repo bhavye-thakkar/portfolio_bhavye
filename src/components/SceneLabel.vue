@@ -15,8 +15,10 @@ import type { Box3 } from "three";
  * "See what I'm reading right now" on the bookshelf, "See my CV" on the book on
  * the desk. Nothing said those could be clicked until the pointer happened to
  * cross them. The label keeps to the object's own box on screen: to its left in
- * landscape, above or below it in portrait, where there is no room beside it. It
- * shows only while there is a box to point at (both are empty before the scene
+ * landscape, above or below it in portrait, where there is no room beside it. Its
+ * arrow aims at the middle of the object, wherever the screen's edge has pushed
+ * the words: fixed at "up", it pointed past the CV (owner, 2027-01-01). It shows
+ * only while there is a box to point at (both are empty before the scene
  * boots and once the object has scrolled away), and hovering it lights the
  * object (`hint`), so the words and the thing read as one.
  */
@@ -40,6 +42,9 @@ const on = ref(false);
 const corner = new Vector3();
 let placed = "";
 let width = 0;
+let height = 0;
+/** The arrow's own middle, from the chip's left end. */
+let arrowAt = 0;
 
 const place = () => {
   const el = rootRef.value;
@@ -65,9 +70,25 @@ const place = () => {
     // not at something that is mostly past the edge of the screen
     const middle = (left + right) / 2;
     if (middle > 0 && middle < threeSizes.width) {
-      if (!placed) width = (el.firstElementChild as HTMLElement).offsetWidth;
-      const x = sizes.isLandscape ? left : Math.max(12, Math.min(left, threeSizes.width - width - 12));
-      const y = (sizes.isLandscape ? (top + bottom) / 2 : props.below ? bottom : top) + threeSizes.height / 2;
+      const chip = el.firstElementChild as HTMLElement;
+      const arrow = chip.lastElementChild as HTMLElement;
+      if (!placed) {
+        width = chip.offsetWidth;
+        height = chip.offsetHeight;
+        arrowAt = arrow.offsetLeft + arrow.offsetWidth / 2;
+      }
+      const centre = (top + bottom) / 2 + threeSizes.height / 2;
+      let x = left;
+      let y = centre;
+      let aim = 0;
+      if (!sizes.isLandscape) {
+        // the arrow under (or over) the object's middle, as far as the edges allow
+        x = Math.max(12, Math.min(middle - arrowAt, threeSizes.width - width - 12));
+        y = (props.below ? bottom : top) + threeSizes.height / 2;
+        const arrowY = y + (props.below ? 1 : -1) * (10 + height / 2);
+        aim = Math.round((Math.atan2(centre - arrowY, middle - x - arrowAt) * 180) / Math.PI);
+      }
+      arrow.style.setProperty("--point", `${aim}deg`);
       next = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
   }
@@ -161,7 +182,7 @@ onBeforeUnmount(() => {
     font-size: var(--font-size-sm);
     font-weight: 700;
     pointer-events: auto;
-    /* Portrait: on the object's top-left corner, 10px clear above it. */
+    /* Portrait: 10px clear above the object. */
     transform: translateY(calc(-100% - 10px));
     transition: background-color 0.2s ease-in-out;
 
@@ -183,18 +204,14 @@ onBeforeUnmount(() => {
   }
 
   &-arrow {
-    --point: 90deg;
-
     display: inline-block;
     color: var(--chip-arrow);
-    /* Portrait: first, pointing at the object over the chip's left end.
-       Landscape: last, pointing sideways at it. */
+    /* Portrait: first. Landscape: last, next to the object. The script aims it. */
     order: -1;
-    transform: rotate(var(--point));
+    transform: rotate(var(--point, 0deg));
     transition: transform 0.25s var(--ease-smooth);
 
     @include mixins.landscape {
-      --point: 0deg;
       order: 0;
     }
   }
@@ -207,17 +224,9 @@ onBeforeUnmount(() => {
     }
   }
 
-  &-below &-arrow {
-    --point: -90deg;
-
-    @include mixins.landscape {
-      --point: 0deg;
-    }
-  }
-
   @include mixins.hover {
     &-chip:hover &-arrow {
-      transform: rotate(var(--point)) translateX(3px);
+      transform: rotate(var(--point, 0deg)) translateX(3px);
     }
   }
 }

@@ -35,7 +35,7 @@ import { resources } from "../../../utils/resources";
 import { mediaIdle } from "../../../composables/useMediaQueue";
 import { isTransitioning } from "../../../composables/useProjectTransition";
 import { renderer, webglAvailable } from "../../../three/core/renderer";
-import { sceneFailed, sceneLive } from "../../../three/core/webgl";
+import { sceneDrawn, sceneFailed, sceneLive } from "../../../three/core/webgl";
 import { useHeaderTheme } from "../../../composables/useHeaderTheme";
 import posterLandscape from "../../../assets/hero/poster-landscape.webp";
 import posterPortrait from "../../../assets/hero/poster-portrait.webp";
@@ -67,8 +67,8 @@ const { isTouch } = useAgent();
  * the canvas's place and under the HUD. It is only ever mounted when needed,
  * so the normal visit never downloads it; a visit the loader has found to be
  * slow (`preloaderSlow`) mounts it under the loader, so it is already in when
- * the page shows; and the moment the scene does draw (`sceneLive`, set by the
- * renderer's first frame) it goes, so a late scene takes over from it. Past
+ * the page shows; and once the scene's first frame is on the canvas under it
+ * (`sceneLive`) it goes, so a late scene takes over from it. Past
  * the hero it dims to the stage colour the header
  * and the HUD are designed against, dark through About and Experience, then
  * clear for Contact.
@@ -328,7 +328,7 @@ watch(isTransitioning, (active) => {
                moved canvas keeps its WebGL context and its ResizeObserver. -->
           <Teleport to="#experience-stage" :disabled="experienceId === null">
             <canvas
-              :class="['three-canvas', { 'three-canvas-contact': !isStickyVisible && experienceId === null, 'three-canvas-parked': showPoster }]"
+              :class="['three-canvas', { 'three-canvas-contact': !isStickyVisible && experienceId === null, 'three-canvas-parked': showPoster && (sceneFailed || !sceneDrawn) }]"
               ref="threeCanvasRef"
             ></canvas>
           </Teleport>

@@ -51,6 +51,8 @@ import { ref } from "vue";
  */
 export const sceneFailed = ref(false);
 export const sceneLive = ref(false);
+/** The first frame has been asked for: the canvas goes up under the still, which stays until `sceneLive`. */
+export const sceneDrawn = ref(false);
 
 export const markSceneFailed = (reason: unknown) => {
   console.error("[three] the scene cannot be drawn, showing the room's still instead", reason);
